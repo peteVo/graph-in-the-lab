@@ -68,3 +68,8 @@
 - `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (4 tests), `npm run build`, `npm run test:e2e` (7 tests), and `git diff --check` exited 0. Chromium rejected invalid parameters, regenerated the same seeded topology, paged a dense preview, and saved the accepted graph through the real API. Reviewed desktop and mobile preview screenshots.
 - A GPT-6 Luna scientific review found no material correctness issue. Clarified 1-based block labels and added explicit assertions for the family, parameters and Python version stored in the provenance.
 - Next, push M03 and verify Linux and Windows CI. Continue the independent M04 file work.
+
+## 2026-12-14 — M03 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49310207881) passed on Ubuntu 24.04 and Windows 2025 for `df1f5bd40403e7ecefb59ab9fc53d707ca09bed0`. Both jobs passed the clean installs, API and web checks, real browser integration tests and artifact upload.
+- M04 import/export integration is next. M05 layout methods can proceed independently after M02 and M03 verification.
