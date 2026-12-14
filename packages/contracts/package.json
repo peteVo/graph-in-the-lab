@@ -1,0 +1,10 @@
+{
+  "name": "@graph-in-the-lab/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": { "types": "./types.gen.ts" },
+    "./openapi.json": "./openapi.json"
+  }
+}

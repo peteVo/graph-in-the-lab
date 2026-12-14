@@ -18,6 +18,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@graph-in-the-lab/contracts": "0.1.0",
     "@playwright/test": "1.66.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",

@@ -7,9 +7,11 @@
     "npm": "11.20.0"
   },
   "packageManager": "npm@11.20.0",
-  "workspaces": ["apps/web"],
+  "workspaces": ["apps/web", "packages/contracts"],
   "scripts": {
     "check:env": "node scripts/check-env.mjs",
+    "contracts": "node scripts/contracts.mjs",
+    "contracts:check": "node scripts/contracts.mjs --check",
     "dev": "npm run dev -w @graph-in-the-lab/web",
     "dev:api": "uv run --locked uvicorn backend.app:app --host 127.0.0.1 --port 8000",
     "lint": "npm run lint -w @graph-in-the-lab/web",
@@ -18,5 +20,17 @@
     "test": "npm run test -w @graph-in-the-lab/web",
     "build": "npm run build -w @graph-in-the-lab/web",
     "test:e2e": "npm run test:e2e -w @graph-in-the-lab/web"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "@hey-api/shared": {
+      "cross-spawn": "7.1.2"
+    },
+    "@hey-api/json-schema-ref-parser": {
+      "js-yaml": "4.3.2"
+    }
   }
 }

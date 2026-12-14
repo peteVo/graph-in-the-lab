@@ -3,6 +3,7 @@
 A local-first interactive laboratory for network science, graph algorithms, computational biology and reproducible experiments.
 
 The development build includes a loopback API and a browser screen that verifies the connection.
+The [graph schema and API](docs/GRAPH-SCHEMA.md) describe graph creation and revision history.
 
 ## Run locally
 
@@ -26,6 +27,7 @@ uv run --locked ruff format --check
 uv run --locked mypy
 uv run --locked pytest
 npm run lint
+npm run contracts:check
 npm run format:check
 npm run typecheck
 npm test

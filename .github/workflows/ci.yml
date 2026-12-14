@@ -46,6 +46,7 @@ jobs:
           uv run --locked pytest
       - name: Verify and build the web application
         run: |
+          npm run contracts:check
           npm run lint
           npm run format:check
           npm run typecheck
