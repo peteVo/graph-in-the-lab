@@ -1,0 +1,78 @@
+import { useEffect, useState } from "react";
+
+type Connection = "checking" | "ready" | "unavailable";
+
+const messages: Record<Connection, string> = {
+  checking: "Checking the local API…",
+  ready: "Local API connected",
+  unavailable: "Local API unavailable",
+};
+
+export default function App() {
+  const [connection, setConnection] = useState<Connection>("checking");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const request = new AbortController();
+    const signal = AbortSignal.any([
+      request.signal,
+      AbortSignal.timeout(5_000),
+    ]);
+
+    async function checkConnection() {
+      try {
+        const response = await fetch("/api/health", {
+          signal,
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("Health request failed");
+        const health: unknown = await response.json();
+        if (
+          typeof health !== "object" ||
+          health === null ||
+          !("status" in health)
+        ) {
+          throw new Error("Invalid health response");
+        }
+        if (!request.signal.aborted) {
+          setConnection(health.status === "ok" ? "ready" : "unavailable");
+        }
+      } catch {
+        if (!request.signal.aborted) setConnection("unavailable");
+      }
+    }
+
+    void checkConnection();
+    return () => request.abort();
+  }, [attempt]);
+
+  function retry() {
+    setConnection("checking");
+    setAttempt((previous) => previous + 1);
+  }
+
+  return (
+    <main>
+      <header>
+        <h1>graph-in-the-lab</h1>
+      </header>
+      <section aria-labelledby="connection-heading">
+        <h2 id="connection-heading">Local connection</h2>
+        <p className="connection" data-state={connection} role="status">
+          {messages[connection]}
+        </p>
+        {connection === "unavailable" && (
+          <>
+            <p>
+              Start the API with <code>npm run dev:api</code> and check the
+              connection again.
+            </p>
+            <button type="button" onClick={retry}>
+              Check again
+            </button>
+          </>
+        )}
+      </section>
+    </main>
+  );
+}

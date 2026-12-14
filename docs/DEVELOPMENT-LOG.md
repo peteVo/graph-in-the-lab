@@ -8,3 +8,12 @@
 
 ## 2026-12-14 — Model policy clarification
 - Codex: GPT-6.2 Sol orchestrator and GPT-6 Luna subagents; Antigravity: Neon orchestrator and Hydrogen subagents. These are separate native pairings, not aliases or a cross-provider spawning requirement. No other models authorized. Runtime availability remains unverified.
+
+## 2026-12-14 — M00 started
+
+- The Codex turn metadata identifies the active orchestrator as `gpt-6.2-sol`. The available model list includes `gpt-6-luna`. No subagents assigned for M00.
+- The initial worktree on `master` was clean. The remote branch matched `ef2c554f8aa38fb49c45c9102329b778904d254b`, had no branch protection, and reported no GitHub Actions runs.
+- Established the Python and npm lockfiles and added a loopback API, browser startup check, local tooling and Linux and Windows CI. `npm run check:env` passed on Linux with Node.js 26.13.1, npm 11.20.0, uv 0.13.12 and Python 3.14.10.
+- Linux local gates passed with exit status 0. `uv lock --check`, `uv sync --locked --offline` and `npm ci --no-audit --no-fund` verified the lockfiles and installed the dependencies. `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy` and `uv run --locked pytest` passed, with 1 API test. `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build` passed, with 2 UI unit tests and a production build. `npm audit --omit=dev` reported 0 known vulnerabilities.
+- Both documented development entry points started. The web root, proxied health endpoint and direct health endpoint returned HTTP 200. `npm run test:e2e` passed its real API Chromium test. Reviewed the connected screen at 1280 × 720 and 390 × 844. Screenshots are available through the Playwright report and configured as CI artifacts.
+- License selection is deferred to the owner. Windows verification is pending GitHub Actions. Next, push the locally validated bootstrap and verify both CI jobs on its commit before M01.

@@ -1,7 +1,9 @@
-# Proposed architecture
+# Architecture
 
 ## Stack
-React + TypeScript + Vite; Sigma.js/Graphology for visualization; Plotly (or similarly suitable plotting library with SVG export); Python + FastAPI + Pydantic; NetworkX initially, igraph as measured optional acceleration; NumPy/SciPy; SQLite; optional PyTorch/PyG and biology extras; Tauri desktop shell only after browser workbench is dependable. Verify licenses, platform compatibility and dependency versions during M00/M31. This is a proposed architecture, not implemented.
+The development build uses React, TypeScript and Vite with a Python, FastAPI and Pydantic API. Vite proxies same-origin `/api` calls to the loopback API in development and preview. The repository locks npm and Python dependencies.
+
+The roadmap adds Sigma.js and Graphology for visualization, a plotting library with SVG export, NetworkX and optional igraph acceleration, NumPy and SciPy, SQLite, optional PyTorch/PyG and biology extras, and eventually a Tauri desktop shell. Verify licenses and platform compatibility when introducing each dependency.
 
 ## Repository layout
 - apps/web: UI, graph canvas, project/experiment views, client contracts.

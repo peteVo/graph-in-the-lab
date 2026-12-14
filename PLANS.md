@@ -1,10 +1,10 @@
 # graph-in-the-lab — Long-horizon roadmap
 
-Status: all milestones **TODO**; planning is not implementation. Work in dependency order; independent tasks may run concurrently. Each milestone must meet docs/VERIFICATION.md and its specific acceptance gate. Update status to IN PROGRESS, BLOCKED, or DONE with evidence and SHA references in the development log. Dependencies below are minimum; inspect code before scheduling.
+Work in dependency order. Independent tasks may run concurrently. Each milestone must meet docs/VERIFICATION.md and its specific acceptance gate. Update status to IN PROGRESS, BLOCKED, or DONE with evidence and SHA references in the development log. Dependencies below are minimum; inspect code before scheduling.
 
 ## Phase A — Core workbench
 
-### M00 — Bootstrap and toolchain (TODO)
+### M00 — Bootstrap and toolchain (IN PROGRESS)
 Dependencies: none. Create monorepo, pinned Python/JS dependencies, React/TypeScript/Vite, FastAPI, dev scripts, CPU-only setup, environment checks, formatting/lint/type checks, pytest/Vitest/Playwright and GitHub Actions Linux/Windows. Add license after verifying owner intent or defer license choice; document setup.
 Gate: clean checkout starts frontend and local API, health smoke test, CI passes; no paid services.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-All M00–M32 TODO. Next: M00. Do not mark any milestone DONE solely because this plan exists.
+M00 is in progress. M01–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
