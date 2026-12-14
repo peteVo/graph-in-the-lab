@@ -34,6 +34,16 @@ type Props = {
 const overviewWidth = 144;
 const overviewHeight = 91;
 const overviewMargin = 10;
+const sampleColors = {
+  west: "#227868",
+  east: "#a15338",
+  unassigned: "#596d67",
+};
+
+function sampleGroup(group: unknown): keyof typeof sampleColors {
+  if (group === "east" || group === "west") return group;
+  return "unassigned";
+}
 
 function fitGraph(renderer: Renderer) {
   const graph = renderer.getGraph();
@@ -112,6 +122,10 @@ function zoom(renderer: Renderer, direction: "in" | "out") {
 
 export default function GraphCanvas(props: Props) {
   const { graph, selection, fitToken } = props;
+  const groups =
+    graph.attributes.example === "synthetic"
+      ? new Set(graph.nodes.map((node) => sampleGroup(node.attributes.group)))
+      : null;
   const host = useRef<HTMLDivElement>(null);
   const overview = useRef<HTMLCanvasElement>(null);
   const displayScale = useRef(1);
@@ -265,10 +279,9 @@ export default function GraphCanvas(props: Props) {
         y: position.y / scale,
         label: node.label || node.id,
         color:
-          graph.attributes.example === "synthetic" &&
-          node.attributes.group === "east"
-            ? "#a15338"
-            : "#227868",
+          graph.attributes.example === "synthetic"
+            ? sampleColors[sampleGroup(node.attributes.group)]
+            : sampleColors.west,
       });
     });
     for (const edge of graph.edges) {
@@ -365,6 +378,27 @@ export default function GraphCanvas(props: Props) {
         Arrow keys pan the graph. Plus and minus zoom. Zero fits the graph. Use
         Data table to select and edit nodes and edges with the keyboard.
       </p>
+      {renderer && groups && groups.size > 0 && (
+        <div
+          className="canvas-legend"
+          role="group"
+          aria-label="Sample node groups"
+        >
+          <strong>Sample groups</strong>
+          {(["west", "east", "unassigned"] as const)
+            .filter((group) => groups.has(group))
+            .map((group) => (
+              <span className="legend-key" key={group}>
+                <span
+                  className="legend-dot"
+                  style={{ backgroundColor: sampleColors[group] }}
+                  aria-hidden="true"
+                />
+                {group[0].toUpperCase() + group.slice(1)}
+              </span>
+            ))}
+        </div>
+      )}
       {unavailable && (
         <div className="canvas-notice">
           <strong>WebGL is unavailable</strong>

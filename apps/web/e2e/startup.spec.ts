@@ -16,6 +16,9 @@ test("the built workbench connects to its loopback API", async ({
   ).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Local API connected");
   await expect(page.getByRole("button", { name: "Fit graph" })).toBeEnabled();
+  const legend = page.getByRole("group", { name: "Sample node groups" });
+  await expect(legend).toContainText("West");
+  await expect(legend).toContainText("East");
 
   for (const [name, width, height] of [
     ["desktop", 1280, 720],

@@ -334,6 +334,35 @@ button.danger:hover {
   cursor: crosshair;
 }
 
+.canvas-legend {
+  position: absolute;
+  top: 0.8rem;
+  left: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.55rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--paper);
+  color: var(--secondary);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+.legend-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.legend-dot {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 50%;
+}
+
 .canvas-controls {
   position: absolute;
   z-index: 2;
