@@ -12,15 +12,15 @@ Gate: clean checkout starts frontend and local API, health smoke test, CI passes
 Depends: M00. Stable node/edge IDs, directed/undirected, weighted/unweighted, multigraph and self-loop policy, typed attributes, schema validation, CRUD and immutable revision snapshots. Shared schemas, clear errors and deterministic ordering.
 Gate: round-trip and edge-case tests including empty, disconnected and multigraph input; algorithms reject unsupported types explicitly.
 
-### M02 — Interactive graph canvas (IN PROGRESS)
+### M02 — Interactive graph canvas (DONE)
 Depends: M01. Sigma.js/WebGL rendering, pan/zoom, selection, create/delete/move/connect nodes, edge direction/weights, property panel, keyboard controls, undo/redo, minimap or overview, zoom-to-fit.
 Gate: browser tests for editing/undo/redo, screenshot review and accessible alternate table view.
 
-### M03 — Network generators (TODO)
+### M03 — Network generators (IN PROGRESS)
 Depends: M01,M02. Erdős–Rényi G(n,p), G(n,m), Barabási–Albert, Watts–Strogatz, stochastic block model, grids, trees, complete and custom graphs; size/parameters/seeds, previews and explanatory text.
 Gate: invariants and seeded golden tests; empirical degree/density checks with justified tolerance, no misleading scale-free claim.
 
-### M04 — Data import/export (TODO)
+### M04 — Data import/export (IN PROGRESS)
 Depends: M01. CSV edge/node lists with column mapping, JSON, GraphML, GEXF, adjacency/edge lists; graph validation, encoding, duplicate handling, preview and error diagnostics. Export graph, attributes and optional positions.
 Gate: lossless supported-format round trips, malformed/oversize input tests and clear incompatibility warnings.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M01 are done. M02 is in progress. M03–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M02 are done. M03 and M04 are in progress. M05–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

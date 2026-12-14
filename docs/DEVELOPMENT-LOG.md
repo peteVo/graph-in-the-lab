@@ -54,3 +54,9 @@
 - [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49306238321) passed on Ubuntu 24.04 and Windows 2025 for `d9f8b7165e8b90125ae91c822c441e50d97fcbe3`.
 - The GPT-6 Luna design review confirmed that the directed edge shows its arrow and weight and requested a legend for the sample groups. Added West and East labels and an Unassigned label for edited samples that contain ungrouped nodes. Recaptured and checked the desktop and mobile workbench. `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (4 tests), `npm run build`, `npm run test:e2e` (5 tests), and `git diff --check` exited 0.
 - Next, verify the legend commit on Linux and Windows before closing M02.
+
+## 2026-12-14 — M02 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49306901674) passed on Ubuntu 24.04 and Windows 2025 for `a39ffbdb0ff3db45ad47d1271d0792c4d4185ea6`. Both jobs ran the full verification workflow and uploaded the Playwright reports.
+- The GPT-6 Luna reviewer confirmed the legend finding was resolved in the new desktop and mobile captures. The alternate data table, editing with no WebGL, and M01 revision-based saving are verified. Durable project storage is planned in M06.
+- M03 generator work is next. M04 backend format work started independently in disjoint files after its M01 prerequisite passed.
