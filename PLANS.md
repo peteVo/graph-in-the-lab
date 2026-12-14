@@ -4,11 +4,11 @@ Work in dependency order. Independent tasks may run concurrently. Each milestone
 
 ## Phase A — Core workbench
 
-### M00 — Bootstrap and toolchain (IN PROGRESS)
+### M00 — Bootstrap and toolchain (DONE)
 Dependencies: none. Create monorepo, pinned Python/JS dependencies, React/TypeScript/Vite, FastAPI, dev scripts, CPU-only setup, environment checks, formatting/lint/type checks, pytest/Vitest/Playwright and GitHub Actions Linux/Windows. Add license after verifying owner intent or defer license choice; document setup.
 Gate: clean checkout starts frontend and local API, health smoke test, CI passes; no paid services.
 
-### M01 — Graph schema and API (TODO)
+### M01 — Graph schema and API (IN PROGRESS)
 Depends: M00. Stable node/edge IDs, directed/undirected, weighted/unweighted, multigraph and self-loop policy, typed attributes, schema validation, CRUD and immutable revision snapshots. Shared schemas, clear errors and deterministic ordering.
 Gate: round-trip and edge-case tests including empty, disconnected and multigraph input; algorithms reject unsupported types explicitly.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00 is in progress. M01–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00 is done. M01 is in progress. M02–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

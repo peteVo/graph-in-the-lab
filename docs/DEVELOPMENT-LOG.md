@@ -22,3 +22,9 @@
 
 - The [first CI run](https://github.com/peteVo/graph-in-the-lab/actions/runs/49299557556) for `715fecfbe36adfd046a4215fd616b198ce444bbe` passed on Ubuntu. Windows passed setup, installation, API checks and web lint, then failed `npm run format:check` because its Git checkout converted source files to CRLF.
 - Set LF checkout line endings for text files in `.gitattributes`. `npm run format:check` and `git diff --check` passed locally. Next, confirm Windows and Ubuntu on the fix commit.
+
+## 2026-12-14 — M00 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49299904283) passed on Ubuntu 24.04 and Windows 2025 for `3100e0109d065a98707fb5c123758b369ef41811`. Each clean runner installed the locked dependencies, passed environment, lint, formatting and type checks, ran 1 pytest and 2 Vitest tests, built the web app, ran 1 Chromium smoke test against the real loopback API, and uploaded the Playwright report and screenshots.
+- A fresh Linux clone with `core.autocrlf=true` retained LF source files. `npm run check:env`, `uv sync --locked --offline`, `npm ci --prefer-offline --no-audit --no-fund`, `npm run format:check`, `npm run build` and `npm run test:e2e` exited 0.
+- The project license remains pending owner selection. M01 starts with the canonical graph schema, in-memory revisions, and generated web contracts. M06 will add durable project storage.
