@@ -8,11 +8,11 @@ Work in dependency order. Independent tasks may run concurrently. Each milestone
 Dependencies: none. Create monorepo, pinned Python/JS dependencies, React/TypeScript/Vite, FastAPI, dev scripts, CPU-only setup, environment checks, formatting/lint/type checks, pytest/Vitest/Playwright and GitHub Actions Linux/Windows. Add license after verifying owner intent or defer license choice; document setup.
 Gate: clean checkout starts frontend and local API, health smoke test, CI passes; no paid services.
 
-### M01 — Graph schema and API (IN PROGRESS)
+### M01 — Graph schema and API (DONE)
 Depends: M00. Stable node/edge IDs, directed/undirected, weighted/unweighted, multigraph and self-loop policy, typed attributes, schema validation, CRUD and immutable revision snapshots. Shared schemas, clear errors and deterministic ordering.
 Gate: round-trip and edge-case tests including empty, disconnected and multigraph input; algorithms reject unsupported types explicitly.
 
-### M02 — Interactive graph canvas (TODO)
+### M02 — Interactive graph canvas (IN PROGRESS)
 Depends: M01. Sigma.js/WebGL rendering, pan/zoom, selection, create/delete/move/connect nodes, edge direction/weights, property panel, keyboard controls, undo/redo, minimap or overview, zoom-to-fit.
 Gate: browser tests for editing/undo/redo, screenshot review and accessible alternate table view.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00 is done. M01 is in progress. M02–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M01 are done. M02 is in progress. M03–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

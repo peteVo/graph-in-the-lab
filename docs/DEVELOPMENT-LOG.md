@@ -36,3 +36,8 @@
 - On Linux, `npm run check:env`, `uv lock --check`, `uv sync --locked --offline`, `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, and `uv run --locked pytest` all exited 0. The suite passed 30 tests covering empty and disconnected graphs, directed and undirected semantics, signed multigraph weights, malformed inputs, immutable snapshots, and two competing writers.
 - `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`, and `git diff --check` all exited 0. Passed 2 Vitest and 2 Playwright tests. The browser suite exercised actual graph creation, replacement, stale update rejection, history retrieval and deletion through the web origin, alongside the startup screenshot test.
 - Next, push the graph API and check Linux and Windows CI on the pushed SHA. M02 adds visual and keyboard graph editing.
+
+## 2026-12-14 — M01 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49302194186) passed on Ubuntu 24.04 and Windows 2025 for `3910a864d33e8d5bb34d4f699cca4af73f5a28d2`. Both jobs passed contract regeneration, verification, build and the Playwright workflow, and uploaded the reports.
+- M02 starts with a Sigma.js editor, a keyboard-operable data table, graph settings and property editing, undo and redo, and a preview of the visible graph region. It uses M01 revisions for saving.
