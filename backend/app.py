@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from backend.generator_api import router as generator_router
 from backend.graph_api import router
 from backend.graph_store import GraphNotFound, GraphStore, RevisionConflict
 
@@ -46,6 +47,7 @@ def create_app() -> FastAPI:
         "/api/health", health, methods=["GET"], operation_id="getHealth"
     )
     application.include_router(router)
+    application.include_router(generator_router)
     application.add_exception_handler(GraphNotFound, graph_not_found)
     application.add_exception_handler(RevisionConflict, revision_conflict)
     application.add_exception_handler(RequestValidationError, invalid_request)

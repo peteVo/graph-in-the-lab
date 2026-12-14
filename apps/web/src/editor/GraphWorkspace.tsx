@@ -1,5 +1,6 @@
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import GraphCanvas from "./GraphCanvas";
+import GraphGenerator from "./GraphGenerator";
 import GraphInspector, { type EdgeDraft } from "./GraphInspector";
 import GraphTables from "./GraphTables";
 import { exampleGraph } from "./example";
@@ -12,6 +13,7 @@ import {
   nextNodePosition,
   removeSelection,
   type Edge,
+  type Graph,
   type Position,
   type Selection,
   type Settings,
@@ -25,6 +27,9 @@ export default function GraphWorkspace() {
   const [connection, setConnection] = useState<EdgeDraft | null>(null);
   const [view, setView] = useState<"canvas" | "table">("canvas");
   const [fit, setFit] = useState(0);
+  const [generatorOpen, setGeneratorOpen] = useState(false);
+  const [preview, setPreview] = useState<Graph | null>(null);
+  const generatorButton = useRef<HTMLButtonElement>(null);
   const selection =
     picked?.kind === "node" && graph.nodes.some(({ id }) => id === picked.id)
       ? picked
@@ -36,21 +41,52 @@ export default function GraphWorkspace() {
     (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
   );
   const opening = busy === "opening";
+  const editingUnavailable = opening || generatorOpen;
+  const visibleGraph = preview ?? graph;
+  const visibleSelection = generatorOpen ? null : selection;
   const example = !active && graph.attributes.example === "synthetic";
   const revision = active
     ? `Revision ${active.revision}`
     : example
       ? "Synthetic example"
-      : "Unsaved graph";
+      : "Draft";
+
+  function showPreview(graph: Graph | null) {
+    setPreview(graph);
+    setFit((value) => value + 1);
+  }
+
+  function closeGenerator() {
+    setGeneratorOpen(false);
+    if (preview) showPreview(null);
+  }
+
+  function toggleGenerator() {
+    if (generatorOpen) {
+      closeGenerator();
+    } else {
+      setGeneratorOpen(true);
+      setConnection(null);
+      workspace.setIssue(null);
+    }
+  }
+
+  function useGeneratedGraph() {
+    if (preview && workspace.start(preview, true)) {
+      resetView();
+      generatorButton.current?.focus();
+    }
+  }
 
   function resetView() {
     setPicked(null);
     setConnection(null);
     setView("canvas");
+    closeGenerator();
   }
 
   function createNode(position?: Position) {
-    if (opening) return;
+    if (editingUnavailable) return;
     if (graph.nodes.length >= 50_000) {
       workspace.setIssue(
         "This graph already has 50,000 nodes, the schema limit.",
@@ -70,7 +106,7 @@ export default function GraphWorkspace() {
   }
 
   function connect(draft: EdgeDraft) {
-    if (!draft.source || !draft.target || opening) return;
+    if (!draft.source || !draft.target || editingUnavailable) return;
     const nodes = new Set(graph.nodes.map(({ id }) => id));
     if (!nodes.has(draft.source) || !nodes.has(draft.target)) {
       workspace.setIssue("Select two nodes that are still in this graph.");
@@ -101,7 +137,7 @@ export default function GraphWorkspace() {
   }
 
   function select(selection: Selection) {
-    if (opening) return;
+    if (editingUnavailable) return;
     if (connection && selection?.kind === "node") {
       if (connection.source) connect({ ...connection, target: selection.id });
       else setConnection({ source: selection.id, target: "" });
@@ -111,7 +147,7 @@ export default function GraphWorkspace() {
   }
 
   function remove() {
-    if (!selection || opening) return;
+    if (!selection || editingUnavailable) return;
     workspace.apply(removeSelection(graph, selection));
     setConnection(null);
     setPicked(null);
@@ -131,7 +167,12 @@ export default function GraphWorkspace() {
       setConnection(null);
       return;
     }
-    if ((!event.metaKey && !event.ctrlKey) || event.altKey || opening) return;
+    if (
+      (!event.metaKey && !event.ctrlKey) ||
+      event.altKey ||
+      editingUnavailable
+    )
+      return;
     if (
       event.target instanceof HTMLElement &&
       event.target.closest("input, textarea, select, [contenteditable]")
@@ -219,10 +260,14 @@ export default function GraphWorkspace() {
       <section className="graph-workarea" aria-labelledby="graph-title">
         <div className="workarea-header">
           <div className="document-title">
-            <h2 id="graph-title">{graph.name}</h2>
+            <h2 id="graph-title">{visibleGraph.name}</h2>
             <p aria-live="polite">
-              {busy === "opening" ? "Opening graph…" : revision}
-              {workspace.dirty && " · Unsaved edits"}
+              {preview
+                ? "Generator preview"
+                : opening
+                  ? "Opening graph…"
+                  : revision}
+              {!preview && workspace.dirty && " · Unsaved edits"}
             </p>
           </div>
           <button
@@ -230,6 +275,7 @@ export default function GraphWorkspace() {
             className="primary"
             onClick={() => void workspace.save()}
             disabled={
+              generatorOpen ||
               workspace.initializing ||
               Boolean(busy) ||
               Boolean(active && !workspace.dirty)
@@ -259,15 +305,25 @@ export default function GraphWorkspace() {
           <div className="edit-tools" role="group" aria-label="Graph editing">
             <button
               type="button"
+              ref={generatorButton}
+              aria-expanded={generatorOpen}
+              aria-controls={generatorOpen ? "generator-panel" : undefined}
+              onClick={toggleGenerator}
+              disabled={Boolean(busy)}
+            >
+              Generate
+            </button>
+            <button
+              type="button"
               onClick={() => createNode()}
-              disabled={opening}
+              disabled={editingUnavailable}
             >
               Add node
             </button>
             <button
               type="button"
               aria-pressed={Boolean(connection)}
-              disabled={opening || !graph.nodes.length}
+              disabled={editingUnavailable || !graph.nodes.length}
               onClick={() =>
                 setConnection(
                   connection
@@ -284,20 +340,31 @@ export default function GraphWorkspace() {
             <button
               type="button"
               onClick={() => workspace.travel("undo")}
-              disabled={opening || !workspace.canUndo}
+              disabled={editingUnavailable || !workspace.canUndo}
             >
               Undo
             </button>
             <button
               type="button"
               onClick={() => workspace.travel("redo")}
-              disabled={opening || !workspace.canRedo}
+              disabled={editingUnavailable || !workspace.canRedo}
             >
               Redo
             </button>
           </div>
         </div>
 
+        {generatorOpen && (
+          <GraphGenerator
+            preview={preview}
+            onPreview={showPreview}
+            onUse={useGeneratedGraph}
+            onClose={() => {
+              closeGenerator();
+              generatorButton.current?.focus();
+            }}
+          />
+        )}
         {workspace.issue && (
           <p className="graph-issue" role="alert">
             {workspace.issue}
@@ -318,11 +385,11 @@ export default function GraphWorkspace() {
             inert={view !== "canvas"}
           >
             <GraphCanvas
-              graph={graph}
+              graph={visibleGraph}
               connecting={Boolean(connection)}
-              disabled={opening}
+              disabled={editingUnavailable}
               fitToken={`${workspace.view}:${fit}`}
-              selection={selection}
+              selection={visibleSelection}
               onSelect={select}
               onCreate={createNode}
               onMove={(id, position) => {
@@ -340,30 +407,37 @@ export default function GraphWorkspace() {
           </div>
           {view === "table" && (
             <GraphTables
-              graph={graph}
-              selection={selection}
+              graph={visibleGraph}
+              selection={visibleSelection}
               onSelect={select}
+              readOnly={generatorOpen}
             />
           )}
         </div>
 
         <footer className="graph-status">
           <span>
-            {graph.nodes.length} {graph.nodes.length === 1 ? "node" : "nodes"}
+            {visibleGraph.nodes.length}{" "}
+            {visibleGraph.nodes.length === 1 ? "node" : "nodes"}
           </span>
           <span>
-            {graph.edges.length} {graph.edges.length === 1 ? "edge" : "edges"}
+            {visibleGraph.edges.length}{" "}
+            {visibleGraph.edges.length === 1 ? "edge" : "edges"}
           </span>
-          <span>{graph.settings.directed ? "Directed" : "Undirected"}</span>
-          <span>{graph.settings.weighted ? "Weighted" : "Unweighted"}</span>
+          <span>
+            {visibleGraph.settings.directed ? "Directed" : "Undirected"}
+          </span>
+          <span>
+            {visibleGraph.settings.weighted ? "Weighted" : "Unweighted"}
+          </span>
         </footer>
       </section>
 
       <GraphInspector
-        graph={graph}
-        selection={selection}
+        graph={visibleGraph}
+        selection={visibleSelection}
         connection={connection}
-        disabled={opening}
+        disabled={editingUnavailable}
         onGraphChange={workspace.apply}
         onSettingsChange={applySettings}
         onConnectionChange={setConnection}

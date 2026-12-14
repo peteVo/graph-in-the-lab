@@ -30,7 +30,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -308,6 +309,62 @@ button.danger:hover {
   isolation: isolate;
 }
 
+.generator-panel {
+  padding: 0.8rem 1.35rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.generator-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.generator-header h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.generator-form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.generator-form > .edit-field {
+  max-width: 22rem;
+}
+
+.generator-description {
+  color: var(--secondary);
+  font-size: 0.8125rem;
+  margin: 0;
+}
+
+.generator-parameters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+  gap: 0.55rem;
+}
+
+.generator-wide {
+  grid-column: 1 / -1;
+}
+
+.generator-panel .generator-error {
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.3rem;
+}
+
+.preview-density {
+  font-size: 0.8125rem;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: 0.35rem;
+}
+
 .canvas-view,
 .graph-canvas,
 .sigma-stage {
@@ -499,7 +556,8 @@ button.danger:hover {
 }
 
 .edit-field input,
-.edit-field select {
+.edit-field select,
+.edit-field textarea {
   width: 100%;
   min-height: 2.1rem;
   border-radius: 0.3rem;
@@ -508,6 +566,11 @@ button.danger:hover {
   padding: 0.3rem 0.45rem;
   color: var(--ink);
   caret-color: var(--accent);
+}
+
+.edit-field textarea {
+  resize: vertical;
+  font-family: ui-monospace, monospace;
 }
 
 .check-field {
@@ -567,6 +630,15 @@ button.danger:hover {
 
 .table-scroll {
   overflow-x: auto;
+}
+
+.table-pages {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.65rem;
+  font-size: 0.8125rem;
+  color: var(--secondary);
 }
 
 table {
@@ -677,12 +749,22 @@ tr[data-selected="true"] {
   .workarea-header,
   .view-toolbar,
   .graph-status,
-  .graph-tables {
+  .graph-tables,
+  .generator-panel {
     padding-inline: 1rem;
   }
 
   .graph-view {
     min-height: 24rem;
+  }
+
+  .sigma-stage {
+    bottom: 3.5rem;
+  }
+
+  .view-options button,
+  .edit-tools button {
+    padding-inline: 0.55rem;
   }
 
   button,

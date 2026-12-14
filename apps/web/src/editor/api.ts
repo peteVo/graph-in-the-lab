@@ -2,6 +2,8 @@ import type {
   CreateGraphResponse,
   GetGraphResponse,
   ListGraphsResponse,
+  PreviewGeneratorData,
+  PreviewGeneratorResponse,
   ReplaceGraphData,
 } from "@graph-in-the-lab/contracts";
 import type { Graph } from "./graph";
@@ -33,13 +35,23 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 function jsonOptions(
   method: "POST" | "PUT",
-  body: Graph | ReplaceGraphData["body"],
+  body: Graph | ReplaceGraphData["body"] | PreviewGeneratorData["body"],
 ): RequestInit {
   return {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   };
+}
+
+export function previewGenerator(
+  model: PreviewGeneratorData["body"],
+  signal: AbortSignal,
+) {
+  return request<PreviewGeneratorResponse>("/api/generators/preview", {
+    ...jsonOptions("POST", model),
+    signal,
+  });
 }
 
 export function listGraphs(signal?: AbortSignal): Promise<ListGraphsResponse> {

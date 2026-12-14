@@ -60,3 +60,11 @@
 - [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49306901674) passed on Ubuntu 24.04 and Windows 2025 for `a39ffbdb0ff3db45ad47d1271d0792c4d4185ea6`. Both jobs ran the full verification workflow and uploaded the Playwright reports.
 - The GPT-6 Luna reviewer confirmed the legend finding was resolved in the new desktop and mobile captures. The alternate data table, editing with no WebGL, and M01 revision-based saving are verified. Durable project storage is planned in M06.
 - M03 generator work is next. M04 backend format work started independently in disjoint files after its M01 prerequisite passed.
+
+## 2026-12-14 — M03 locally verified
+
+- Implemented the five stochastic network models, the grid, balanced tree and complete graph families, and a custom graph preview. Built-ins use NetworkX 3.6.1 and record parameters, seed and dependency versions in the result. The preview is read-only until applied to a draft or explicitly saved. Added paged tables so large previews do not render every row at once.
+- On Linux, `npm run check:env`, `uv lock --check`, `uv sync --locked --offline`, Ruff lint and format checks, and mypy passed on the M00–M03 files. `uv run --locked pytest tests/test_health.py tests/test_graph.py tests/test_graph_api.py tests/test_generators.py` passed 59 tests. This includes 29 generator cases covering all seeded families, structural counts and settings, malformed requests, exact repeatability, and density and per-node degree compared with binomial expectations across 80 independent seeds.
+- `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (4 tests), `npm run build`, `npm run test:e2e` (7 tests), and `git diff --check` exited 0. Chromium rejected invalid parameters, regenerated the same seeded topology, paged a dense preview, and saved the accepted graph through the real API. Reviewed desktop and mobile preview screenshots.
+- A GPT-6 Luna scientific review found no material correctness issue. Clarified 1-based block labels and added explicit assertions for the family, parameters and Python version stored in the provenance.
+- Next, push M03 and verify Linux and Windows CI. Continue the independent M04 file work.

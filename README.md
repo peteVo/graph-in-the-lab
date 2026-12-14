@@ -22,6 +22,8 @@ Open the synthetic **Two communities** example or start a **New graph**. Add nod
 
 Use **Save graph** to create a revision and reopen it from **Graphs**. Saved revisions stay available for the lifetime of the local API process. Durable project files are a later milestone.
 
+Use **Generate** to choose a [network family](docs/NETWORK-GENERATORS.md), set the parameters and seed, and preview a graph before opening it for editing.
+
 ## Verify a checkout
 
 ```sh

@@ -15,6 +15,109 @@
         "title": "APIError",
         "type": "object"
       },
+      "BarabasiAlbert": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "barabasi-albert",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m": {
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "M",
+            "type": "integer"
+          },
+          "n": {
+            "maximum": 600.0,
+            "minimum": 2.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "n",
+          "m"
+        ],
+        "title": "BarabasiAlbert",
+        "type": "object"
+      },
+      "Complete": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "complete",
+            "title": "Kind",
+            "type": "string"
+          },
+          "n": {
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "kind",
+          "n"
+        ],
+        "title": "Complete",
+        "type": "object"
+      },
+      "Custom": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Input"
+          },
+          "kind": {
+            "const": "custom",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "graph"
+        ],
+        "title": "Custom",
+        "type": "object"
+      },
       "Edge-Input": {
         "additionalProperties": false,
         "properties": {
@@ -155,6 +258,104 @@
           "attributes"
         ],
         "title": "Edge",
+        "type": "object"
+      },
+      "ErdosRenyiEdges": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "erdos-renyi-edges",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m": {
+            "maximum": 179700.0,
+            "minimum": 0.0,
+            "title": "M",
+            "type": "integer"
+          },
+          "n": {
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "n",
+          "m"
+        ],
+        "title": "ErdosRenyiEdges",
+        "type": "object"
+      },
+      "ErdosRenyiProbability": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "erdos-renyi-probability",
+            "title": "Kind",
+            "type": "string"
+          },
+          "n": {
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "p": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P",
+            "type": "number"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "n",
+          "p"
+        ],
+        "title": "ErdosRenyiProbability",
         "type": "object"
       },
       "Graph-Input": {
@@ -447,6 +648,48 @@
         "title": "GraphSummary",
         "type": "object"
       },
+      "Grid": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Columns",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "grid",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "rows": {
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "rows",
+          "columns"
+        ],
+        "title": "Grid",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -622,6 +865,112 @@
         "title": "ReplaceGraph",
         "type": "object"
       },
+      "StochasticBlock": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "stochastic-block",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "probabilities": {
+            "items": {
+              "items": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "maxItems": 12,
+              "minItems": 1,
+              "type": "array"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Probabilities",
+            "type": "array"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "sizes": {
+            "items": {
+              "maximum": 600.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Sizes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "sizes",
+          "probabilities"
+        ],
+        "title": "StochasticBlock",
+        "type": "object"
+      },
+      "Tree": {
+        "additionalProperties": false,
+        "properties": {
+          "branching": {
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Branching",
+            "type": "integer"
+          },
+          "depth": {
+            "maximum": 599.0,
+            "minimum": 0.0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "tree",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "kind",
+          "branching",
+          "depth"
+        ],
+        "title": "Tree",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -661,6 +1010,62 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WattsStrogatz": {
+        "additionalProperties": false,
+        "properties": {
+          "k": {
+            "maximum": 600.0,
+            "minimum": 2.0,
+            "title": "K",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "watts-strogatz",
+            "title": "Kind",
+            "type": "string"
+          },
+          "n": {
+            "maximum": 600.0,
+            "minimum": 3.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "p": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P",
+            "type": "number"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "n",
+          "k",
+          "p"
+        ],
+        "title": "WattsStrogatz",
+        "type": "object"
       }
     }
   },
@@ -670,6 +1075,90 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/generators/preview": {
+      "post": {
+        "operationId": "previewGenerator",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "barabasi-albert": "#/components/schemas/BarabasiAlbert",
+                    "complete": "#/components/schemas/Complete",
+                    "custom": "#/components/schemas/Custom",
+                    "erdos-renyi-edges": "#/components/schemas/ErdosRenyiEdges",
+                    "erdos-renyi-probability": "#/components/schemas/ErdosRenyiProbability",
+                    "grid": "#/components/schemas/Grid",
+                    "stochastic-block": "#/components/schemas/StochasticBlock",
+                    "tree": "#/components/schemas/Tree",
+                    "watts-strogatz": "#/components/schemas/WattsStrogatz"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ErdosRenyiProbability"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ErdosRenyiEdges"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BarabasiAlbert"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WattsStrogatz"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StochasticBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Grid"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Tree"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Complete"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Custom"
+                  }
+                ],
+                "title": "Model"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Graph-Output"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Generator",
+        "tags": [
+          "generators"
+        ]
+      }
+    },
     "/api/graphs": {
       "get": {
         "operationId": "listGraphs",

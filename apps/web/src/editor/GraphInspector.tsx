@@ -289,7 +289,9 @@ export default function GraphInspector(props: Props) {
           </section>
         ) : (
           <p className="inspector-hint">
-            Select a node or edge to edit its properties.
+            {props.disabled
+              ? "Editing is paused while this view is open."
+              : "Select a node or edge to edit its properties."}
           </p>
         )}
         <details

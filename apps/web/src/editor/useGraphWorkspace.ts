@@ -12,7 +12,7 @@ function message(error: unknown): string {
 
 export function useGraphWorkspace() {
   const [history, setHistory] = useState(() => newHistory(exampleGraph()));
-  const [saved, setSaved] = useState(history.present);
+  const [saved, setSaved] = useState<Graph | null>(history.present);
   const [active, setActive] = useState<ActiveGraph | null>(null);
   const [list, setList] = useState<GraphSummary[]>([]);
   const [busy, setBusy] = useState<"opening" | "saving" | null>(null);
@@ -35,9 +35,13 @@ export function useGraphWorkspace() {
     return () => request.abort();
   }, []);
 
-  function reset(graph: Graph, revision: ActiveGraph | null = null) {
+  function reset(
+    graph: Graph,
+    revision: ActiveGraph | null = null,
+    changed = false,
+  ) {
     setHistory(newHistory(graph));
-    setSaved(graph);
+    setSaved(changed ? null : graph);
     setActive(revision);
     setIssue(null);
     setView((key) => key + 1);
@@ -49,9 +53,9 @@ export function useGraphWorkspace() {
     );
   }
 
-  function start(graph: Graph) {
+  function start(graph: Graph, changed = false) {
     if (!canSwitch()) return false;
-    reset(graph);
+    reset(graph, null, changed);
     return true;
   }
 

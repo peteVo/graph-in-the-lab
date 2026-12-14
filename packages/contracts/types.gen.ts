@@ -15,6 +15,61 @@ export type ApiError = {
 };
 
 /**
+ * BarabasiAlbert
+ */
+export type BarabasiAlbert = {
+    /**
+     * Kind
+     */
+    kind: 'barabasi-albert';
+    /**
+     * M
+     */
+    m: number;
+    /**
+     * N
+     */
+    n: number;
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Seed
+     */
+    seed?: number;
+};
+
+/**
+ * Complete
+ */
+export type Complete = {
+    /**
+     * Kind
+     */
+    kind: 'complete';
+    /**
+     * N
+     */
+    n: number;
+    /**
+     * Name
+     */
+    name?: string | null;
+};
+
+/**
+ * Custom
+ */
+export type Custom = {
+    graph: GraphInput;
+    /**
+     * Kind
+     */
+    kind: 'custom';
+};
+
+/**
  * Edge
  */
 export type EdgeInput = {
@@ -68,6 +123,58 @@ export type EdgeOutput = {
      * Weight
      */
     weight: number | null;
+};
+
+/**
+ * ErdosRenyiEdges
+ */
+export type ErdosRenyiEdges = {
+    /**
+     * Kind
+     */
+    kind: 'erdos-renyi-edges';
+    /**
+     * M
+     */
+    m: number;
+    /**
+     * N
+     */
+    n: number;
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Seed
+     */
+    seed?: number;
+};
+
+/**
+ * ErdosRenyiProbability
+ */
+export type ErdosRenyiProbability = {
+    /**
+     * Kind
+     */
+    kind: 'erdos-renyi-probability';
+    /**
+     * N
+     */
+    n: number;
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * P
+     */
+    p: number;
+    /**
+     * Seed
+     */
+    seed?: number;
 };
 
 /**
@@ -226,6 +333,28 @@ export type GraphSummary = {
 };
 
 /**
+ * Grid
+ */
+export type Grid = {
+    /**
+     * Columns
+     */
+    columns: number;
+    /**
+     * Kind
+     */
+    kind: 'grid';
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Rows
+     */
+    rows: number;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -311,6 +440,54 @@ export type ReplaceGraph = {
 };
 
 /**
+ * StochasticBlock
+ */
+export type StochasticBlock = {
+    /**
+     * Kind
+     */
+    kind: 'stochastic-block';
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Probabilities
+     */
+    probabilities: Array<Array<number>>;
+    /**
+     * Seed
+     */
+    seed?: number;
+    /**
+     * Sizes
+     */
+    sizes: Array<number>;
+};
+
+/**
+ * Tree
+ */
+export type Tree = {
+    /**
+     * Branching
+     */
+    branching: number;
+    /**
+     * Depth
+     */
+    depth: number;
+    /**
+     * Kind
+     */
+    kind: 'tree';
+    /**
+     * Name
+     */
+    name?: string | null;
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -337,6 +514,82 @@ export type ValidationError = {
      */
     type: string;
 };
+
+/**
+ * WattsStrogatz
+ */
+export type WattsStrogatz = {
+    /**
+     * K
+     */
+    k: number;
+    /**
+     * Kind
+     */
+    kind: 'watts-strogatz';
+    /**
+     * N
+     */
+    n: number;
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * P
+     */
+    p: number;
+    /**
+     * Seed
+     */
+    seed?: number;
+};
+
+export type PreviewGeneratorData = {
+    /**
+     * Model
+     */
+    body: ({
+        kind: 'erdos-renyi-probability';
+    } & ErdosRenyiProbability) | ({
+        kind: 'erdos-renyi-edges';
+    } & ErdosRenyiEdges) | ({
+        kind: 'barabasi-albert';
+    } & BarabasiAlbert) | ({
+        kind: 'watts-strogatz';
+    } & WattsStrogatz) | ({
+        kind: 'stochastic-block';
+    } & StochasticBlock) | ({
+        kind: 'grid';
+    } & Grid) | ({
+        kind: 'tree';
+    } & Tree) | ({
+        kind: 'complete';
+    } & Complete) | ({
+        kind: 'custom';
+    } & Custom);
+    path?: never;
+    query?: never;
+    url: '/api/generators/preview';
+};
+
+export type PreviewGeneratorErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PreviewGeneratorError = PreviewGeneratorErrors[keyof PreviewGeneratorErrors];
+
+export type PreviewGeneratorResponses = {
+    /**
+     * Successful Response
+     */
+    200: GraphOutput;
+};
+
+export type PreviewGeneratorResponse = PreviewGeneratorResponses[keyof PreviewGeneratorResponses];
 
 export type ListGraphsData = {
     body?: never;

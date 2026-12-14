@@ -410,8 +410,10 @@ export default function GraphCanvas(props: Props) {
       )}
       {!unavailable && !props.graph.nodes.length && (
         <div className="canvas-notice" aria-hidden="true">
-          <strong>Start with a node</strong>
-          <p>Use Add node or double-click the canvas.</p>
+          <strong>
+            {props.disabled ? "This graph has no nodes" : "Start with a node"}
+          </strong>
+          {!props.disabled && <p>Use Add node or double-click the canvas.</p>}
         </div>
       )}
       <div
