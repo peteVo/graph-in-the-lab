@@ -17,3 +17,8 @@
 - Linux local gates passed with exit status 0. `uv lock --check`, `uv sync --locked --offline` and `npm ci --no-audit --no-fund` verified the lockfiles and installed the dependencies. `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy` and `uv run --locked pytest` passed, with 1 API test. `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build` passed, with 2 UI unit tests and a production build. `npm audit --omit=dev` reported 0 known vulnerabilities.
 - Both documented development entry points started. The web root, proxied health endpoint and direct health endpoint returned HTTP 200. `npm run test:e2e` passed its real API Chromium test. Reviewed the connected screen at 1280 × 720 and 390 × 844. Screenshots are available through the Playwright report and configured as CI artifacts.
 - License selection is deferred to the owner. Windows verification is pending GitHub Actions. Next, push the locally validated bootstrap and verify both CI jobs on its commit before M01.
+
+## 2026-12-14 — M00 Windows checkout fix
+
+- The [first CI run](https://github.com/peteVo/graph-in-the-lab/actions/runs/49299557556) for `715fecfbe36adfd046a4215fd616b198ce444bbe` passed on Ubuntu. Windows passed setup, installation, API checks and web lint, then failed `npm run format:check` because its Git checkout converted source files to CRLF.
+- Set LF checkout line endings for text files in `.gitattributes`. `npm run format:check` and `git diff --check` passed locally. Next, confirm Windows and Ubuntu on the fix commit.
