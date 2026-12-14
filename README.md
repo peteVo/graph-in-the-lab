@@ -2,8 +2,7 @@
 
 A local-first interactive laboratory for network science, graph algorithms, computational biology and reproducible experiments.
 
-The development build includes a loopback API and a browser screen that verifies the connection.
-The [graph schema and API](docs/GRAPH-SCHEMA.md) describe graph creation and revision history.
+The development build includes a graph editor, an accessible data table and a loopback API. The [graph schema and API](docs/GRAPH-SCHEMA.md) describe graph creation and revision history.
 
 ## Run locally
 
@@ -18,6 +17,10 @@ npm ci
 Start the API with `npm run dev:api` in one terminal and the web app with `npm run dev` in another. Open <http://127.0.0.1:5173/>. The screen should report **Local API connected**. The API also serves its JSON health response at <http://127.0.0.1:8000/api/health>.
 
 Dependency installation requires internet access. Both servers listen on loopback and the running application works offline.
+
+Open the synthetic **Two communities** example or start a **New graph**. Add nodes and use **Connect** to draw an edge. On the canvas, drag a node to move it. **Data table** lets you select nodes or edges and change their properties with the keyboard. In the canvas, use the arrow keys to pan, plus and minus to zoom, and zero to fit the graph.
+
+Use **Save graph** to create a revision and reopen it from **Graphs**. Saved revisions stay available for the lifetime of the local API process. Durable project files are a later milestone.
 
 ## Verify a checkout
 

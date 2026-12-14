@@ -8,13 +8,18 @@ import {
 import { afterEach, expect, test, vi } from "vitest";
 import App from "./App";
 
+vi.mock("./editor/GraphCanvas", () => ({ default: () => null }));
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
 test("reports a successful connection to the local API", async () => {
-  const fetch = vi.fn().mockResolvedValue(Response.json({ status: "ok" }));
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ status: "ok" }))
+    .mockImplementation(() => Promise.resolve(Response.json([])));
   vi.stubGlobal("fetch", fetch);
   render(<App />);
 
@@ -31,7 +36,8 @@ test("reports an unavailable API and lets the user retry", async () => {
   const fetch = vi
     .fn()
     .mockRejectedValueOnce(new TypeError("Connection failed"))
-    .mockResolvedValueOnce(Response.json({ status: "ok" }));
+    .mockResolvedValueOnce(Response.json({ status: "ok" }))
+    .mockImplementation(() => Promise.resolve(Response.json([])));
   vi.stubGlobal("fetch", fetch);
   render(<App />);
 

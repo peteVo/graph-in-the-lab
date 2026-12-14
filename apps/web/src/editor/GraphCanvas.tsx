@@ -1,0 +1,423 @@
+import { MultiGraph } from "graphology";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import type Sigma from "sigma";
+import {
+  nodePosition,
+  type Graph,
+  type Position,
+  type Selection,
+} from "./graph";
+
+type VisualNode = Position & { label: string; color: string };
+type VisualEdge = { label: string; head: "arrow" | "none" };
+type Renderer = Sigma<VisualNode, VisualEdge>;
+
+type Props = {
+  graph: Graph;
+  connecting: boolean;
+  disabled: boolean;
+  fitToken: string;
+  selection: Selection;
+  onSelect: (selection: Selection) => void;
+  onCreate: (position: Position) => void;
+  onMove: (node: string, position: Position) => void;
+  onRemove: () => void;
+  onShowTable: () => void;
+};
+
+const overviewWidth = 144;
+const overviewHeight = 91;
+const overviewMargin = 10;
+
+function fitGraph(renderer: Renderer) {
+  const graph = renderer.getGraph();
+  renderer.setCustomBBox(null).refresh();
+  if (graph.order <= 1) {
+    const node = graph.nodes()[0];
+    const { x, y } = node ? graph.getNodeAttributes(node) : { x: 0, y: 0 };
+    renderer.setCustomBBox({ x: [x - 3, x + 3], y: [y - 3, y + 3] });
+  } else {
+    renderer.setCustomBBox(renderer.getBBox());
+  }
+  renderer.getCamera().setState({ x: 0.5, y: 0.5, ratio: 1, angle: 0 });
+  renderer.refresh();
+}
+
+function drawOverview(renderer: Renderer, canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const { x, y } = renderer.getCustomBBox() ?? renderer.getBBox();
+  const width = Math.max(x[1] - x[0], 1);
+  const height = Math.max(y[1] - y[0], 1);
+  const scale = Math.min(
+    (overviewWidth - overviewMargin * 2) / width,
+    (overviewHeight - overviewMargin * 2) / height,
+  );
+  const centerX = x[0] + (x[1] - x[0]) / 2;
+  const centerY = y[0] + (y[1] - y[0]) / 2;
+  const map = (position: Position) => ({
+    x: overviewWidth / 2 + (position.x - centerX) * scale,
+    y: overviewHeight / 2 - (position.y - centerY) * scale,
+  });
+  const graph = renderer.getGraph();
+  ctx.clearRect(0, 0, overviewWidth, overviewHeight);
+  ctx.strokeStyle = "#758e8a";
+  ctx.beginPath();
+  graph.forEachEdge((_id, _attributes, _source, _target, source, target) => {
+    const a = map(source);
+    const b = map(target);
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+  });
+  ctx.stroke();
+  graph.forEachNode((_id, node) => {
+    const point = map(node);
+    ctx.fillStyle = node.color;
+    ctx.beginPath();
+    ctx.arc(point.x, point.y, 3, 0, 2 * Math.PI);
+    ctx.fill();
+  });
+
+  const stage = renderer.getDimensions();
+  const topLeft = map(renderer.viewportToGraph({ x: 0, y: 0 }));
+  const bottomRight = map(
+    renderer.viewportToGraph({ x: stage.width, y: stage.height }),
+  );
+  ctx.strokeStyle = "#20776a";
+  ctx.setLineDash([3, 2]);
+  const left = Math.max(2, topLeft.x);
+  const top = Math.max(2, topLeft.y);
+  const right = Math.min(overviewWidth - 2, bottomRight.x);
+  const bottom = Math.min(overviewHeight - 2, bottomRight.y);
+  if (right > left && bottom > top) {
+    ctx.strokeRect(left, top, right - left, bottom - top);
+  }
+  ctx.setLineDash([]);
+}
+
+function zoom(renderer: Renderer, direction: "in" | "out") {
+  const camera = renderer.getCamera();
+  const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? 0
+    : 160;
+  if (direction === "in") void camera.zoomIn({ duration });
+  else void camera.zoomOut({ duration });
+}
+
+export default function GraphCanvas(props: Props) {
+  const { graph, selection, fitToken } = props;
+  const host = useRef<HTMLDivElement>(null);
+  const overview = useRef<HTMLCanvasElement>(null);
+  const displayScale = useRef(1);
+  const fitted = useRef<string | null>(null);
+  const [renderer, setRenderer] = useState<Renderer | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+
+  const select = useEffectEvent((selection: Selection) => {
+    if (!props.disabled) props.onSelect(selection);
+  });
+  const create = useEffectEvent((position: Position) => {
+    if (!props.disabled && !props.connecting) props.onCreate(position);
+  });
+  const move = useEffectEvent((node: string, position: Position) => {
+    if (!props.disabled && !props.connecting) props.onMove(node, position);
+  });
+  const canDrag = useEffectEvent(() => !props.disabled && !props.connecting);
+
+  useEffect(() => {
+    const container = host.current;
+    if (!container) return;
+    let active = true;
+    let instance: Renderer | undefined;
+    void Promise.all([import("sigma"), import("sigma/rendering")])
+      .then(
+        ([
+          { default: Sigma, DEFAULT_STYLES },
+          { pathLine, pathCurved, pathLoop, extremityArrow },
+        ]) => {
+          if (!active) return;
+          const visual = new MultiGraph<VisualNode, VisualEdge>();
+          const stage = new Sigma(visual, container, {
+            primitives: {
+              edges: {
+                paths: [pathLine(), pathCurved(), pathLoop()],
+                extremities: [
+                  extremityArrow({ lengthRatio: 7, widthRatio: 4 }),
+                ],
+              },
+            },
+            settings: {
+              autoRescale: "once",
+              itemSizesReference: "screen",
+              enableNodeDrag: true,
+              enableEdgeEvents: true,
+              enableCameraRotation: false,
+              gestureTarget: "shared",
+              stagePadding: 64,
+              minCameraRatio: 0.08,
+              maxCameraRatio: 12,
+              renderEdgeLabels: true,
+              edgeLabelAnchors: "allNodes",
+              labelRenderedSizeThreshold: 0,
+            },
+            styles: {
+              nodes: [
+                DEFAULT_STYLES.nodes,
+                {
+                  color: { attribute: "color" },
+                  label: { attribute: "label" },
+                  labelFont: "system-ui",
+                  labelColor: "#213d3b",
+                  labelSize: 13,
+                  labelPosition: "below",
+                  size: 10,
+                },
+                {
+                  whenState: "isHighlighted",
+                  then: { color: "#18453d", size: 14, depth: "topNodes" },
+                },
+              ],
+              edges: [
+                DEFAULT_STYLES.edges,
+                {
+                  color: "#66827d",
+                  size: 2,
+                  head: { attribute: "head" },
+                  label: { attribute: "label" },
+                  labelFont: "system-ui",
+                  labelColor: "#495e5c",
+                  labelBackgroundColor: "#f7fbf9",
+                  labelBackgroundPadding: 2,
+                  selfLoopPath: "loop",
+                  parallelPath: "curved",
+                },
+                {
+                  whenState: "isHighlighted",
+                  then: { color: "#1d6b5b", size: 4, depth: "topEdges" },
+                },
+              ],
+            },
+          });
+          instance = stage;
+          stage.on("clickNode", ({ node }) =>
+            select({ kind: "node", id: node }),
+          );
+          stage.on("clickEdge", ({ edge }) =>
+            select({ kind: "edge", id: edge }),
+          );
+          stage.on("clickStage", () => select(null));
+          stage.on("doubleClickStage", ({ event, preventSigmaDefault }) => {
+            preventSigmaDefault();
+            const point = stage.viewportToGraph(event);
+            const scale = displayScale.current;
+            create({ x: point.x * scale, y: point.y * scale });
+          });
+          stage.on("nodeDragStart", ({ preventSigmaDefault }) => {
+            if (!canDrag()) preventSigmaDefault();
+          });
+          stage.on("nodeDragEnd", ({ node }) => {
+            const { x, y } = visual.getNodeAttributes(node);
+            const scale = displayScale.current;
+            move(node, { x: x * scale, y: y * scale });
+          });
+          stage.on("afterRender", () => {
+            if (overview.current) drawOverview(stage, overview.current);
+          });
+          setRenderer(stage);
+        },
+      )
+      .catch(() => {
+        if (!active) return;
+        instance?.kill();
+        container.replaceChildren();
+        setUnavailable(true);
+      });
+    return () => {
+      active = false;
+      instance?.kill();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!renderer) return;
+    const visual = renderer.getGraph();
+    visual.clear();
+    const positions = graph.nodes.map((node, index) =>
+      nodePosition(graph, node, index),
+    );
+    const max = positions.reduce(
+      (acc, point) => Math.max(acc, Math.abs(point.x), Math.abs(point.y)),
+      0,
+    );
+    const scale = max > 0 && (max > 10_000 || max < 0.01) ? max : 1;
+    const fit = fitted.current !== fitToken || scale !== displayScale.current;
+    displayScale.current = scale;
+    graph.nodes.forEach((node, index) => {
+      const position = positions[index];
+      visual.addNode(node.id, {
+        x: position.x / scale,
+        y: position.y / scale,
+        label: node.label || node.id,
+        color:
+          graph.attributes.example === "synthetic" &&
+          node.attributes.group === "east"
+            ? "#a15338"
+            : "#227868",
+      });
+    });
+    for (const edge of graph.edges) {
+      const data: VisualEdge = {
+        label: edge.weight?.toString() ?? "",
+        head: graph.settings.directed ? "arrow" : "none",
+      };
+      if (graph.settings.directed)
+        visual.addDirectedEdgeWithKey(edge.id, edge.source, edge.target, data);
+      else
+        visual.addUndirectedEdgeWithKey(
+          edge.id,
+          edge.source,
+          edge.target,
+          data,
+        );
+    }
+    if (fit) {
+      fitGraph(renderer);
+      fitted.current = fitToken;
+    } else {
+      renderer.refresh();
+    }
+  }, [renderer, graph, fitToken]);
+
+  useEffect(() => {
+    if (!renderer) return;
+    const visual = renderer.getGraph();
+    if (selection?.kind === "node" && visual.hasNode(selection.id)) {
+      renderer.setNodeState(selection.id, { isHighlighted: true });
+    }
+    if (selection?.kind === "edge" && visual.hasEdge(selection.id)) {
+      renderer.setEdgeState(selection.id, { isHighlighted: true });
+    }
+    return () => {
+      if (selection?.kind === "node" && visual.hasNode(selection.id)) {
+        renderer.setNodeState(selection.id, { isHighlighted: false });
+      }
+      if (selection?.kind === "edge" && visual.hasEdge(selection.id)) {
+        renderer.setEdgeState(selection.id, { isHighlighted: false });
+      }
+    };
+  }, [renderer, selection, graph]);
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget || !renderer) return;
+    const camera = renderer.getCamera();
+    const step = camera.ratio * 0.075;
+    switch (event.key) {
+      case "ArrowLeft":
+        camera.setState({ x: camera.x - step });
+        break;
+      case "ArrowRight":
+        camera.setState({ x: camera.x + step });
+        break;
+      case "ArrowUp":
+        camera.setState({ y: camera.y + step });
+        break;
+      case "ArrowDown":
+        camera.setState({ y: camera.y - step });
+        break;
+      case "+":
+      case "=":
+        zoom(renderer, "in");
+        break;
+      case "-":
+        zoom(renderer, "out");
+        break;
+      case "0":
+        fitGraph(renderer);
+        break;
+      case "Delete":
+        if (!props.disabled && props.selection) props.onRemove();
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+  }
+
+  return (
+    <div className="graph-canvas">
+      <div
+        ref={host}
+        className="sigma-stage"
+        data-connecting={props.connecting}
+        role="region"
+        aria-label="Graph canvas"
+        aria-describedby="canvas-help"
+        tabIndex={unavailable ? undefined : 0}
+        onKeyDown={onKeyDown}
+      />
+      <p className="sr-only" id="canvas-help">
+        Arrow keys pan the graph. Plus and minus zoom. Zero fits the graph. Use
+        Data table to select and edit nodes and edges with the keyboard.
+      </p>
+      {unavailable && (
+        <div className="canvas-notice">
+          <strong>WebGL is unavailable</strong>
+          <p>Open the data table to continue editing this graph.</p>
+          <button type="button" onClick={props.onShowTable}>
+            Open data table
+          </button>
+        </div>
+      )}
+      {!unavailable && !props.graph.nodes.length && (
+        <div className="canvas-notice" aria-hidden="true">
+          <strong>Start with a node</strong>
+          <p>Use Add node or double-click the canvas.</p>
+        </div>
+      )}
+      <div
+        className="canvas-controls"
+        aria-label="Canvas view controls"
+        role="group"
+      >
+        <button
+          type="button"
+          disabled={!renderer}
+          onClick={() => renderer && zoom(renderer, "out")}
+        >
+          Zoom out
+        </button>
+        <button
+          type="button"
+          disabled={!renderer}
+          onClick={() => renderer && zoom(renderer, "in")}
+        >
+          Zoom in
+        </button>
+        <button
+          type="button"
+          disabled={!renderer}
+          onClick={() => renderer && fitGraph(renderer)}
+        >
+          Fit graph
+        </button>
+      </div>
+      {renderer && (
+        <figure className="canvas-overview">
+          <figcaption>Overview</figcaption>
+          <canvas
+            ref={overview}
+            width={overviewWidth}
+            height={overviewHeight}
+            aria-hidden="true"
+          />
+        </figure>
+      )}
+    </div>
+  );
+}

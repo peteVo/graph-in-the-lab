@@ -15,6 +15,7 @@ test("the built workbench connects to its loopback API", async ({
     page.getByRole("heading", { name: "graph-in-the-lab" }),
   ).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Local API connected");
+  await expect(page.getByRole("button", { name: "Fit graph" })).toBeEnabled();
 
   for (const [name, width, height] of [
     ["desktop", 1280, 720],
@@ -24,6 +25,7 @@ test("the built workbench connects to its loopback API", async ({
     await expect(page.getByRole("status")).toBeVisible();
     const screenshot = await page.screenshot({
       path: testInfo.outputPath(`${name}.png`),
+      fullPage: true,
     });
     await testInfo.attach(`startup-${name}`, {
       body: screenshot,

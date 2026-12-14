@@ -41,3 +41,10 @@
 
 - [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49302194186) passed on Ubuntu 24.04 and Windows 2025 for `3910a864d33e8d5bb34d4f699cca4af73f5a28d2`. Both jobs passed contract regeneration, verification, build and the Playwright workflow, and uploaded the reports.
 - M02 starts with a Sigma.js editor, a keyboard-operable data table, graph settings and property editing, undo and redo, and a preview of the visible graph region. It uses M01 revisions for saving.
+
+## 2026-12-14 — M02 locally verified
+
+- Added the [Sigma.js WebGL editor](https://www.sigmajs.org/reference/sigma-api/) and Graphology using pinned MIT-licensed packages. The editor supports canvas creation, selection, dragging, pan and zoom, fit, overview, node and edge editing, and undo and redo. The Inspector and data table support editing with the keyboard, including when WebGL is unavailable. Graphs save and reopen through M01 revisions while the API process runs.
+- The Linux full suite passed `npm run check:env`, `uv lock --check`, `uv sync --locked --offline`, Python lint, format, type checks and `uv run --locked pytest` (30 tests), `npm run contracts:check`, web lint, format and types, `npm test` (4 tests), `npm run build`, `npm run test:e2e` (5 tests), and `git diff --check`. The clean `npm ci --no-audit --no-fund` passed and `npm audit` reported 0 known vulnerabilities.
+- Reviewed desktop and mobile captures of the synthetic example, the data table, and a directed graph with a signed edge weight. Fixed camera sizing, registered directed arrowheads and curved parallel edges explicitly, and verified their absence from earlier captures was corrected for the directed example. After the final rendering changes, web lint, formatting, types, 4 Vitest tests, the production build and all 5 Playwright tests passed again.
+- Next, complete the independent visual review, push the milestone, and verify both CI jobs. M03 adds seeded network generation.

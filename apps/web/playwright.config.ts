@@ -13,6 +13,9 @@ export default defineConfig({
     baseURL: web,
     browserName: "chromium",
     trace: "retain-on-failure",
+    launchOptions: {
+      args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+    },
   },
   webServer: [
     {

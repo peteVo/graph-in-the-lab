@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import GraphWorkspace from "./editor/GraphWorkspace";
 
 type Connection = "checking" | "ready" | "unavailable";
 
@@ -52,27 +53,28 @@ export default function App() {
   }
 
   return (
-    <main>
-      <header>
+    <>
+      <header className="lab-header">
         <h1>graph-in-the-lab</h1>
-      </header>
-      <section aria-labelledby="connection-heading">
-        <h2 id="connection-heading">Local connection</h2>
         <p className="connection" data-state={connection} role="status">
           {messages[connection]}
         </p>
-        {connection === "unavailable" && (
-          <>
+      </header>
+      {connection === "ready" && <GraphWorkspace />}
+      {connection === "unavailable" && (
+        <main className="connection-help">
+          <section aria-labelledby="connection-heading">
+            <h2 id="connection-heading">Start the local API</h2>
             <p>
               Start the API with <code>npm run dev:api</code> and check the
               connection again.
             </p>
-            <button type="button" onClick={retry}>
+            <button type="button" className="primary" onClick={retry}>
               Check again
             </button>
-          </>
-        )}
-      </section>
-    </main>
+          </section>
+        </main>
+      )}
+    </>
   );
 }
