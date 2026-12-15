@@ -32,7 +32,7 @@ Gate: deterministic layout option, no frozen UI on benchmark fixtures, keyboard 
 Depends: M01,M04. SQLite-backed projects, revisions, metadata, saved views, autosave, recovery, backups, import/export portable project bundle, migrations, recent projects.
 Gate: restart recovery, migrations, corrupt-file and backup restore tests; no silent data loss.
 
-### M07 — Workbench UX and learning shell (IN PROGRESS)
+### M07 — Workbench UX and learning shell (DONE)
 Depends: M02,M05,M06. Cohesive scientific-lab visual identity, light/dark theme, responsive panel layout, command palette, contextual help, onboarding, offline example gallery, accessibility, localization-ready strings.
 Gate: new-user browser journey from blank project to saved graph; keyboard and contrast checks; real features not dummy screens.
 
