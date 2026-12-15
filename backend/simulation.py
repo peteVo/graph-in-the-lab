@@ -1,27 +1,27 @@
 from collections.abc import Mapping
-from dataclasses import dataclass
 from hashlib import sha256
 from random import Random
-from typing import Literal, Protocol
+from typing import Literal
 from uuid import UUID
 
 from pydantic import Field, model_validator
 
 from backend.graph import EntityId, Graph, GraphModel
+from backend.simulation_types import (
+    Process,
+    ProcessState,
+    Scalar,
+    SimulationError,
+    SimulationEvent,
+    SimulationFrame,
+    SimulationMode,
+)
 
-SimulationMode = Literal["step", "event"]
-Scalar = int | float | str | bool | None
-NodeStates = dict[str, dict[str, Scalar]]
 MAX_NODES = 500
 MAX_EDGES = 4_000
 MAX_STATE_VALUES = 200_000
-MAX_EVENTS = 128
 ENGINE_VERSION = "1"
 RNG_VERSION = "sha256-step-python-random-v1"
-
-
-class SimulationError(ValueError):
-    """The simulation parameters or current state cannot be used."""
 
 
 class SimulationGraphRef(GraphModel):
@@ -53,38 +53,6 @@ class SimulationRequest(GraphModel):
         if (self.graph is None) == (self.project is None):
             raise ValueError("Choose one graph snapshot or a saved graph revision.")
         return self
-
-
-class SimulationEvent(GraphModel):
-    time: float = Field(ge=0)
-    action: str = Field(min_length=1, max_length=80)
-
-
-class SimulationFrame(GraphModel):
-    step: int = Field(ge=0)
-    time: float = Field(ge=0)
-    states: NodeStates
-    metrics: dict[str, float]
-    events: list[SimulationEvent] = Field(default_factory=list, max_length=MAX_EVENTS)
-
-
-@dataclass(frozen=True)
-class ProcessState:
-    states: NodeStates
-    metrics: dict[str, float]
-    events: tuple[SimulationEvent, ...] = ()
-
-
-class Process(Protocol):
-    def initial(self, mode: SimulationMode) -> ProcessState: ...
-
-    def update(
-        self,
-        states: Mapping[str, dict[str, Scalar]],
-        rng: Random,
-        time: float,
-        event: SimulationEvent | None,
-    ) -> ProcessState: ...
 
 
 class SimulationEngine:

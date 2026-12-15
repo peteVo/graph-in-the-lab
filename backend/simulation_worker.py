@@ -2,18 +2,21 @@ import logging
 from hashlib import sha256
 from platform import python_version
 from threading import Event, Thread
+from time import monotonic
 
 from backend.project_models import graph_digest
 from backend.project_store import StorageError
 from backend.simulation import (
     ENGINE_VERSION,
     RNG_VERSION,
-    SimulationError,
     build_simulation,
 )
 from backend.simulation_store import Claim, SimulationStore
+from backend.simulation_types import SimulationError
 
 logger = logging.getLogger(__name__)
+CHECKPOINT_FRAMES = 16
+CHECKPOINT_SECONDS = 0.05
 
 
 class SimulationWorker:
@@ -71,13 +74,21 @@ class SimulationWorker:
             engine = build_simulation(claim.graph, manifest.settings)
             frame = claim.frame
             while not self._stop.is_set():
-                updated = engine.advance(frame)
-                if updated is None:
-                    raise SimulationError("Unexpected terminal checkpoint.")
-                complete = engine.complete(updated)
-                if not self.store.append(claim, updated, complete=complete) or complete:
+                # Bound work between checks for a revoked claim. Each transaction
+                # persists all intervening frames, including a partial final batch.
+                deadline = monotonic() + CHECKPOINT_SECONDS
+                batch = []
+                for _ in range(CHECKPOINT_FRAMES):
+                    updated = engine.advance(frame)
+                    if updated is None:
+                        raise SimulationError("Unexpected terminal checkpoint.")
+                    batch.append(updated)
+                    frame = updated
+                    if engine.complete(frame) or monotonic() >= deadline:
+                        break
+                complete = engine.complete(frame)
+                if not self.store.append(claim, batch, complete=complete) or complete:
                     return
-                frame = updated
             self.store.release(claim)
         except SimulationError as error:
             self.store.release(claim, issue=str(error))

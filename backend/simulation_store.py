@@ -14,12 +14,12 @@ from backend.project_store import SQLiteGraphStore, StorageError
 from backend.simulation import (
     ENGINE_VERSION,
     RNG_VERSION,
-    SimulationFrame,
     SimulationGraphRef,
     SimulationRequest,
     SimulationSettings,
     build_simulation,
 )
+from backend.simulation_types import SimulationFrame
 
 Status = Literal["queued", "running", "paused", "completed", "cancelled", "failed"]
 SimulationAction = Literal["pause", "resume", "cancel"]
@@ -308,16 +308,24 @@ class SimulationStore:
                 frame,
             )
 
-    def append(self, claim: Claim, frame: SimulationFrame, *, complete: bool) -> bool:
+    def append(
+        self, claim: Claim, frames: list[SimulationFrame], *, complete: bool
+    ) -> bool:
+        if not frames:
+            raise ValueError("A checkpoint needs at least one frame.")
         with self.projects._transaction(write=True) as db:
             row = _get(db, claim.id)
             if row["claim_id"] != claim.token:
                 return False
-            if frame.step != row["completed_steps"] + 1 or frame.time < row["time"]:
-                raise StorageError(
-                    f"Simulation {claim.id} produced an out-of-order frame."
-                )
-            digest = _save_frame(db, claim.id, frame, row["output_sha256"])
+            step, model_time = row["completed_steps"], row["time"]
+            digest = row["output_sha256"]
+            for frame in frames:
+                if frame.step != step + 1 or frame.time < model_time:
+                    raise StorageError(
+                        f"Simulation {claim.id} produced an out-of-order frame."
+                    )
+                digest = _save_frame(db, claim.id, frame, digest)
+                step, model_time = frame.step, frame.time
             db.execute(
                 """UPDATE simulation_runs SET status = ?, updated_at = ?,
                     completed_steps = ?, time = ?, output_sha256 = ?,
@@ -326,8 +334,8 @@ class SimulationStore:
                 (
                     "completed" if complete else "running",
                     _now(),
-                    frame.step,
-                    frame.time,
+                    step,
+                    model_time,
                     digest,
                     None if complete else claim.token,
                     None if complete else time() + LEASE_SECONDS,

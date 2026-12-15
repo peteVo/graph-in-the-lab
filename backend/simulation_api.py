@@ -6,8 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from backend.graph_api import APIError
 from backend.project_api import STORAGE_UNAVAILABLE
 from backend.project_store import StorageError
-from backend.simulation import SimulationError, SimulationFrame, SimulationRequest
+from backend.simulation import SimulationRequest
 from backend.simulation_store import SimulationAction, SimulationRun, SimulationSummary
+from backend.simulation_types import SimulationError, SimulationFrame
 from backend.simulation_worker import SimulationWorker
 
 router = APIRouter(

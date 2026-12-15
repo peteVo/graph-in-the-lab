@@ -16,20 +16,22 @@ from backend.graph_store import RevisionConflict
 from backend.project_models import graph_digest
 from backend.project_store import SQLiteGraphStore, StorageError
 from backend.simulation import (
-    ProcessState,
-    Scalar,
     SimulationEngine,
-    SimulationError,
-    SimulationEvent,
-    SimulationFrame,
     SimulationGraphRef,
-    SimulationMode,
     SimulationRequest,
     SimulationSettings,
     TokenWalkSettings,
     build_simulation,
 )
 from backend.simulation_store import MAX_PENDING, SimulationStore, SimulationSummary
+from backend.simulation_types import (
+    ProcessState,
+    Scalar,
+    SimulationError,
+    SimulationEvent,
+    SimulationFrame,
+    SimulationMode,
+)
 
 
 def path_graph(*, directed: bool = True) -> Graph:
@@ -173,17 +175,17 @@ def test_pause_cancel_revoke_claims_and_keep_partial_replay(tmp_path: Path) -> N
     claim = store.claim()
     assert claim and store.claim() is None
     history = run(build_simulation(graph, settings()))
-    assert store.append(claim, history[1], complete=False)
+    assert store.append(claim, [history[1]], complete=False)
     assert store.action(job.id, "pause").status == "paused"
-    assert not store.append(claim, history[2], complete=False)
+    assert not store.append(claim, [history[2]], complete=False)
     store = SimulationStore(SQLiteGraphStore(path))
     assert store.claim() is None
     store.action(job.id, "resume")
     replacement = store.claim()
     assert replacement and replacement.frame == history[1]
-    assert not store.append(claim, history[2], complete=False)
+    assert not store.append(claim, [history[2]], complete=False)
     assert store.action(job.id, "cancel").status == "cancelled"
-    assert not store.append(replacement, history[2], complete=False)
+    assert not store.append(replacement, [history[2]], complete=False)
     store.release(replacement)
     assert store.read(job.id).status == "cancelled"
     assert store.frames(job.id, 0, 20) == history[:2]
@@ -242,14 +244,14 @@ def test_expired_worker_recovery_and_revision_replay(tmp_path: Path) -> None:
     claim = store.claim()
     assert claim
     for frame in history[1:6]:
-        assert store.append(claim, frame, complete=False)
+        assert store.append(claim, [frame], complete=False)
     with closing(sqlite3.connect(path)) as db, db:
         db.execute("UPDATE simulation_runs SET lease_until = 0")
     url = f"/api/simulations/{job.id}"
     with TestClient(create_app(path)) as client:
         recovered = finished(client, url)
         assert recovered.completed_steps == 12
-        assert not store.append(claim, history[6], complete=False)
+        assert not store.append(claim, [history[6]], complete=False)
         assert store.frames(job.id, 0, 20) == history
         assert client.get(url + "/frames?start=4&limit=2").json() == [
             f.model_dump(mode="json") for f in history[4:6]
@@ -286,3 +288,22 @@ def test_paused_run_awaits_api_resume_after_restart(tmp_path: Path) -> None:
         assert client.get(url).json()["status"] == "paused"
         assert client.post(url + "/actions/resume").status_code == 200
         assert finished(client, url).completed_steps == 12
+
+
+def test_atomic_checkpoint_and_stale_batch(tmp_path: Path) -> None:
+    store = SimulationStore(SQLiteGraphStore(tmp_path / "atomic.sqlite3"))
+    graph = path_graph(directed=False)
+    request = SimulationRequest(graph=graph, settings=settings())
+    job = store.create(request)
+    claim = store.claim()
+    assert claim
+    history = run(build_simulation(graph, settings()))
+    with pytest.raises(StorageError, match="out-of-order"):
+        store.append(claim, [history[1], history[3]], complete=False)
+    assert store.frames(job.id, 0, 20) == history[:1]
+    assert store.summary(job.id).output_sha256 == job.output_sha256
+    assert store.append(claim, history[1:6], complete=False)
+    store.action(job.id, "cancel")
+    assert not store.append(claim, history[6:], complete=True)
+    assert store.frames(job.id, 0, 20) == history[:6]
+    assert store.summary(job.id).completed_steps == 5
