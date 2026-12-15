@@ -126,3 +126,10 @@
 
 - [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49574889775) passed on Ubuntu 24.04 and Windows 2025 for `6dd200ace18cc687e870707191138c39d3a934d9`. Both platform jobs passed the typed contracts, backend reference tests and Chromium regression.
 - M07 continues with the first-graph journey and theme verification. M09 algorithm traces can begin independently with M02 and M08 verified.
+
+## 2026-12-15 — M07 locally verified
+
+- Added system, light and dark themes with matching canvas colors, a keyboard command palette, guided graph creation, contextual help and three built-in examples. Consolidated the shell's new strings in an English catalog.
+- `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (141 tests), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (6 tests), `npm run build`, and `git diff --check` exited 0 on Linux. `npm run test:e2e -- workbench.spec.ts` passed both workbench tests. The full `npm run test:e2e` passed all 14 Chromium tests.
+- The browser tests checked command search and focus restoration, created two nodes and an edge through the guide, saved the first graph, and confirmed mobile layout and offline examples. Both themes met the checked WCAG 2.2 ratios of 4.5:1 for text and 3:1 for focus and input boundaries. Reviewed the desktop guide and dark mobile captures. The force-layout regression recorded 37 frames over 609.8 ms with a 16.8 ms maximum gap.
+- The contrast verification covers representative workbench controls. Next, verify Ubuntu and Windows on the workbench commit. M09 trace code is in progress independently.

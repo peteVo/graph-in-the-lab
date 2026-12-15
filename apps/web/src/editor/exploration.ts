@@ -1,4 +1,6 @@
 import { nodePosition, type Graph, type Position } from "./graph";
+import { graphPalette } from "./graphPalette";
+import type { CanvasTheme } from "./useWorkbenchTheme";
 
 type Direction = "both" | "outgoing" | "incoming";
 type Scope = { kind: "component" | "ego"; anchor: string } | null;
@@ -35,19 +37,6 @@ export type Appearance = {
   sizes: Map<string, number>;
   legend: { title: string; entries: { label: string; color: string }[] } | null;
 };
-
-const palette = [
-  "#227868",
-  "#a15338",
-  "#375491",
-  "#8a456e",
-  "#6a5a17",
-  "#466b2e",
-  "#8c3c39",
-  "#3f626d",
-];
-const neutral = "#596d67";
-const other = "#494159";
 
 function neighborhood(
   graph: Graph,
@@ -121,7 +110,12 @@ function readAttribute(
   return Object.hasOwn(node.attributes, key) ? node.attributes[key] : undefined;
 }
 
-export function appearance(graph: Graph, settings: Exploration): Appearance {
+export function appearance(
+  graph: Graph,
+  settings: Exploration,
+  theme: CanvasTheme = "light",
+): Appearance {
+  const { category: palette, dot: neutral, other } = graphPalette[theme];
   const colors = new Map<string, string>();
   const sizes = new Map<string, number>();
   let legend: Appearance["legend"] = null;

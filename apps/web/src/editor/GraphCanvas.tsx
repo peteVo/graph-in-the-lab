@@ -15,12 +15,15 @@ import {
 } from "./graph";
 
 import type { Appearance } from "./exploration";
+import { graphPalette, type GraphPalette } from "./graphPalette";
+import type { CanvasTheme } from "./useWorkbenchTheme";
 
 type VisualNode = Position & { label: string; color: string; size: number };
 type VisualEdge = { label: string; head: "arrow" | "none" };
 type Renderer = Sigma<VisualNode, VisualEdge>;
 
 type Props = {
+  theme: CanvasTheme;
   appearance?: Appearance;
   emptyMessage?: string;
   graph: Graph;
@@ -38,13 +41,7 @@ type Props = {
 const overviewWidth = 144;
 const overviewHeight = 91;
 const overviewMargin = 10;
-const sampleColors = {
-  west: "#227868",
-  east: "#a15338",
-  unassigned: "#596d67",
-};
-
-function sampleGroup(group: unknown): keyof typeof sampleColors {
+function sampleGroup(group: unknown): keyof GraphPalette["sample"] {
   if (group === "east" || group === "west") return group;
   return "unassigned";
 }
@@ -63,7 +60,11 @@ function fitGraph(renderer: Renderer) {
   renderer.refresh();
 }
 
-function drawOverview(renderer: Renderer, canvas: HTMLCanvasElement) {
+function drawOverview(
+  renderer: Renderer,
+  canvas: HTMLCanvasElement,
+  palette: GraphPalette,
+) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { x, y } = renderer.getCustomBBox() ?? renderer.getBBox();
@@ -81,7 +82,7 @@ function drawOverview(renderer: Renderer, canvas: HTMLCanvasElement) {
   });
   const graph = renderer.getGraph();
   ctx.clearRect(0, 0, overviewWidth, overviewHeight);
-  ctx.strokeStyle = "#758e8a";
+  ctx.strokeStyle = palette.overviewEdge;
   ctx.beginPath();
   graph.forEachEdge((_id, _attributes, _source, _target, source, target) => {
     const a = map(source);
@@ -103,7 +104,7 @@ function drawOverview(renderer: Renderer, canvas: HTMLCanvasElement) {
   const bottomRight = map(
     renderer.viewportToGraph({ x: stage.width, y: stage.height }),
   );
-  ctx.strokeStyle = "#20776a";
+  ctx.strokeStyle = palette.overviewFrame;
   ctx.setLineDash([3, 2]);
   const left = Math.max(2, topLeft.x);
   const top = Math.max(2, topLeft.y);
@@ -126,6 +127,8 @@ function zoom(renderer: Renderer, direction: "in" | "out") {
 
 export default function GraphCanvas(props: Props) {
   const { graph, selection, fitToken, appearance } = props;
+  const palette = graphPalette[props.theme];
+  const sampleColors = palette.sample;
   const groups =
     graph.attributes.example === "synthetic"
       ? new Set(graph.nodes.map((node) => sampleGroup(node.attributes.group)))
@@ -191,7 +194,7 @@ export default function GraphCanvas(props: Props) {
                   color: { attribute: "color" },
                   label: { attribute: "label" },
                   labelFont: "system-ui",
-                  labelColor: "#213d3b",
+                  labelColor: palette.label,
                   labelSize: 13,
                   labelPosition: "below",
                   size: { attribute: "size" },
@@ -203,8 +206,8 @@ export default function GraphCanvas(props: Props) {
                     backdropVisibility: "visible",
                     backdropArea: "node",
                     backdropPadding: 3,
-                    backdropColor: "#f7fbf9",
-                    backdropBorderColor: "#18453d",
+                    backdropColor: palette.backdrop,
+                    backdropBorderColor: palette.ring,
                     backdropBorderWidth: 2,
                     backdropShadowBlur: 0,
                   },
@@ -213,20 +216,24 @@ export default function GraphCanvas(props: Props) {
               edges: [
                 DEFAULT_STYLES.edges,
                 {
-                  color: "#66827d",
+                  color: palette.edge,
                   size: 2,
                   head: { attribute: "head" },
                   label: { attribute: "label" },
                   labelFont: "system-ui",
-                  labelColor: "#495e5c",
-                  labelBackgroundColor: "#f7fbf9",
+                  labelColor: palette.edgeLabel,
+                  labelBackgroundColor: palette.backdrop,
                   labelBackgroundPadding: 2,
                   selfLoopPath: "loop",
                   parallelPath: "curved",
                 },
                 {
                   whenState: "isHighlighted",
-                  then: { color: "#1d6b5b", size: 4, depth: "topEdges" },
+                  then: {
+                    color: palette.highlightedEdge,
+                    size: 4,
+                    depth: "topEdges",
+                  },
                 },
               ],
             },
@@ -254,7 +261,8 @@ export default function GraphCanvas(props: Props) {
             move(node, { x: x * scale, y: y * scale });
           });
           stage.on("afterRender", () => {
-            if (overview.current) drawOverview(stage, overview.current);
+            if (overview.current)
+              drawOverview(stage, overview.current, palette);
           });
           setRenderer(stage);
         },
@@ -269,7 +277,7 @@ export default function GraphCanvas(props: Props) {
       active = false;
       instance?.kill();
     };
-  }, []);
+  }, [palette]);
 
   useEffect(() => {
     if (!renderer) return;
@@ -321,7 +329,7 @@ export default function GraphCanvas(props: Props) {
     } else {
       renderer.refresh();
     }
-  }, [renderer, graph, fitToken, appearance]);
+  }, [renderer, graph, fitToken, appearance, sampleColors]);
 
   useEffect(() => {
     if (!renderer) return;

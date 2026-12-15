@@ -1,4 +1,11 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import CommandPalette, { type WorkbenchCommand } from "./CommandPalette";
 import GraphAnalytics from "./GraphAnalytics";
 import GraphCanvas from "./GraphCanvas";
 import GraphExplore, { type LayoutMethod } from "./GraphExplore";
@@ -7,7 +14,8 @@ import GraphGenerator from "./GraphGenerator";
 import GraphInspector, { type EdgeDraft } from "./GraphInspector";
 import GraphTables from "./GraphTables";
 import ProjectPanel from "./ProjectPanel";
-import { exampleGraph } from "./example";
+import WorkbenchHelp from "./WorkbenchHelp";
+import { examples } from "./exampleGallery";
 import { projectBackupURL, requestLayout } from "./api";
 import {
   appearance,
@@ -30,10 +38,12 @@ import {
   type Settings,
 } from "./graph";
 import { useGraphWorkspace } from "./useGraphWorkspace";
+import type { CanvasTheme } from "./useWorkbenchTheme";
+import { workbenchText as text } from "./workbenchStrings";
 
-type WorkspacePanel = "generator" | "files" | "project" | "analytics";
+type WorkspacePanel = "generator" | "files" | "project" | "analytics" | "help";
 
-export default function GraphWorkspace() {
+export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const workspace = useGraphWorkspace();
   const { graph, active, busy } = workspace;
   const [picked, setPicked] = useState<Selection>(null);
@@ -45,10 +55,12 @@ export default function GraphWorkspace() {
   const [explore, setExplore] = useState(false);
   const [filter, setFilter] = useState<Exploration>(initialExploration);
   const [layoutBusy, setLayoutBusy] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const generatorButton = useRef<HTMLButtonElement>(null);
   const filesButton = useRef<HTMLButtonElement>(null);
   const projectButton = useRef<HTMLButtonElement>(null);
   const analyticsButton = useRef<HTMLButtonElement>(null);
+  const helpButton = useRef<HTMLButtonElement>(null);
   const tool = panel === "files" || panel === "generator" ? panel : null;
   const selection =
     picked?.kind === "node" && graph.nodes.some(({ id }) => id === picked.id)
@@ -65,8 +77,8 @@ export default function GraphWorkspace() {
     Boolean(busy) || workspace.initializing || layoutBusy;
   const filtered = useMemo(() => exploreGraph(graph, filter), [graph, filter]);
   const displayedAppearance = useMemo(
-    () => appearance(graph, filter),
-    [graph, filter],
+    () => appearance(graph, filter, theme),
+    [graph, filter, theme],
   );
   const visibleGraph = tool ? (preview ?? graph) : filtered;
   const visibleSelection =
@@ -77,12 +89,41 @@ export default function GraphWorkspace() {
         visibleGraph.edges.some(({ id }) => id === selection.id))
       ? selection
       : null;
-  const example = !active && graph.attributes.example === "synthetic";
+  const exampleType = graph.attributes.example;
+  const example =
+    !active &&
+    (exampleType === "synthetic" ||
+      exampleType === "pathways" ||
+      exampleType === "routes");
+  const guideStep = active
+    ? 4
+    : example
+      ? 0
+      : graph.nodes.length < 2
+        ? 1
+        : graph.edges.length
+          ? 3
+          : 2;
   const revision = active
     ? `Revision ${active.revision}`
     : example
       ? "Synthetic example"
       : "Draft";
+
+  useEffect(() => {
+    function shortcut(event: globalThis.KeyboardEvent) {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        event.key.toLowerCase() === "k"
+      ) {
+        event.preventDefault();
+        if (!event.repeat) setPaletteOpen((previous) => !previous);
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
 
   function showPreview(graph: Graph | null) {
     setPreview(graph);
@@ -242,12 +283,107 @@ export default function GraphWorkspace() {
   }
 
   function startBlank() {
-    if (workspace.start(blankGraph())) resetView();
+    if (!workspace.start(blankGraph())) return false;
+    resetView();
+    return true;
   }
 
-  function startExample() {
-    if (workspace.start(exampleGraph())) resetView();
+  function startExample(graph: Graph) {
+    if (workspace.start(graph)) resetView();
   }
+
+  function toggleConnect() {
+    setConnection(
+      connection
+        ? null
+        : {
+            source: selection?.kind === "node" ? selection.id : "",
+            target: "",
+          },
+    );
+  }
+
+  function runGuideStep() {
+    if (guideStep === 0 || guideStep === 4) {
+      if (startBlank()) setPanel("help");
+    } else if (guideStep === 1) {
+      createNode();
+    } else if (guideStep === 2) {
+      setView("table");
+      toggleConnect();
+    } else {
+      void workspace.save();
+    }
+  }
+
+  const commands: WorkbenchCommand[] = [
+    {
+      id: "blank",
+      label: text.newGraph,
+      run: startBlank,
+      disabled: switchingUnavailable,
+    },
+    {
+      id: "node",
+      label: text.addNode,
+      run: () => createNode(),
+      disabled: editingUnavailable,
+    },
+    {
+      id: "connect",
+      label: text.connect,
+      run: toggleConnect,
+      disabled: editingUnavailable || !graph.nodes.length,
+    },
+    {
+      id: "save",
+      label: text.saveGraph,
+      run: () => void workspace.save(),
+      disabled: editingUnavailable || Boolean(active && !workspace.dirty),
+    },
+    { id: "table", label: text.editTable, run: () => setView("table") },
+    { id: "canvas", label: text.showCanvas, run: () => setView("canvas") },
+    {
+      id: "generate",
+      label: text.generate,
+      run: () => togglePanel("generator"),
+      disabled: switchingUnavailable,
+    },
+    {
+      id: "files",
+      label: text.files,
+      run: () => togglePanel("files"),
+      disabled: switchingUnavailable,
+    },
+    {
+      id: "explore",
+      label: text.explore,
+      run: () => {
+        closeTool();
+        setExplore(true);
+      },
+      disabled: switchingUnavailable,
+    },
+    {
+      id: "analytics",
+      label: text.analytics,
+      run: () => togglePanel("analytics"),
+      disabled: switchingUnavailable,
+    },
+    {
+      id: "project",
+      label: text.project,
+      run: () => togglePanel("project"),
+      disabled: !project || switchingUnavailable,
+    },
+    { id: "help", label: text.helpTitle, run: () => togglePanel("help") },
+    ...examples.map((entry, index) => ({
+      id: `example-${index}`,
+      label: entry.title,
+      run: () => startExample(entry.graph()),
+      disabled: switchingUnavailable,
+    })),
+  ];
 
   return (
     <main
@@ -258,6 +394,12 @@ export default function GraphWorkspace() {
       <a className="skip-link" href="#graph-tools">
         Skip to graph controls
       </a>
+      {paletteOpen && (
+        <CommandPalette
+          commands={commands}
+          onClose={() => setPaletteOpen(false)}
+        />
+      )}
       <aside className="graph-library" aria-labelledby="graph-library-title">
         <div className="library-heading">
           <h2 id="graph-library-title">Projects</h2>
@@ -267,7 +409,7 @@ export default function GraphWorkspace() {
             onClick={startBlank}
             disabled={switchingUnavailable}
           >
-            New graph
+            {text.newGraph}
           </button>
         </div>
         <nav aria-label="Saved graphs">
@@ -324,17 +466,24 @@ export default function GraphWorkspace() {
             Download library backup
           </a>
         </details>
-        <div className="library-example">
-          <h3>Example</h3>
-          <button
-            type="button"
-            className="library-graph"
-            onClick={startExample}
-            disabled={switchingUnavailable}
-          >
-            Two communities
-          </button>
-        </div>
+        <details className="library-example">
+          <summary>{text.examples}</summary>
+          <ul className="example-list">
+            {examples.map((entry) => (
+              <li key={entry.title}>
+                <button
+                  type="button"
+                  className="library-graph"
+                  onClick={() => startExample(entry.graph())}
+                  disabled={switchingUnavailable}
+                >
+                  {entry.title}
+                </button>
+                <p>{entry.description}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
       </aside>
 
       <section className="graph-workarea" aria-labelledby="graph-title">
@@ -449,6 +598,23 @@ export default function GraphWorkspace() {
               >
                 Project
               </button>
+              <button
+                type="button"
+                ref={helpButton}
+                aria-expanded={panel === "help"}
+                aria-controls={panel === "help" ? "workbench-help" : undefined}
+                onClick={() => togglePanel("help")}
+              >
+                {text.help}
+              </button>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-keyshortcuts="Control+K Meta+K"
+                onClick={() => setPaletteOpen(true)}
+              >
+                {text.commands}
+              </button>
             </div>
           </div>
           <div className="edit-tools" role="group" aria-label="Graph editing">
@@ -457,24 +623,15 @@ export default function GraphWorkspace() {
               onClick={() => createNode()}
               disabled={editingUnavailable}
             >
-              Add node
+              {text.addNode}
             </button>
             <button
               type="button"
               aria-pressed={Boolean(connection)}
               disabled={editingUnavailable || !graph.nodes.length}
-              onClick={() =>
-                setConnection(
-                  connection
-                    ? null
-                    : {
-                        source: selection?.kind === "node" ? selection.id : "",
-                        target: "",
-                      },
-                )
-              }
+              onClick={toggleConnect}
             >
-              Connect
+              {text.connect}
             </button>
             <button
               type="button"
@@ -517,6 +674,17 @@ export default function GraphWorkspace() {
             onClose={() => {
               setPanel(null);
               analyticsButton.current?.focus();
+            }}
+          />
+        )}
+        {panel === "help" && (
+          <WorkbenchHelp
+            step={guideStep}
+            disabled={switchingUnavailable}
+            doStep={runGuideStep}
+            close={() => {
+              setPanel(null);
+              helpButton.current?.focus();
             }}
           />
         )}
@@ -586,6 +754,8 @@ export default function GraphWorkspace() {
             inert={view !== "canvas"}
           >
             <GraphCanvas
+              key={theme}
+              theme={theme}
               graph={visibleGraph}
               appearance={tool ? undefined : displayedAppearance}
               emptyMessage={

@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 import GraphWorkspace from "./editor/GraphWorkspace";
+import {
+  useWorkbenchTheme,
+  type ThemePreference,
+} from "./editor/useWorkbenchTheme";
+import { workbenchText as text } from "./editor/workbenchStrings";
 
 type Connection = "checking" | "ready" | "unavailable";
 
@@ -12,6 +17,7 @@ const messages: Record<Connection, string> = {
 export default function App() {
   const [connection, setConnection] = useState<Connection>("checking");
   const [attempt, setAttempt] = useState(0);
+  const { theme, preference, choose } = useWorkbenchTheme();
 
   useEffect(() => {
     const request = new AbortController();
@@ -56,11 +62,26 @@ export default function App() {
     <>
       <header className="lab-header">
         <h1>graph-in-the-lab</h1>
-        <p className="connection" data-state={connection} role="status">
-          {messages[connection]}
-        </p>
+        <div className="lab-header-controls">
+          <label className="theme-control">
+            <span>{text.appearance}</span>
+            <select
+              value={preference}
+              onChange={(event) =>
+                choose(event.currentTarget.value as ThemePreference)
+              }
+            >
+              <option value="system">{text.system}</option>
+              <option value="light">{text.light}</option>
+              <option value="dark">{text.dark}</option>
+            </select>
+          </label>
+          <p className="connection" data-state={connection} role="status">
+            {messages[connection]}
+          </p>
+        </div>
       </header>
-      {connection === "ready" && <GraphWorkspace />}
+      {connection === "ready" && <GraphWorkspace theme={theme} />}
       {connection === "unavailable" && (
         <main className="connection-help">
           <section aria-labelledby="connection-heading">

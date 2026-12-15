@@ -20,6 +20,8 @@ Dependency installation requires internet access. Both servers listen on loopbac
 
 Open the synthetic **Two communities** example or start a **New graph**. Add nodes and use **Connect** to draw an edge. On the canvas, drag a node to move it. **Data table** lets you select nodes or edges and change their properties with the keyboard. In the canvas, use the arrow keys to pan, plus and minus to zoom, and zero to fit the graph.
 
+Open **Help** for a guided first graph or **Examples** for built-in networks. Use **Commands** or Ctrl+K (Command+K on macOS) to search workbench actions. The **Theme** control follows the system or remembers a light or dark preference in the browser. See the [workbench guide](docs/WORKBENCH.md).
+
 Use **Save graph** to create a revision and reopen it from **Projects**. Edits autosave to a recoverable draft in the same browser. Use **Project** to edit the description and save filters and display settings as named views. **Import and backup** opens a portable project bundle or downloads a backup of the full library. See the [project storage and recovery guide](docs/PROJECT-STORAGE.md).
 
 Use **Generate** to choose a [network family](docs/NETWORK-GENERATORS.md), set the parameters and seed, and preview a graph before opening it for editing.

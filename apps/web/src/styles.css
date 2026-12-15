@@ -1,18 +1,57 @@
 :root {
   font-family: system-ui, sans-serif;
-  color: #172f30;
-  background: #edf3ef;
+  color: var(--ink);
+  background: var(--background);
   line-height: 1.45;
+  color-scheme: light;
+  --background: #edf3ef;
   --paper: #fcfefc;
   --panel: #f0f5f2;
   --ink: #172f30;
   --secondary: #455e5a;
   --line: #c8d6cf;
+  --control-line: #6f887f;
   --accent: #205f56;
   --accent-hover: #194d45;
   --accent-soft: #dcece5;
+  --on-accent: #fff;
   --danger: #8d3926;
+  --error-background: #faeee9;
+  --warning-background: #f7f1df;
+  --warning-text: #594815;
+  --focus: #166858;
+  --selected-line: #476d60;
+  --selection: #c5e0d3;
+  --canvas-background: #f7fbf9;
+  --canvas-grid: #c0d0cb;
+  --header: #172f30;
+  --header-ink: #f4fbf7;
   accent-color: var(--accent);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0e191b;
+  --paper: #142325;
+  --panel: #1b2e31;
+  --ink: #e2efe9;
+  --secondary: #b1c8c0;
+  --line: #465f60;
+  --control-line: #799391;
+  --accent: #76c6b0;
+  --accent-hover: #a0e2cc;
+  --accent-soft: #284743;
+  --on-accent: #102629;
+  --danger: #ffb59e;
+  --error-background: #482b29;
+  --warning-background: #3b3426;
+  --warning-text: #f0db9d;
+  --focus: #a0e9ce;
+  --selected-line: #8ed8c3;
+  --selection: #3b6660;
+  --canvas-background: #172a2c;
+  --canvas-grid: #3b5254;
+  --header: #102022;
 }
 
 * {
@@ -24,7 +63,7 @@ body {
 }
 
 ::selection {
-  background: #c5e0d3;
+  background: var(--selection);
   color: var(--ink);
 }
 
@@ -69,13 +108,13 @@ button[aria-pressed="true"],
 button[aria-expanded="true"],
 .library-graph[aria-current] {
   background: var(--accent-soft);
-  border-color: #9abbad;
+  border-color: var(--selected-line);
   color: var(--accent-hover);
 }
 
 button.primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -93,19 +132,20 @@ button.danger {
 }
 
 button.danger:hover {
-  background: #f6e8e1;
+  background: var(--error-background);
 }
 
 :focus-visible {
-  outline: 2px solid #166858;
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
 .lab-header {
   min-height: 3.75rem;
   padding: 0.7rem 1.45rem;
-  background: var(--ink);
-  color: #f4fbf7;
+  background: var(--header);
+  color: var(--header-ink);
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -118,6 +158,35 @@ button.danger:hover {
   font-size: 1.25rem;
   font-weight: 750;
   letter-spacing: -0.035em;
+}
+
+.lab-header-controls,
+.theme-control {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.lab-header-controls {
+  gap: 0.55rem 1.2rem;
+}
+
+.theme-control {
+  font-size: 0.8125rem;
+}
+
+.theme-control select {
+  color: var(--header-ink);
+  background: var(--header);
+  border: 1px solid #7d9992;
+  border-radius: 0.35rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.4rem;
+}
+
+.theme-control select:focus-visible {
+  outline-color: #a0e9ce;
 }
 
 .connection {
@@ -274,12 +343,32 @@ button.danger:hover {
   text-underline-offset: 0.2em;
 }
 
-.library-example h3,
 .inspector h3,
 .table-section h3 {
   margin: 0 0 0.45rem;
   font-size: 0.875rem;
   font-weight: 700;
+}
+
+.library-example summary {
+  padding-block: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.example-list {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.45rem 0 0;
+}
+
+.example-list p {
+  color: var(--secondary);
+  font-size: 0.75rem;
+  margin: 0.2rem 0 0;
 }
 
 .graph-workarea {
@@ -374,13 +463,13 @@ button.danger:hover {
 
 .file-diagnostics li {
   padding: 0.4rem 0.55rem;
-  background: #f7f1df;
-  color: #594815;
+  background: var(--warning-background);
+  color: var(--warning-text);
   border-radius: 0.3rem;
 }
 
 .file-diagnostics li[data-severity="error"] {
-  background: #faeee9;
+  background: var(--error-background);
   color: var(--danger);
 }
 
@@ -439,7 +528,8 @@ button.danger:hover {
 
 .generator-panel,
 .project-panel,
-.analytics-panel {
+.analytics-panel,
+.workbench-help {
   padding: 0.8rem 1.35rem;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
@@ -458,6 +548,98 @@ button.danger:hover {
 .project-header h3 {
   margin: 0;
   font-size: 0.9375rem;
+}
+
+.help-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.help-columns h4 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.onboarding-steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+  padding-inline-start: 1.6rem;
+  font-size: 0.8125rem;
+}
+
+.onboarding-steps li {
+  padding: 0.3rem 0.45rem;
+}
+
+.onboarding-steps [aria-current="step"] {
+  border-inline-start: 3px solid var(--focus);
+  background: var(--accent-soft);
+}
+
+.help-columns p {
+  margin: 0.18rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--secondary);
+}
+
+.help-topics details {
+  padding: 0.55rem 0.65rem;
+  margin-bottom: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--paper);
+}
+
+.help-topics summary {
+  font-weight: 650;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.command-palette {
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: 84dvh;
+  padding: 0.85rem;
+  border: 1px solid var(--control-line);
+  border-radius: 0.65rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1rem 2.5rem #0005;
+}
+
+.command-palette::backdrop {
+  background: #071819a8;
+}
+
+.command-palette h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.command-results {
+  list-style: none;
+  display: grid;
+  gap: 0.2rem;
+  max-height: min(45dvh, 20rem);
+  overflow: auto;
+  padding: 0;
+  margin: 0.55rem 0 0;
+}
+
+.command-results li {
+  padding: 0.45rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.3rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.command-results li:hover,
+.command-results [aria-selected="true"] {
+  border-color: var(--selected-line);
+  background: var(--accent-soft);
 }
 
 .project-columns {
@@ -659,8 +841,12 @@ button.danger:hover {
 }
 
 .graph-canvas {
-  background-color: #f7fbf9;
-  background-image: radial-gradient(circle, #c0d0cb 0.75px, transparent 0.8px);
+  background-color: var(--canvas-background);
+  background-image: radial-gradient(
+    circle,
+    var(--canvas-grid) 0.75px,
+    transparent 0.8px
+  );
   background-size: 22px 22px;
 }
 
@@ -724,7 +910,7 @@ button.danger:hover {
   bottom: 1rem;
   width: 9rem;
   margin: 0;
-  border: 1px solid #abc2b8;
+  border: 1px solid var(--control-line);
   border-radius: 0.375rem;
   background: var(--paper);
   overflow: hidden;
@@ -780,7 +966,7 @@ button.danger:hover {
 
 .graph-issue {
   color: var(--danger);
-  background: #faeee9;
+  background: var(--error-background);
 }
 
 .connect-guidance {
@@ -847,7 +1033,7 @@ button.danger:hover {
   width: 100%;
   min-height: 2.1rem;
   border-radius: 0.3rem;
-  border: 1px solid #acbeb6;
+  border: 1px solid var(--control-line);
   background: var(--paper);
   padding: 0.3rem 0.45rem;
   color: var(--ink);
@@ -1037,16 +1223,9 @@ th[aria-sort="descending"] .table-sort::after {
   }
 
   .library-example {
-    display: flex;
-    align-items: baseline;
-    gap: 0.55rem;
     margin: 0;
     padding: 0;
     border: 0;
-  }
-
-  .library-example h3 {
-    margin: 0;
   }
 }
 
@@ -1070,7 +1249,8 @@ th[aria-sort="descending"] .table-sort::after {
   .graph-tables,
   .generator-panel,
   .project-panel,
-  .analytics-panel {
+  .analytics-panel,
+  .workbench-help {
     padding-inline: 1rem;
   }
 

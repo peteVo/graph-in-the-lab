@@ -1,0 +1,48 @@
+export const workbenchText = {
+  appearance: "Theme",
+  system: "System",
+  light: "Light",
+  dark: "Dark",
+  commands: "Commands",
+  commandTitle: "Command palette",
+  commandSearch: "Search commands",
+  commandEmpty: "No matching commands.",
+  close: "Close",
+  help: "Help",
+  helpTitle: "Workbench help",
+  firstGraph: "Create your first graph",
+  newGraph: "New graph",
+  addNode: "Add node",
+  connect: "Connect",
+  saveGraph: "Save graph",
+  editTable: "Open data table",
+  showCanvas: "Show canvas",
+  generate: "Generate a graph",
+  files: "Import or export graph files",
+  explore: "Explore graph layouts and filters",
+  analytics: "Analyze the graph",
+  project: "Open project settings",
+  examples: "Examples",
+  communities: "Two communities",
+  pathways: "Directed pathways",
+  routes: "Weighted routes",
+  communityDescription: "Inspect the bridge between two groups.",
+  pathwayDescription: "Follow incoming and outgoing connections.",
+  routeDescription: "Compare shortest paths by hops and distance.",
+  startDescription: "Open a blank graph. Use the Inspector to give it a name.",
+  nodeDescription:
+    "Add nodes to the canvas or data table. Select a node to edit its label and properties.",
+  connectDescription:
+    "Select Connect, then choose the source and target nodes in the canvas or table.",
+  saveDescription:
+    "Save the graph to add it to Projects with a revision you can reopen.",
+  keyboardTitle: "Keyboard and canvas",
+  keyboardDescription:
+    "Use Tab to move between controls and Enter to activate them. The data table lets you select nodes and edges. In the canvas, arrow keys pan, plus and minus zoom, and zero fits the graph.",
+  settingsTitle: "Choose graph settings",
+  settingsDescription:
+    "Enable directed edges to keep source and target distinct. Enable edge weights before entering distances or strengths. Use the Inspector to change these settings and edit the selected element.",
+  toolsTitle: "Explore and analyze",
+  toolsDescription:
+    "Explore contains layouts, node search, filters and display settings. Analytics shows degree distributions, components and path statistics. Use edge weights as distances when larger weights mean longer paths.",
+} as const;
