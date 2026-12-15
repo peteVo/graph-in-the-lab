@@ -530,6 +530,7 @@ button.danger:hover {
 .project-panel,
 .analytics-panel,
 .algorithm-panel,
+.structure-panel,
 .workbench-help {
   padding: 0.8rem 1.35rem;
   border-bottom: 1px solid var(--line);
@@ -855,6 +856,46 @@ button.danger:hover {
 
 .trace-ids {
   overflow-wrap: anywhere;
+}
+
+.structure-panel > p {
+  font-size: 0.875rem;
+}
+
+.structure-panel .edit-field input[type="number"] {
+  max-width: 7rem;
+}
+
+.structure-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  align-items: start;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.structure-overview table,
+.structure-section {
+  background: var(--paper);
+}
+
+.structure-section {
+  margin-top: 0.55rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+}
+
+.structure-section summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.structure-scroll {
+  max-height: 18rem;
+  overflow: auto;
+  margin-top: 0.4rem;
 }
 
 .generator-form {
@@ -1316,6 +1357,7 @@ th[aria-sort="descending"] .table-sort::after {
   .project-panel,
   .analytics-panel,
   .algorithm-panel,
+  .structure-panel,
   .workbench-help {
     padding-inline: 1rem;
   }

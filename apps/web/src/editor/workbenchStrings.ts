@@ -22,6 +22,7 @@ export const workbenchText = {
   explore: "Explore graph layouts and filters",
   analytics: "Analyze the graph",
   algorithms: "Animate a graph algorithm",
+  structure: "Analyze communities and structure",
   project: "Open project settings",
   examples: "Examples",
   communities: "Two communities",

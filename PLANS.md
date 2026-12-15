@@ -50,7 +50,7 @@ Gate: each supported algorithm has known-answer and animation replay tests; reje
 Depends: M08. Louvain, label propagation, optional Leiden, modularity, community comparison, k-core, bridges, articulation points, motifs and bipartite structure; color groups and export membership.
 Gate: planted-community tests with stochastic tolerances and reproducible seeds; handle degenerate networks.
 
-### M11 — Simulation engine (TODO)
+### M11 — Simulation engine (IN PROGRESS)
 Depends: M01,M06. Generic time-step/event engine, seed handling, state snapshots, playback, progress, pause/cancel, bounded jobs, timeline and metrics. Separate simulation core from UI; record parameter and graph revisions.
 Gate: known deterministic toy process, cancellation, replay, state conservation when applicable and persisted run recovery.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M09 are done. M10 is in progress. M11–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M09 are done. M10 and M11 are in progress. M12–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

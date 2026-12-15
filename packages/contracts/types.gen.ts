@@ -250,6 +250,24 @@ export type BundleRevisionOutput = {
 };
 
 /**
+ * CommunityPartition
+ */
+export type CommunityPartition = {
+    /**
+     * Groups
+     */
+    groups: Array<Array<string>>;
+    /**
+     * Method
+     */
+    method: 'louvain' | 'label_propagation' | 'leiden';
+    /**
+     * Modularity
+     */
+    modularity: number | null;
+};
+
+/**
  * Complete
  */
 export type Complete = {
@@ -1112,6 +1130,28 @@ export type NodeMetrics = {
 };
 
 /**
+ * PartitionComparison
+ */
+export type PartitionComparison = {
+    /**
+     * Adjusted Rand
+     */
+    adjusted_rand: number;
+    /**
+     * First
+     */
+    first: 'louvain' | 'label_propagation' | 'leiden';
+    /**
+     * Normalized Mutual Information
+     */
+    normalized_mutual_information: number;
+    /**
+     * Second
+     */
+    second: 'louvain' | 'label_propagation' | 'leiden';
+};
+
+/**
  * Position
  */
 export type Position = {
@@ -1231,6 +1271,24 @@ export type ProjectMetadata = {
 };
 
 /**
+ * ProjectedBridge
+ */
+export type ProjectedBridge = {
+    /**
+     * Edges
+     */
+    edges: Array<string>;
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Target
+     */
+    target: string;
+};
+
+/**
  * ReplaceGraph
  */
 export type ReplaceGraph = {
@@ -1287,6 +1345,133 @@ export type StochasticBlock = {
      * Sizes
      */
     sizes: Array<number>;
+};
+
+/**
+ * StructureAnalysis
+ */
+export type StructureAnalysis = {
+    /**
+     * Bipartite
+     */
+    bipartite: boolean;
+    /**
+     * Bridges
+     */
+    bridges: Array<ProjectedBridge>;
+    /**
+     * Comparisons
+     */
+    comparisons: Array<PartitionComparison>;
+    /**
+     * Directed Motifs
+     */
+    directed_motifs: boolean;
+    /**
+     * Input Edges
+     */
+    input_edges: number;
+    /**
+     * Leiden Version
+     */
+    leiden_version: string | null;
+    /**
+     * Loops Removed
+     */
+    loops_removed: number;
+    /**
+     * Motifs
+     */
+    motifs: {
+        [key: string]: number;
+    };
+    /**
+     * Networkx Version
+     */
+    networkx_version: string;
+    /**
+     * Nodes
+     */
+    nodes: Array<StructureNode>;
+    /**
+     * Partitions
+     */
+    partitions: Array<CommunityPartition>;
+    /**
+     * Projected Edges
+     */
+    projected_edges: number;
+    /**
+     * Resolution
+     */
+    resolution: number;
+    /**
+     * Seed
+     */
+    seed: number;
+    /**
+     * Weights
+     */
+    weights: 'topology' | 'strength';
+};
+
+/**
+ * StructureCapabilities
+ */
+export type StructureCapabilities = {
+    /**
+     * Leiden
+     */
+    leiden: boolean;
+};
+
+/**
+ * StructureNode
+ */
+export type StructureNode = {
+    /**
+     * Articulation
+     */
+    articulation: boolean;
+    /**
+     * Bipartite Side
+     */
+    bipartite_side: 0 | 1 | null;
+    /**
+     * Core
+     */
+    core: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     */
+    label: string | null;
+};
+
+/**
+ * StructureRequest
+ */
+export type StructureRequest = {
+    graph: GraphInput;
+    /**
+     * Leiden
+     */
+    leiden?: boolean;
+    /**
+     * Resolution
+     */
+    resolution?: number;
+    /**
+     * Seed
+     */
+    seed?: number;
+    /**
+     * Weights
+     */
+    weights?: 'topology' | 'strength';
 };
 
 /**
@@ -2337,3 +2522,48 @@ export type SaveProjectViewResponses = {
 };
 
 export type SaveProjectViewResponse = SaveProjectViewResponses[keyof SaveProjectViewResponses];
+
+export type GetStructureCapabilitiesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/structure/capabilities';
+};
+
+export type GetStructureCapabilitiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: StructureCapabilities;
+};
+
+export type GetStructureCapabilitiesResponse = GetStructureCapabilitiesResponses[keyof GetStructureCapabilitiesResponses];
+
+export type ComputeGraphStructureData = {
+    body: StructureRequest;
+    path?: never;
+    query?: never;
+    url: '/api/structure/preview';
+};
+
+export type ComputeGraphStructureErrors = {
+    /**
+     * The graph or analysis mode is unsupported
+     */
+    400: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ComputeGraphStructureError = ComputeGraphStructureErrors[keyof ComputeGraphStructureErrors];
+
+export type ComputeGraphStructureResponses = {
+    /**
+     * Successful Response
+     */
+    200: StructureAnalysis;
+};
+
+export type ComputeGraphStructureResponse = ComputeGraphStructureResponses[keyof ComputeGraphStructureResponses];

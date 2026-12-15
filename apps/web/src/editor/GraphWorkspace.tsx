@@ -13,12 +13,14 @@ import GraphExplore, { type LayoutMethod } from "./GraphExplore";
 import GraphFiles from "./GraphFiles";
 import GraphGenerator from "./GraphGenerator";
 import GraphInspector, { type EdgeDraft } from "./GraphInspector";
+import GraphStructure from "./GraphStructure";
 import GraphTables from "./GraphTables";
 import ProjectPanel from "./ProjectPanel";
 import WorkbenchHelp from "./WorkbenchHelp";
 import { examples } from "./exampleGallery";
 import { algorithmAppearance, type AlgorithmFrame } from "./algorithmReplay";
 import { projectBackupURL, requestLayout } from "./api";
+import { communityColors } from "./communityColors";
 import {
   appearance,
   exploreGraph,
@@ -44,7 +46,13 @@ import type { CanvasTheme } from "./useWorkbenchTheme";
 import { workbenchText as text } from "./workbenchStrings";
 
 type WorkspacePanel =
-  "generator" | "files" | "project" | "analytics" | "algorithms" | "help";
+  | "generator"
+  | "files"
+  | "project"
+  | "analytics"
+  | "algorithms"
+  | "structure"
+  | "help";
 
 export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const workspace = useGraphWorkspace();
@@ -60,6 +68,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const [layoutBusy, setLayoutBusy] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [animation, setAnimation] = useState<AlgorithmFrame | null>(null);
+  const [groups, setGroups] = useState<string[][] | null>(null);
   const [algorithmDetails, setAlgorithmDetails] = useState<HTMLElement | null>(
     null,
   );
@@ -68,6 +77,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const projectButton = useRef<HTMLButtonElement>(null);
   const analyticsButton = useRef<HTMLButtonElement>(null);
   const algorithmsButton = useRef<HTMLButtonElement>(null);
+  const structureButton = useRef<HTMLButtonElement>(null);
   const helpButton = useRef<HTMLButtonElement>(null);
   const tool = panel === "files" || panel === "generator" ? panel : null;
   const animationOpen = panel === "algorithms";
@@ -89,10 +99,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const switchingUnavailable =
     Boolean(busy) || workspace.initializing || layoutBusy;
   const filtered = useMemo(() => exploreGraph(graph, filter), [graph, filter]);
-  const displayedAppearance = useMemo(
-    () => appearance(graph, filter, theme),
-    [graph, filter, theme],
-  );
+  const displayedAppearance = useMemo(() => {
+    const base = appearance(graph, filter, theme);
+    return panel === "structure" && groups
+      ? { ...base, ...communityColors(groups, theme) }
+      : base;
+  }, [graph, filter, theme, panel, groups]);
   const animatedAppearance = useMemo(
     () => algorithmAppearance(animation, theme),
     [animation, theme],
@@ -400,6 +412,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
       disabled: switchingUnavailable,
     },
     {
+      id: "structure",
+      label: text.structure,
+      run: () => togglePanel("structure"),
+      disabled: switchingUnavailable,
+    },
+    {
       id: "project",
       label: text.project,
       run: () => togglePanel("project"),
@@ -631,6 +649,18 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               </button>
               <button
                 type="button"
+                ref={structureButton}
+                aria-expanded={panel === "structure"}
+                aria-controls={
+                  panel === "structure" ? "graph-structure" : undefined
+                }
+                disabled={switchingUnavailable}
+                onClick={() => togglePanel("structure")}
+              >
+                Structure
+              </button>
+              <button
+                type="button"
                 ref={projectButton}
                 aria-expanded={panel === "project"}
                 aria-controls={
@@ -728,6 +758,17 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             close={() => {
               setPanel(null);
               algorithmsButton.current?.focus();
+            }}
+          />
+        )}
+        {panel === "structure" && (
+          <GraphStructure
+            graph={graph}
+            visible={filtered}
+            onGroups={setGroups}
+            onClose={() => {
+              setPanel(null);
+              structureButton.current?.focus();
             }}
           />
         )}

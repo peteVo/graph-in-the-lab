@@ -18,6 +18,7 @@ from backend.graph_store import GraphNotFound, GraphStore, RevisionConflict
 from backend.layout_api import router as layout_router
 from backend.project_api import router as project_router
 from backend.project_store import SQLiteGraphStore, StorageError, default_database_path
+from backend.structure_api import router as structure_router
 
 
 class Health(BaseModel):
@@ -83,6 +84,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     application.include_router(project_router)
     application.include_router(analytics_router)
     application.include_router(algorithm_router)
+    application.include_router(structure_router)
     application.add_exception_handler(GraphNotFound, graph_not_found)
     application.add_exception_handler(RevisionConflict, revision_conflict)
     application.add_exception_handler(StorageError, unavailable_storage)

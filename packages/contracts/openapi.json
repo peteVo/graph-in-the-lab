@@ -511,6 +511,48 @@
         "title": "BundleRevision",
         "type": "object"
       },
+      "CommunityPartition": {
+        "additionalProperties": false,
+        "properties": {
+          "groups": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "method": {
+            "enum": [
+              "louvain",
+              "label_propagation",
+              "leiden"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "modularity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modularity"
+          }
+        },
+        "required": [
+          "method",
+          "groups",
+          "modularity"
+        ],
+        "title": "CommunityPartition",
+        "type": "object"
+      },
       "Complete": {
         "additionalProperties": false,
         "properties": {
@@ -2324,6 +2366,45 @@
         "title": "NodeMetrics",
         "type": "object"
       },
+      "PartitionComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "adjusted_rand": {
+            "title": "Adjusted Rand",
+            "type": "number"
+          },
+          "first": {
+            "enum": [
+              "louvain",
+              "label_propagation",
+              "leiden"
+            ],
+            "title": "First",
+            "type": "string"
+          },
+          "normalized_mutual_information": {
+            "title": "Normalized Mutual Information",
+            "type": "number"
+          },
+          "second": {
+            "enum": [
+              "louvain",
+              "label_propagation",
+              "leiden"
+            ],
+            "title": "Second",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first",
+          "second",
+          "adjusted_rand",
+          "normalized_mutual_information"
+        ],
+        "title": "PartitionComparison",
+        "type": "object"
+      },
       "Position": {
         "additionalProperties": false,
         "properties": {
@@ -2526,6 +2607,33 @@
         "title": "ProjectMetadata",
         "type": "object"
       },
+      "ProjectedBridge": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "edges"
+        ],
+        "title": "ProjectedBridge",
+        "type": "object"
+      },
       "ReplaceGraph": {
         "additionalProperties": false,
         "properties": {
@@ -2647,6 +2755,223 @@
           "probabilities"
         ],
         "title": "StochasticBlock",
+        "type": "object"
+      },
+      "StructureAnalysis": {
+        "additionalProperties": false,
+        "properties": {
+          "bipartite": {
+            "title": "Bipartite",
+            "type": "boolean"
+          },
+          "bridges": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectedBridge"
+            },
+            "title": "Bridges",
+            "type": "array"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/PartitionComparison"
+            },
+            "title": "Comparisons",
+            "type": "array"
+          },
+          "directed_motifs": {
+            "title": "Directed Motifs",
+            "type": "boolean"
+          },
+          "input_edges": {
+            "title": "Input Edges",
+            "type": "integer"
+          },
+          "leiden_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leiden Version"
+          },
+          "loops_removed": {
+            "title": "Loops Removed",
+            "type": "integer"
+          },
+          "motifs": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Motifs",
+            "type": "object"
+          },
+          "networkx_version": {
+            "title": "Networkx Version",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/StructureNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "partitions": {
+            "items": {
+              "$ref": "#/components/schemas/CommunityPartition"
+            },
+            "title": "Partitions",
+            "type": "array"
+          },
+          "projected_edges": {
+            "title": "Projected Edges",
+            "type": "integer"
+          },
+          "resolution": {
+            "title": "Resolution",
+            "type": "number"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "weights": {
+            "enum": [
+              "topology",
+              "strength"
+            ],
+            "title": "Weights",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nodes",
+          "bipartite",
+          "bridges",
+          "input_edges",
+          "projected_edges",
+          "loops_removed",
+          "motifs",
+          "directed_motifs",
+          "partitions",
+          "comparisons",
+          "seed",
+          "resolution",
+          "weights",
+          "networkx_version",
+          "leiden_version"
+        ],
+        "title": "StructureAnalysis",
+        "type": "object"
+      },
+      "StructureCapabilities": {
+        "additionalProperties": false,
+        "properties": {
+          "leiden": {
+            "title": "Leiden",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "leiden"
+        ],
+        "title": "StructureCapabilities",
+        "type": "object"
+      },
+      "StructureNode": {
+        "additionalProperties": false,
+        "properties": {
+          "articulation": {
+            "title": "Articulation",
+            "type": "boolean"
+          },
+          "bipartite_side": {
+            "anyOf": [
+              {
+                "enum": [
+                  0,
+                  1
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bipartite Side"
+          },
+          "core": {
+            "title": "Core",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "core",
+          "articulation",
+          "bipartite_side"
+        ],
+        "title": "StructureNode",
+        "type": "object"
+      },
+      "StructureRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Input"
+          },
+          "leiden": {
+            "default": false,
+            "title": "Leiden",
+            "type": "boolean"
+          },
+          "resolution": {
+            "default": 1,
+            "maximum": 10.0,
+            "minimum": 0.01,
+            "title": "Resolution",
+            "type": "number"
+          },
+          "seed": {
+            "default": 1,
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "weights": {
+            "default": "topology",
+            "enum": [
+              "topology",
+              "strength"
+            ],
+            "title": "Weights",
+            "type": "string"
+          }
+        },
+        "required": [
+          "graph"
+        ],
+        "title": "StructureRequest",
         "type": "object"
       },
       "TraceMark": {
@@ -4451,6 +4776,78 @@
         "summary": "Save View",
         "tags": [
           "projects"
+        ]
+      }
+    },
+    "/api/structure/capabilities": {
+      "get": {
+        "operationId": "getStructureCapabilities",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StructureCapabilities"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Capabilities",
+        "tags": [
+          "structure"
+        ]
+      }
+    },
+    "/api/structure/preview": {
+      "post": {
+        "operationId": "computeGraphStructure",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StructureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StructureAnalysis"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "The graph or analysis mode is unsupported"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analyze",
+        "tags": [
+          "structure"
         ]
       }
     }

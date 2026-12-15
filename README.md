@@ -34,6 +34,8 @@ Use **Analytics** to inspect [network metrics](docs/GRAPH-ANALYTICS.md) for the 
 
 Open **Algorithms** to [animate a graph algorithm](docs/ANIMATED-ALGORITHMS.md). Select a method and its inputs, then play, pause or seek through the recorded steps while the canvas and pseudocode track the current operation.
 
+Open **Structure** to compare seeded community partitions, color the canvas, export membership, and inspect cores, bridges, articulation points, motifs and bipartite sets. See the [community and structure guide](docs/COMMUNITY-STRUCTURE.md).
+
 ## Verify a checkout
 
 ```sh

@@ -44,6 +44,8 @@ jobs:
           uv run --locked ruff format --check
           uv run --locked mypy
           uv run --locked pytest
+      - name: Verify the optional Leiden community method
+        run: uv run --locked --extra leiden pytest tests/test_structure.py -k optional_leiden
       - name: Verify and build the web application
         run: |
           npm run contracts:check

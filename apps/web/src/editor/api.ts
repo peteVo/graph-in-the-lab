@@ -3,11 +3,14 @@ import type {
   ComputeAlgorithmTraceResponse,
   ComputeGraphAnalyticsData,
   ComputeGraphAnalyticsResponse,
+  ComputeGraphStructureData,
+  ComputeGraphStructureResponse,
   CreateGraphResponse,
   DraftDataOutput,
   ExportGraphFileData,
   ExportGraphFileResponse,
   GetGraphResponse,
+  GetStructureCapabilitiesResponse,
   GetWorkspaceDraftResponse,
   ListProjectsResponse,
   ProjectDetails,
@@ -61,6 +64,23 @@ export function computeAlgorithmTrace(
   signal: AbortSignal,
 ) {
   return request<ComputeAlgorithmTraceResponse>("/api/algorithms/trace", {
+    ...jsonOptions("POST", model),
+    signal,
+  });
+}
+
+export function getStructureCapabilities(signal: AbortSignal) {
+  return request<GetStructureCapabilitiesResponse>(
+    "/api/structure/capabilities",
+    { signal },
+  );
+}
+
+export function computeGraphStructure(
+  model: ComputeGraphStructureData["body"],
+  signal: AbortSignal,
+) {
+  return request<ComputeGraphStructureResponse>("/api/structure/preview", {
     ...jsonOptions("POST", model),
     signal,
   });
