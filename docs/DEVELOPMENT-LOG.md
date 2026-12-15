@@ -204,3 +204,15 @@
 - The initial `npm run test:e2e -- diffusion.spec.ts` selector timed out on a multi-select whose label included option text. The browser snapshot identified the accessible listbox name. The corrected test passed. Reviewed its cascade screenshot, including three newly active nodes and the excluded bridge. The full suite also exercised the three remaining model forms and replay metrics.
 - On Linux, `npm run check:env`, `uv lock --check`, `uv sync --locked --offline`, `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (197 passed, optional Leiden skipped), `uv run --locked --extra leiden pytest tests/test_structure.py -k optional_leiden` (1 passed), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (10 passed), `npm run build`, `git diff --check` and `npm run test:e2e` (21 passed) exited 0. Starlette still emits its test-client deprecation warning.
 - Next, verify Ubuntu and Windows for M13. M14 starts with a separate methods guide covering removal orders, recovery and denominators.
+
+## 2026-12-15 — M13 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49637004710) passed on Ubuntu 24.04 and Windows 2025 at `91fa6870f686e437a494323d1474c0a1d8811589`, including all five model workflows and optional Leiden.
+- M14 continues with the active subgraph, robustness curves, denominator checks and recovery.
+
+## 2026-12-15 — M14 locally verified
+
+- Implemented random, degree and betweenness removal of nodes or edges with static or adaptive targeted orders and three recovery orders. The replay shows the remaining graph in its original layout, absent elements and a percolation curve. The methods guide defines both denominators and the undirected simple graph limits of 150 nodes and 500 edges.
+- `uv run --locked pytest tests/test_robustness.py --tb=short` passed 8 tests including analytical path, star and complete graphs, paired removal sequences for six seeds and efficiency comparisons with NetworkX. `npm run test:e2e -- robustness.spec.ts` passed. Reviewed the removed bridge screenshot and adjusted the table header spacing and curve scale. The full run screenshot shows two disconnected components, one missing edge and readable denominators.
+- On Linux, `npm run check:env`, `uv lock --check`, `uv sync --locked --offline`, `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (205 passed, optional Leiden skipped), `uv run --locked --extra leiden pytest tests/test_structure.py -k optional_leiden` (1 passed), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (11 passed), `npm run build` and `git diff --check` passed. The `npm run test:e2e` HTML report confirms 22 passed with no skips or retries needed. Starlette's test-client deprecation warning remains.
+- Next, verify Ubuntu and Windows on the pushed SHA. M15 will use the persistent worker to compare generated network families across repetitions.

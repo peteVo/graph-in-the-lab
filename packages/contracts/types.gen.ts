@@ -1468,6 +1468,66 @@ export type ReplaceGraph = {
 };
 
 /**
+ * RobustnessSettings
+ */
+export type RobustnessSettingsInput = {
+    /**
+     * Adaptive
+     */
+    adaptive?: boolean;
+    /**
+     * Model
+     */
+    model: 'robustness';
+    /**
+     * Recovery
+     */
+    recovery?: 'none' | 'reverse' | 'degree' | 'random';
+    /**
+     * Removals
+     */
+    removals: number;
+    /**
+     * Strategy
+     */
+    strategy?: 'random' | 'degree' | 'betweenness';
+    /**
+     * Target
+     */
+    target?: 'node' | 'edge';
+};
+
+/**
+ * RobustnessSettings
+ */
+export type RobustnessSettingsOutput = {
+    /**
+     * Adaptive
+     */
+    adaptive: boolean;
+    /**
+     * Model
+     */
+    model: 'robustness';
+    /**
+     * Recovery
+     */
+    recovery: 'none' | 'reverse' | 'degree' | 'random';
+    /**
+     * Removals
+     */
+    removals: number;
+    /**
+     * Strategy
+     */
+    strategy: 'random' | 'degree' | 'betweenness';
+    /**
+     * Target
+     */
+    target: 'node' | 'edge';
+};
+
+/**
  * SavedView
  */
 export type SavedViewInput = {
@@ -1566,6 +1626,10 @@ export type SimulationManifest = {
      */
     graph_sha256: string;
     /**
+     * Networkx Version
+     */
+    networkx_version: string | null;
+    /**
      * Parameters Sha256
      */
     parameters_sha256: string;
@@ -1645,7 +1709,7 @@ export type SimulationSettingsInput = {
     /**
      * Process
      */
-    process: TokenWalkSettingsInput | CompartmentSettingsInput | DiffusionSettingsInput;
+    process: TokenWalkSettingsInput | CompartmentSettingsInput | DiffusionSettingsInput | RobustnessSettingsInput;
     /**
      * Seed
      */
@@ -1667,7 +1731,7 @@ export type SimulationSettingsOutput = {
     /**
      * Process
      */
-    process: TokenWalkSettingsOutput | CompartmentSettingsOutput | DiffusionSettingsOutput;
+    process: TokenWalkSettingsOutput | CompartmentSettingsOutput | DiffusionSettingsOutput | RobustnessSettingsOutput;
     /**
      * Seed
      */

@@ -42,6 +42,8 @@ The **Model** menu also offers [SI, SIS, SIR and SEIR classroom simulations](doc
 
 For [diffusion and collective dynamics](docs/DIFFUSION.md), try an independent cascade, a linear threshold, a random walk, opinion averaging or phase synchronization. Select initial nodes and optionally exclude others, then replay each update on the original graph.
 
+Choose **Robustness** in **Simulate** to [remove and restore nodes or edges](docs/ROBUSTNESS.md). Compare random, degree and betweenness orders. Inspect connectivity, efficiency and the largest component against original or remaining node counts.
+
 ## Verify a checkout
 
 ```sh

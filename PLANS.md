@@ -58,11 +58,11 @@ Gate: known deterministic toy process, cancellation, replay, state conservation 
 Depends: M03,M11. SI, SIS, SIR, SEIR on network edges; homogeneous-mixing reference, infectious period, initial conditions, weighted-contact assumptions, vaccination, isolation, random and degree-targeted strategies; animated infection and time series.
 Gate: no impossible states, zero-transmission and recovery limits, mass balance, seeded stochastic repetitions; clearly distinguish model parameters from real-world estimates.
 
-### M13 — Diffusion and collective dynamics (IN PROGRESS)
+### M13 — Diffusion and collective dynamics (DONE)
 Depends: M11. Independent cascade, linear threshold, random walks, opinion dynamics and optional simple synchronization models; selectable seeds, thresholds, interventions and visual playback.
 Gate: hand-verifiable small networks and boundary cases; documented update semantics.
 
-### M14 — Robustness and resilience (TODO)
+### M14 — Robustness and resilience (IN PROGRESS)
 Depends: M08,M11. Random and targeted node/edge removal, static/adaptive degree or centrality ordering, largest component, connectivity, efficiency, percolation curves, recovery strategies.
 Gate: analytically checkable path/star/complete graphs and paired-seed comparisons; distinguish original vs remaining denominator.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M12 are done. M13 is in progress. M14–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M13 are done. M14 is in progress. M15–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

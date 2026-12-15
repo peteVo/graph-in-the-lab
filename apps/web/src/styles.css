@@ -1509,3 +1509,12 @@ th[aria-sort="descending"] .table-sort::after {
 .counts-plot .legend-dot {
   display: inline-block;
 }
+
+.denominators {
+  font-size: 0.75rem;
+}
+
+.denominators :is(th, td) {
+  padding-inline: 0.15rem;
+  overflow-wrap: normal;
+}

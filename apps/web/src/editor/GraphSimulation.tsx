@@ -30,7 +30,12 @@ import {
 } from "./DiffusionControls";
 import type { CanvasTheme } from "./useWorkbenchTheme";
 import type { Graph } from "./graph";
-import type { SimulationReplay } from "./simulationReplay";
+import {
+  RobustnessControls,
+  RobustnessReport,
+  robustnessInput,
+} from "./RobustnessControls";
+import { remainingGraph, type SimulationReplay } from "./simulationReplay";
 
 type Model = NonNullable<SimulationRequest["settings"]["process"]["model"]>;
 const models: Record<Model, string> = {
@@ -40,6 +45,7 @@ const models: Record<Model, string> = {
   sir: "SIR",
   seir: "SEIR",
   ...diffusionModels,
+  robustness: "Robustness",
 };
 
 type ReplayProps = {
@@ -213,6 +219,15 @@ function RunDetails({
             </>
           )}
         </>
+      ) : process.model === "robustness" ? (
+        frame && (
+          <RobustnessReport
+            process={process}
+            frame={frame}
+            frames={frames}
+            theme={theme}
+          />
+        )
       ) : "initial" in process ? (
         frame && <DiffusionReport process={process} frame={frame} />
       ) : (
@@ -229,6 +244,9 @@ function RunDetails({
         <summary>Run record</summary>
         <p>
           Engine {manifest.engine_version} · Python {manifest.python_version}
+          {manifest.networkx_version && (
+            <> · NetworkX {manifest.networkx_version}</>
+          )}
         </p>
         <p>
           Random stream
@@ -274,7 +292,12 @@ function Playback({
   const frame = frames[cursor];
 
   useEffect(() => {
-    onReplay({ id: initial.id, graph: initial.graph, frame });
+    const process = initial.manifest.settings.process;
+    const graph =
+      frame && process.model === "robustness"
+        ? remainingGraph(initial.graph, frame, process.target)
+        : initial.graph;
+    onReplay({ id: initial.id, graph, frame });
   }, [initial, frame, onReplay]);
   useEffect(
     () => () => {
@@ -540,7 +563,7 @@ export default function GraphSimulation({
           </button>
         </div>
       </header>
-      {displayed !== "token_walk" && !isDiffusion(displayed) && (
+      {["si", "sis", "sir", "seir"].includes(displayed) && (
         <p className="analytics-notice">
           Synthetic classroom model · One step is one model tick. Probabilities
           are illustrative, with no clinical interpretation.
@@ -568,22 +591,30 @@ export default function GraphSimulation({
                 onSubmit={(event) => {
                   event.preventDefault();
                   const fields = new FormData(event.currentTarget);
+                  const process =
+                    model === "robustness"
+                      ? robustnessInput(fields)
+                      : isDiffusion(model)
+                        ? diffusionInput(model, fields)
+                        : model !== "token_walk"
+                          ? compartmentInput(model, fields)
+                          : {
+                              model: "token_walk" as const,
+                              source: String(fields.get("source")),
+                              tokens: Number(fields.get("tokens")),
+                            };
                   void open({
                     ...(project ? { project } : { graph }),
                     start_paused: fields.has("paused"),
                     settings: {
                       mode: model === "token_walk" ? mode : "step",
-                      transitions: Number(fields.get("transitions")),
+                      transitions:
+                        process.model === "robustness"
+                          ? process.removals *
+                            (process.recovery === "none" ? 1 : 2)
+                          : Number(fields.get("transitions")),
                       seed: Number(fields.get("seed")),
-                      process: isDiffusion(model)
-                        ? diffusionInput(model, fields)
-                        : model !== "token_walk"
-                          ? compartmentInput(model, fields)
-                          : {
-                              model: "token_walk",
-                              source: String(fields.get("source")),
-                              tokens: Number(fields.get("tokens")),
-                            },
+                      process,
                     },
                   });
                 }}
@@ -643,25 +674,29 @@ export default function GraphSimulation({
                       />
                     </label>
                   </>
+                ) : model === "robustness" ? (
+                  <RobustnessControls graph={graph} />
                 ) : isDiffusion(model) ? (
                   <DiffusionControls model={model} graph={graph} />
                 ) : (
                   <CompartmentControls model={model} graph={graph} />
                 )}
-                <label className="edit-field">
-                  <span>Transitions</span>
-                  <input
-                    type="number"
-                    name="transitions"
-                    required
-                    min={1}
-                    max={Math.min(
-                      1000,
-                      Math.floor(200000 / graph.nodes.length) - 1,
-                    )}
-                    defaultValue={100}
-                  />
-                </label>
+                {model !== "robustness" && (
+                  <label className="edit-field">
+                    <span>Transitions</span>
+                    <input
+                      type="number"
+                      name="transitions"
+                      required
+                      min={1}
+                      max={Math.min(
+                        1000,
+                        Math.floor(200000 / graph.nodes.length) - 1,
+                      )}
+                      defaultValue={100}
+                    />
+                  </label>
+                )}
                 <label className="edit-field">
                   <span>Seed</span>
                   <input

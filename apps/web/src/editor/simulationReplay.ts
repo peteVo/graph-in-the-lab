@@ -1,6 +1,6 @@
 import type { SimulationFrame } from "@graph-in-the-lab/contracts";
 import type { Appearance } from "./exploration";
-import type { Graph } from "./graph";
+import { nodePosition, type Graph } from "./graph";
 import { graphPalette } from "./graphPalette";
 import type { CanvasTheme } from "./useWorkbenchTheme";
 
@@ -33,7 +33,7 @@ export function simulationAppearance(
   frame: SimulationFrame | undefined,
   theme: CanvasTheme,
 ): Appearance | undefined {
-  if (!frame) return undefined;
+  if (!frame || "fraction_removed" in frame.metrics) return undefined;
   const { category, dot } = graphPalette[theme];
   const colors = new Map<string, string>();
   const colorLabels = new Map<string, string>();
@@ -137,5 +137,28 @@ export function simulationAppearance(
         { color: dot, label: "Empty" },
       ],
     },
+  };
+}
+
+export function remainingGraph(
+  graph: Graph,
+  frame: SimulationFrame,
+  target: "node" | "edge",
+): Graph {
+  const absent = (id: string) => Object.hasOwn(frame.states, id);
+  if (target === "edge")
+    return { ...graph, edges: graph.edges.filter((edge) => !absent(edge.id)) };
+  const positions = Object.fromEntries(
+    graph.nodes.flatMap((node, index) =>
+      absent(node.id) ? [] : [[node.id, nodePosition(graph, node, index)]],
+    ),
+  );
+  return {
+    ...graph,
+    positions,
+    nodes: graph.nodes.filter((node) => !absent(node.id)),
+    edges: graph.edges.filter(
+      (edge) => !absent(edge.source) && !absent(edge.target),
+    ),
   };
 }

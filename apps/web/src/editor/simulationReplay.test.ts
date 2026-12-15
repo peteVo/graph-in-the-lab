@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
-import { simulationAppearance } from "./simulationReplay";
+import { exampleGraph } from "./example";
+import { nodePosition } from "./graph";
+import { remainingGraph, simulationAppearance } from "./simulationReplay";
 
 test("token replay labels empty nodes and bounds the largest symbol", () => {
   const frame = {
@@ -73,4 +75,24 @@ test("diffusion replay preserves excluded nodes and distinguishes low and high v
   );
   expect(walk?.legend?.title).toBe("Walkers");
   expect(walk?.colorLabels?.get("a")).toBe("3");
+});
+
+test("removing a node retains the layout of its neighbors and never edits the run", () => {
+  const graph = exampleGraph();
+  graph.positions = {};
+  const ash = nodePosition(graph, graph.nodes[1], 1);
+  const frame = {
+    step: 1,
+    time: 1,
+    events: [],
+    states: { linden: { removed_at: 1 } },
+    metrics: { fraction_removed: 0.125 },
+  };
+  const remaining = remainingGraph(graph, frame, "node");
+  expect(remaining.positions.ash).toEqual(ash);
+  expect(remaining.nodes).toHaveLength(7);
+  expect(remaining.edges).toHaveLength(9);
+  expect(graph.nodes).toHaveLength(8);
+  expect(graph.positions).toEqual({});
+  expect(simulationAppearance(frame, "dark")).toBeUndefined();
 });

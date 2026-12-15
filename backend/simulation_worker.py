@@ -4,6 +4,8 @@ from platform import python_version
 from threading import Event, Thread
 from time import monotonic
 
+import networkx as nx
+
 from backend.project_models import graph_digest
 from backend.project_store import StorageError
 from backend.simulation import (
@@ -60,6 +62,10 @@ class SimulationWorker:
                 manifest.engine_version != ENGINE_VERSION
                 or manifest.rng_version != RNG_VERSION
                 or manifest.python_version != python_version()
+                or (
+                    manifest.settings.process.model == "robustness"
+                    and manifest.networkx_version != nx.__version__
+                )
             ):
                 raise SimulationError(
                     "Runtime changed. Replay existing frames or start a new run."

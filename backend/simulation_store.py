@@ -7,6 +7,8 @@ from time import time
 from typing import Literal, cast
 from uuid import UUID, uuid4
 
+import networkx as nx
+
 from backend.graph import Graph, GraphModel
 from backend.graph_store import GraphNotFound, RevisionConflict
 from backend.project_models import graph_digest
@@ -40,6 +42,7 @@ class SimulationManifest(GraphModel):
     engine_version: str
     rng_version: str
     python_version: str
+    networkx_version: str | None = None
 
 
 class SimulationSummary(GraphModel):
@@ -149,6 +152,7 @@ class SimulationStore:
             engine_version=ENGINE_VERSION,
             rng_version=RNG_VERSION,
             python_version=python_version(),
+            networkx_version=nx.__version__,
         )
         status = "paused" if request.start_paused else "queued"
         if engine.complete(frame):

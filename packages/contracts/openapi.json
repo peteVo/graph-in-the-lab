@@ -3023,6 +3023,124 @@
         "title": "ReplaceGraph",
         "type": "object"
       },
+      "RobustnessSettings-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "adaptive": {
+            "default": false,
+            "title": "Adaptive",
+            "type": "boolean"
+          },
+          "model": {
+            "const": "robustness",
+            "title": "Model",
+            "type": "string"
+          },
+          "recovery": {
+            "default": "none",
+            "enum": [
+              "none",
+              "reverse",
+              "degree",
+              "random"
+            ],
+            "title": "Recovery",
+            "type": "string"
+          },
+          "removals": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Removals",
+            "type": "integer"
+          },
+          "strategy": {
+            "default": "random",
+            "enum": [
+              "random",
+              "degree",
+              "betweenness"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          },
+          "target": {
+            "default": "node",
+            "enum": [
+              "node",
+              "edge"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "removals"
+        ],
+        "title": "RobustnessSettings",
+        "type": "object"
+      },
+      "RobustnessSettings-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "adaptive": {
+            "default": false,
+            "title": "Adaptive",
+            "type": "boolean"
+          },
+          "model": {
+            "const": "robustness",
+            "title": "Model",
+            "type": "string"
+          },
+          "recovery": {
+            "default": "none",
+            "enum": [
+              "none",
+              "reverse",
+              "degree",
+              "random"
+            ],
+            "title": "Recovery",
+            "type": "string"
+          },
+          "removals": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Removals",
+            "type": "integer"
+          },
+          "strategy": {
+            "default": "random",
+            "enum": [
+              "random",
+              "degree",
+              "betweenness"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          },
+          "target": {
+            "default": "node",
+            "enum": [
+              "node",
+              "edge"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "target",
+          "strategy",
+          "adaptive",
+          "removals",
+          "recovery"
+        ],
+        "title": "RobustnessSettings",
+        "type": "object"
+      },
       "SavedView-Input": {
         "additionalProperties": false,
         "properties": {
@@ -3186,6 +3304,17 @@
             "title": "Graph Sha256",
             "type": "string"
           },
+          "networkx_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Networkx Version"
+          },
           "parameters_sha256": {
             "title": "Parameters Sha256",
             "type": "string"
@@ -3220,7 +3349,8 @@
           "parameters_sha256",
           "engine_version",
           "rng_version",
-          "python_version"
+          "python_version",
+          "networkx_version"
         ],
         "title": "SimulationManifest",
         "type": "object"
@@ -3358,6 +3488,9 @@
               },
               {
                 "$ref": "#/components/schemas/DiffusionSettings-Input"
+              },
+              {
+                "$ref": "#/components/schemas/RobustnessSettings-Input"
               }
             ],
             "title": "Process"
@@ -3405,6 +3538,9 @@
               },
               {
                 "$ref": "#/components/schemas/DiffusionSettings-Output"
+              },
+              {
+                "$ref": "#/components/schemas/RobustnessSettings-Output"
               }
             ],
             "title": "Process"

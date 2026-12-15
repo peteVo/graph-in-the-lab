@@ -9,6 +9,7 @@ from pydantic import Field, model_validator
 from backend.compartments import Compartments, CompartmentSettings
 from backend.diffusion import Diffusion, DiffusionSettings
 from backend.graph import EntityId, Graph, GraphModel
+from backend.robustness import Robustness, RobustnessSettings
 from backend.simulation_types import (
     Process,
     ProcessState,
@@ -41,7 +42,9 @@ class SimulationSettings(GraphModel):
     mode: SimulationMode = "step"
     seed: int = Field(default=1, ge=0, le=2**31 - 1)
     transitions: int = Field(default=100, ge=1, le=1_000)
-    process: TokenWalkSettings | CompartmentSettings | DiffusionSettings
+    process: (
+        TokenWalkSettings | CompartmentSettings | DiffusionSettings | RobustnessSettings
+    )
 
 
 class SimulationRequest(GraphModel):
@@ -172,6 +175,15 @@ def build_simulation(graph: Graph, settings: SimulationSettings) -> SimulationEn
         raise SimulationError(
             "Reduce the number of nodes or transitions to fit the run budget."
         )
+    if isinstance(settings.process, RobustnessSettings):
+        if settings.transitions != settings.process.transitions:
+            raise SimulationError("Set one transition per removal and restoration.")
+        if (
+            settings.process.recovery != "none"
+            and settings.process.removals**2 > MAX_STATE_VALUES
+        ):
+            raise SimulationError("Use at most 447 removals when restoring elements.")
+        return SimulationEngine(Robustness(graph, settings.process), settings)
     if isinstance(settings.process, DiffusionSettings):
         return SimulationEngine(Diffusion(graph, settings.process), settings)
     if isinstance(settings.process, CompartmentSettings):
