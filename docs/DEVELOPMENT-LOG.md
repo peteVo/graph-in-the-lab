@@ -97,3 +97,10 @@
 
 - [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49570094119) passed on Ubuntu 24.04 and Windows 2025 for `7bf28938c63ea8e1be6f56adba4a3dfa873c0b6c`.
 - M06 project persistence, migration, autosave and recovery are next. M08 analytics can begin independently with M05 verified.
+
+## 2026-12-15 — M06 locally verified
+
+- Added SQLite-backed projects with immutable revisions, metadata, recently opened ordering, saved views, versioned autosave, draft recovery, checksummed project bundles and consistent library backups. The API migrates supported databases transactionally and rejects corrupt files at startup. Browser tests use an isolated temporary database.
+- `npm run check:env`, `uv lock --check`, `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (129 tests), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (6 tests), `npm run build`, and `git diff --check` exited 0 on Linux. The Python suite exercised a legacy database migration, startup failure on a corrupt file, competing writers, restore from the downloadable backup, and bundle integrity checks. Starlette emitted a test-client dependency deprecation warning.
+- `npm run test:e2e` passed all 11 Chromium tests. The project workflow recovered an autosaved draft after reload, persisted a named view and metadata, imported the downloaded bundle as a new project, and checked the downloaded SQLite header. The editor keyboard test now waits for draft recovery before focusing New graph. Reviewed project settings captures at 1280 and 390 pixels.
+- Draft lookup depends on the original browser profile and origin. A library backup preserves drafts and revisions. Next, verify Ubuntu and Windows on the M06 implementation commit, then continue M07. M08 analysis conventions are being drafted independently.

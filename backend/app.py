@@ -1,4 +1,7 @@
 import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal, cast
 
 from fastapi import FastAPI, Request, Response
@@ -11,6 +14,8 @@ from backend.graph_api import router
 from backend.graph_io_api import router as graph_io_router
 from backend.graph_store import GraphNotFound, GraphStore, RevisionConflict
 from backend.layout_api import router as layout_router
+from backend.project_api import router as project_router
+from backend.project_store import SQLiteGraphStore, StorageError, default_database_path
 
 
 class Health(BaseModel):
@@ -29,6 +34,10 @@ async def revision_conflict(request: Request, error: Exception) -> JSONResponse:
     return JSONResponse(status_code=409, content={"detail": str(error)})
 
 
+async def unavailable_storage(request: Request, error: Exception) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": str(error)})
+
+
 async def invalid_request(request: Request, error: Exception) -> Response:
     # Invalid graph values can be nonfinite, malformed Unicode, or private input data.
     issues = [
@@ -40,12 +49,19 @@ async def invalid_request(request: Request, error: Exception) -> Response:
     )
 
 
-def create_app() -> FastAPI:
+def create_app(database_path: Path | None = None) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        if database_path is not None:
+            application.state.graph_store = SQLiteGraphStore(database_path)
+        yield
+
     application = FastAPI(
         title="graph-in-the-lab",
         version="1.0.0",
         docs_url=None,
         redoc_url=None,
+        lifespan=lifespan,
         telemetry={
             "tracing": False,
             "metrics": False,
@@ -53,7 +69,8 @@ def create_app() -> FastAPI:
             "auto_configure": False,
         },
     )
-    application.state.graph_store = GraphStore()
+    if database_path is None:
+        application.state.graph_store = GraphStore()
     application.add_api_route(
         "/api/health", health, methods=["GET"], operation_id="getHealth"
     )
@@ -61,10 +78,12 @@ def create_app() -> FastAPI:
     application.include_router(generator_router)
     application.include_router(graph_io_router)
     application.include_router(layout_router)
+    application.include_router(project_router)
     application.add_exception_handler(GraphNotFound, graph_not_found)
     application.add_exception_handler(RevisionConflict, revision_conflict)
+    application.add_exception_handler(StorageError, unavailable_storage)
     application.add_exception_handler(RequestValidationError, invalid_request)
     return application
 
 
-app = create_app()
+app = create_app(default_database_path())

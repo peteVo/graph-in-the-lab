@@ -1,8 +1,23 @@
-import type { GraphRevision, GraphSummary } from "@graph-in-the-lab/contracts";
-import { useEffect, useState } from "react";
-import { getGraph, listGraphs, saveGraph } from "./api";
+import type {
+  DraftDataOutput,
+  GraphRevision,
+  ProjectDetails,
+} from "@graph-in-the-lab/contracts";
+import { useEffect, useMemo, useState } from "react";
+import {
+  getGraph,
+  importProjectBundle,
+  listProjects,
+  readWorkspaceDraft,
+  saveGraph,
+} from "./api";
 import { exampleGraph } from "./example";
 import { commit, newHistory, redo, undo, type Graph } from "./graph";
+import {
+  useWorkspaceAutosave,
+  workspaceDraftId,
+  type DraftSession,
+} from "./useWorkspaceAutosave";
 
 type ActiveGraph = Omit<GraphRevision, "graph">;
 
@@ -14,24 +29,63 @@ export function useGraphWorkspace() {
   const [history, setHistory] = useState(() => newHistory(exampleGraph()));
   const [saved, setSaved] = useState<Graph | null>(history.present);
   const [active, setActive] = useState<ActiveGraph | null>(null);
-  const [list, setList] = useState<GraphSummary[]>([]);
+  const [list, setList] = useState<ProjectDetails[]>([]);
   const [busy, setBusy] = useState<"opening" | "saving" | null>(null);
   const [initializing, setInitializing] = useState(true);
   const [issue, setIssue] = useState<string | null>(null);
   const [view, setView] = useState(0);
+  const [session, setSession] = useState<DraftSession | null>(null);
+  const [recovered, setRecovered] = useState(false);
+  const [recoveryIssue, setRecoveryIssue] = useState<string | null>(null);
   const dirty = saved !== history.present;
+  const draft = useMemo<DraftDataOutput | null>(
+    () =>
+      dirty
+        ? {
+            graph: history.present,
+            project_id: active?.id ?? null,
+            base_revision: active?.revision ?? null,
+          }
+        : null,
+    [dirty, history.present, active],
+  );
+  const autosave = useWorkspaceAutosave(session, draft);
 
   useEffect(() => {
     const request = new AbortController();
-    void listGraphs(request.signal)
-      .then(setList)
-      .catch((error: unknown) => {
-        if (!request.signal.aborted)
-          setIssue(`Could not list saved graphs. ${message(error)}`);
-      })
-      .finally(() => {
-        if (!request.signal.aborted) setInitializing(false);
-      });
+    async function recover() {
+      const id = workspaceDraftId();
+      const record = await readWorkspaceDraft(id, request.signal);
+      return { id, record };
+    }
+    void Promise.allSettled([listProjects(request.signal), recover()]).then(
+      ([projects, recovery]) => {
+        if (request.signal.aborted) return;
+        if (projects.status === "fulfilled") setList(projects.value);
+        else setIssue(`Could not list projects. ${message(projects.reason)}`);
+        if (recovery.status === "fulfilled") {
+          setSession(recovery.value);
+          const draft = recovery.value.record.data;
+          if (draft) {
+            setHistory(newHistory(draft.graph));
+            setSaved(null);
+            if (draft.project_id && draft.base_revision) {
+              setActive({
+                id: draft.project_id,
+                revision: draft.base_revision,
+              });
+            }
+            setRecovered(true);
+            setView((key) => key + 1);
+          }
+        } else {
+          setRecoveryIssue(
+            `Draft recovery is unavailable. ${message(recovery.reason)}`,
+          );
+        }
+        setInitializing(false);
+      },
+    );
     return () => request.abort();
   }, []);
 
@@ -43,13 +97,16 @@ export function useGraphWorkspace() {
     setHistory(newHistory(graph));
     setSaved(changed ? null : graph);
     setActive(revision);
+    setRecovered(false);
     setIssue(null);
     setView((key) => key + 1);
   }
 
   function canSwitch() {
     return (
-      !busy && (!dirty || window.confirm("Discard the unsaved graph edits?"))
+      !busy &&
+      !initializing &&
+      (!dirty || window.confirm("Discard the unsaved graph edits?"))
     );
   }
 
@@ -66,6 +123,7 @@ export function useGraphWorkspace() {
     try {
       const { graph, ...revision } = await getGraph(id);
       reset(graph, revision);
+      await refreshProjects();
       return true;
     } catch (error) {
       setIssue(`Could not open graph. ${message(error)}`);
@@ -75,19 +133,44 @@ export function useGraphWorkspace() {
     }
   }
 
-  async function save() {
-    if (busy) return;
+  async function refreshProjects() {
+    try {
+      setList(await listProjects());
+    } catch (error) {
+      setIssue(`Could not refresh projects. ${message(error)}`);
+    }
+  }
+
+  async function importBundle(file: File) {
+    if (!canSwitch()) return false;
+    setBusy("opening");
+    setIssue(null);
+    try {
+      const { graph, ...revision } = await importProjectBundle(
+        await file.text(),
+      );
+      reset(graph, revision);
+      await refreshProjects();
+      return true;
+    } catch (error) {
+      setIssue(`Could not import the project bundle. ${message(error)}`);
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function save(asCopy = false) {
+    if (busy || initializing) return;
     setIssue(null);
     setBusy("saving");
     const draft = history.present;
     try {
-      const { graph, ...revision } = await saveGraph(draft, active);
-      setActive(revision);
+      const { id, revision } = await saveGraph(draft, asCopy ? null : active);
+      setActive({ id, revision });
       setSaved(draft);
-      setList((summaries) => [
-        ...summaries.filter((summary) => summary.id !== revision.id),
-        { ...revision, name: graph.name },
-      ]);
+      setRecovered(false);
+      await refreshProjects();
     } catch (error) {
       setIssue(`Could not save graph. ${message(error)}`);
     } finally {
@@ -96,13 +179,13 @@ export function useGraphWorkspace() {
   }
 
   function apply(graph: Graph) {
-    if (busy === "opening") return;
+    if (busy || initializing) return;
     setIssue(null);
     setHistory((previous) => commit(previous, graph));
   }
 
   function travel(direction: "undo" | "redo") {
-    if (busy === "opening") return;
+    if (busy || initializing) return;
     setIssue(null);
     setHistory(direction === "undo" ? undo : redo);
   }
@@ -115,6 +198,9 @@ export function useGraphWorkspace() {
     busy,
     initializing,
     dirty,
+    recovered,
+    autosave,
+    recoveryIssue,
     issue,
     list,
     view,
@@ -124,5 +210,10 @@ export function useGraphWorkspace() {
     start,
     open,
     save,
+    importBundle,
+    updateProject: (project: ProjectDetails) =>
+      setList((projects) =>
+        projects.map((entry) => (entry.id === project.id ? project : entry)),
+      ),
   };
 }

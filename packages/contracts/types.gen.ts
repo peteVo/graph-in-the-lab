@@ -41,6 +41,36 @@ export type BarabasiAlbert = {
 };
 
 /**
+ * BundleRevision
+ */
+export type BundleRevisionInput = {
+    graph: GraphInput;
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * BundleRevision
+ */
+export type BundleRevisionOutput = {
+    graph: GraphOutput;
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
  * Complete
  */
 export type Complete = {
@@ -157,6 +187,58 @@ export type Diagnostic = {
      * Severity
      */
     severity: 'error' | 'warning' | 'info';
+};
+
+/**
+ * DraftData
+ */
+export type DraftDataInput = {
+    /**
+     * Base Revision
+     */
+    base_revision?: number | null;
+    graph: GraphInput;
+    /**
+     * Project Id
+     */
+    project_id?: string | null;
+};
+
+/**
+ * DraftData
+ */
+export type DraftDataOutput = {
+    /**
+     * Base Revision
+     */
+    base_revision: number | null;
+    graph: GraphOutput;
+    /**
+     * Project Id
+     */
+    project_id: string | null;
+};
+
+/**
+ * DraftRecord
+ */
+export type DraftRecord = {
+    data: DraftDataOutput | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * DraftUpdate
+ */
+export type DraftUpdate = {
+    data: DraftDataInput | null;
+    /**
+     * Expected Version
+     */
+    expected_version: number;
 };
 
 /**
@@ -754,6 +836,102 @@ export type PreviewGraphFile = {
 };
 
 /**
+ * ProjectBundle
+ */
+export type ProjectBundleInput = {
+    /**
+     * Description
+     */
+    description?: string;
+    /**
+     * Format
+     */
+    format?: 'graph-in-the-lab-project';
+    /**
+     * Revisions
+     */
+    revisions: Array<BundleRevisionInput>;
+    /**
+     * Schema Version
+     */
+    schema_version?: 1;
+    /**
+     * Views
+     */
+    views?: Array<SavedViewInput>;
+};
+
+/**
+ * ProjectBundle
+ */
+export type ProjectBundleOutput = {
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Format
+     */
+    format: 'graph-in-the-lab-project';
+    /**
+     * Revisions
+     */
+    revisions: Array<BundleRevisionOutput>;
+    /**
+     * Schema Version
+     */
+    schema_version: 1;
+    /**
+     * Views
+     */
+    views: Array<SavedViewOutput>;
+};
+
+/**
+ * ProjectDetails
+ */
+export type ProjectDetails = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Last Opened At
+     */
+    last_opened_at: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * ProjectMetadata
+ */
+export type ProjectMetadata = {
+    /**
+     * Description
+     */
+    description: string;
+};
+
+/**
  * ReplaceGraph
  */
 export type ReplaceGraph = {
@@ -762,6 +940,28 @@ export type ReplaceGraph = {
      */
     expected_revision: number;
     graph: GraphInput;
+};
+
+/**
+ * SavedView
+ */
+export type SavedViewInput = {
+    /**
+     * Name
+     */
+    name: string;
+    state: ViewStateInput;
+};
+
+/**
+ * SavedView
+ */
+export type SavedViewOutput = {
+    /**
+     * Name
+     */
+    name: string;
+    state: ViewStateOutput;
 };
 
 /**
@@ -838,6 +1038,106 @@ export type ValidationError = {
      * Error Type
      */
     type: string;
+};
+
+/**
+ * ViewScope
+ */
+export type ViewScope = {
+    /**
+     * Anchor
+     */
+    anchor: string;
+    /**
+     * Kind
+     */
+    kind: 'ego' | 'component';
+};
+
+/**
+ * ViewState
+ */
+export type ViewStateInput = {
+    /**
+     * Color
+     */
+    color?: string;
+    /**
+     * Direction
+     */
+    direction?: 'both' | 'outgoing' | 'incoming';
+    /**
+     * Display
+     */
+    display?: 'canvas' | 'table';
+    /**
+     * Labels
+     */
+    labels?: boolean;
+    /**
+     * Minimum Weight
+     */
+    minimum_weight?: number | null;
+    /**
+     * Query
+     */
+    query?: string;
+    /**
+     * Radius
+     */
+    radius?: number;
+    scope?: ViewScope | null;
+    /**
+     * Size
+     */
+    size?: string;
+    /**
+     * Weights
+     */
+    weights?: boolean;
+};
+
+/**
+ * ViewState
+ */
+export type ViewStateOutput = {
+    /**
+     * Color
+     */
+    color: string;
+    /**
+     * Direction
+     */
+    direction: 'both' | 'outgoing' | 'incoming';
+    /**
+     * Display
+     */
+    display: 'canvas' | 'table';
+    /**
+     * Labels
+     */
+    labels: boolean;
+    /**
+     * Minimum Weight
+     */
+    minimum_weight: number | null;
+    /**
+     * Query
+     */
+    query: string;
+    /**
+     * Radius
+     */
+    radius: number;
+    scope: ViewScope | null;
+    /**
+     * Size
+     */
+    size: string;
+    /**
+     * Weights
+     */
+    weights: boolean;
 };
 
 /**
@@ -1242,3 +1542,389 @@ export type PreviewLayoutResponses = {
 };
 
 export type PreviewLayoutResponse = PreviewLayoutResponses[keyof PreviewLayoutResponses];
+
+export type ListProjectsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/projects';
+};
+
+export type ListProjectsErrors = {
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type ListProjectsError = ListProjectsErrors[keyof ListProjectsErrors];
+
+export type ListProjectsResponses = {
+    /**
+     * Response Listprojects
+     *
+     * Successful Response
+     */
+    200: Array<ProjectDetails>;
+};
+
+export type ListProjectsResponse = ListProjectsResponses[keyof ListProjectsResponses];
+
+export type DownloadProjectBackupData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/projects/backup';
+};
+
+export type DownloadProjectBackupErrors = {
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type DownloadProjectBackupError = DownloadProjectBackupErrors[keyof DownloadProjectBackupErrors];
+
+export type DownloadProjectBackupResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type ImportProjectBundleData = {
+    body: ProjectBundleInput;
+    path?: never;
+    query?: never;
+    url: '/api/projects/import';
+};
+
+export type ImportProjectBundleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type ImportProjectBundleError = ImportProjectBundleErrors[keyof ImportProjectBundleErrors];
+
+export type ImportProjectBundleResponses = {
+    /**
+     * Successful Response
+     */
+    201: GraphRevision;
+};
+
+export type ImportProjectBundleResponse = ImportProjectBundleResponses[keyof ImportProjectBundleResponses];
+
+export type GetWorkspaceDraftData = {
+    body?: never;
+    path: {
+        /**
+         * Draft Id
+         */
+        draft_id: string;
+    };
+    query?: never;
+    url: '/api/projects/workspace/drafts/{draft_id}';
+};
+
+export type GetWorkspaceDraftErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type GetWorkspaceDraftError = GetWorkspaceDraftErrors[keyof GetWorkspaceDraftErrors];
+
+export type GetWorkspaceDraftResponses = {
+    /**
+     * Successful Response
+     */
+    200: DraftRecord;
+};
+
+export type GetWorkspaceDraftResponse = GetWorkspaceDraftResponses[keyof GetWorkspaceDraftResponses];
+
+export type UpdateWorkspaceDraftData = {
+    body: DraftUpdate;
+    path: {
+        /**
+         * Draft Id
+         */
+        draft_id: string;
+    };
+    query?: never;
+    url: '/api/projects/workspace/drafts/{draft_id}';
+};
+
+export type UpdateWorkspaceDraftErrors = {
+    /**
+     * Draft version has changed
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type UpdateWorkspaceDraftError = UpdateWorkspaceDraftErrors[keyof UpdateWorkspaceDraftErrors];
+
+export type UpdateWorkspaceDraftResponses = {
+    /**
+     * Successful Response
+     */
+    200: DraftRecord;
+};
+
+export type UpdateWorkspaceDraftResponse = UpdateWorkspaceDraftResponses[keyof UpdateWorkspaceDraftResponses];
+
+export type GetProjectData = {
+    body?: never;
+    path: {
+        /**
+         * Graph Id
+         */
+        graph_id: string;
+    };
+    query?: never;
+    url: '/api/projects/{graph_id}';
+};
+
+export type GetProjectErrors = {
+    /**
+     * Graph or revision not found
+     */
+    404: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type GetProjectError = GetProjectErrors[keyof GetProjectErrors];
+
+export type GetProjectResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProjectDetails;
+};
+
+export type GetProjectResponse = GetProjectResponses[keyof GetProjectResponses];
+
+export type UpdateProjectData = {
+    body: ProjectMetadata;
+    path: {
+        /**
+         * Graph Id
+         */
+        graph_id: string;
+    };
+    query?: never;
+    url: '/api/projects/{graph_id}';
+};
+
+export type UpdateProjectErrors = {
+    /**
+     * Graph or revision not found
+     */
+    404: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type UpdateProjectError = UpdateProjectErrors[keyof UpdateProjectErrors];
+
+export type UpdateProjectResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProjectDetails;
+};
+
+export type UpdateProjectResponse = UpdateProjectResponses[keyof UpdateProjectResponses];
+
+export type ExportProjectBundleData = {
+    body?: never;
+    path: {
+        /**
+         * Graph Id
+         */
+        graph_id: string;
+    };
+    query?: never;
+    url: '/api/projects/{graph_id}/bundle';
+};
+
+export type ExportProjectBundleErrors = {
+    /**
+     * Graph or revision not found
+     */
+    404: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type ExportProjectBundleError = ExportProjectBundleErrors[keyof ExportProjectBundleErrors];
+
+export type ExportProjectBundleResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProjectBundleOutput;
+};
+
+export type ExportProjectBundleResponse = ExportProjectBundleResponses[keyof ExportProjectBundleResponses];
+
+export type DeleteProjectViewData = {
+    body?: never;
+    path: {
+        /**
+         * Graph Id
+         */
+        graph_id: string;
+    };
+    query: {
+        /**
+         * Name
+         */
+        name: string;
+    };
+    url: '/api/projects/{graph_id}/views';
+};
+
+export type DeleteProjectViewErrors = {
+    /**
+     * Graph or revision not found
+     */
+    404: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type DeleteProjectViewError = DeleteProjectViewErrors[keyof DeleteProjectViewErrors];
+
+export type DeleteProjectViewResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteProjectViewResponse = DeleteProjectViewResponses[keyof DeleteProjectViewResponses];
+
+export type ListProjectViewsData = {
+    body?: never;
+    path: {
+        /**
+         * Graph Id
+         */
+        graph_id: string;
+    };
+    query?: never;
+    url: '/api/projects/{graph_id}/views';
+};
+
+export type ListProjectViewsErrors = {
+    /**
+     * Graph or revision not found
+     */
+    404: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type ListProjectViewsError = ListProjectViewsErrors[keyof ListProjectViewsErrors];
+
+export type ListProjectViewsResponses = {
+    /**
+     * Response Listprojectviews
+     *
+     * Successful Response
+     */
+    200: Array<SavedViewOutput>;
+};
+
+export type ListProjectViewsResponse = ListProjectViewsResponses[keyof ListProjectViewsResponses];
+
+export type SaveProjectViewData = {
+    body: SavedViewInput;
+    path: {
+        /**
+         * Graph Id
+         */
+        graph_id: string;
+    };
+    query?: never;
+    url: '/api/projects/{graph_id}/views';
+};
+
+export type SaveProjectViewErrors = {
+    /**
+     * Graph or revision not found
+     */
+    404: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type SaveProjectViewError = SaveProjectViewErrors[keyof SaveProjectViewErrors];
+
+export type SaveProjectViewResponses = {
+    /**
+     * Successful Response
+     */
+    200: SavedViewOutput;
+};
+
+export type SaveProjectViewResponse = SaveProjectViewResponses[keyof SaveProjectViewResponses];

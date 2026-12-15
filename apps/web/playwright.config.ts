@@ -1,9 +1,29 @@
 import { defineConfig } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const api = "http://127.0.0.1:8001";
 const web = "http://127.0.0.1:5174";
+const database = join(
+  tmpdir(),
+  `graph-in-the-lab-test-${randomUUID()}.sqlite3`,
+);
+
+process.on("exit", () => {
+  for (const suffix of ["", "-shm", "-wal"]) {
+    try {
+      rmSync(`${database}${suffix}`, { force: true });
+    } catch (error) {
+      process.stderr.write(
+        `Could not remove temporary test database. ${String(error)}\n`,
+      );
+    }
+  }
+});
 
 export default defineConfig({
   testDir: "./e2e",
@@ -23,6 +43,7 @@ export default defineConfig({
       command:
         "uv run --locked uvicorn backend.app:app --host 127.0.0.1 --port 8001",
       cwd: root,
+      env: { GRAPH_IN_THE_LAB_DATABASE: database },
       url: `${api}/api/health`,
     },
     {

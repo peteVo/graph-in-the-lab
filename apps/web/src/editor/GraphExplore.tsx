@@ -108,6 +108,7 @@ export default function GraphExplore({
             <span>Search nodes</span>
             <input
               type="search"
+              maxLength={256}
               value={settings.query}
               onChange={(event) =>
                 onChange({ ...settings, query: event.currentTarget.value })

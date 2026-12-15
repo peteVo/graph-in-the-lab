@@ -1,0 +1,253 @@
+import type {
+  ProjectDetails,
+  SavedViewOutput,
+  ViewStateOutput,
+} from "@graph-in-the-lab/contracts";
+import { useEffect, useState } from "react";
+import {
+  deleteProjectView,
+  download,
+  getProjectBundle,
+  getProjectViews,
+  saveProjectView,
+  setProjectDescription,
+} from "./api";
+
+type Props = {
+  project: ProjectDetails;
+  state: ViewStateOutput;
+  dirty: boolean;
+  disabled: boolean;
+  onProject: (project: ProjectDetails) => void;
+  onView: (view: ViewStateOutput) => void;
+  onSaveCopy: () => void;
+  onClose: () => void;
+};
+
+export default function ProjectPanel({
+  project,
+  state,
+  dirty,
+  disabled,
+  onProject,
+  onView,
+  onSaveCopy,
+  onClose,
+}: Props) {
+  const [views, setViews] = useState<SavedViewOutput[] | null>(null);
+  const [viewName, setViewName] = useState("");
+  const [viewSelection, setViewSelection] = useState("");
+  const [description, setDescription] = useState<string | null>(null);
+  const [working, setWorking] = useState(false);
+  const [issue, setIssue] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const selected = views?.find(({ name }) => name === viewSelection);
+  const id = project.id;
+
+  useEffect(() => {
+    const request = new AbortController();
+    void getProjectViews(id, request.signal)
+      .then(setViews)
+      .catch((error: unknown) => {
+        if (!request.signal.aborted) setIssue(String(error));
+      });
+    return () => request.abort();
+  }, [id]);
+
+  async function run(action: () => Promise<void>) {
+    setWorking(true);
+    setIssue(null);
+    setNotice(null);
+    try {
+      await action();
+    } catch (error) {
+      setIssue(
+        error instanceof Error ? error.message : "The project request failed.",
+      );
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  function storeView() {
+    const name = viewName.trim();
+    if (
+      views?.some((entry) => entry.name === name) &&
+      !window.confirm(`Replace saved view “${name}”?`)
+    )
+      return;
+    void run(async () => {
+      const view = await saveProjectView(id, { name, state });
+      setViews((previous) =>
+        [
+          ...(previous ?? []).filter((entry) => entry.name !== view.name),
+          view,
+        ].sort((a, b) => a.name.localeCompare(b.name)),
+      );
+      setViewSelection(view.name);
+      setViewName("");
+      setNotice("View saved.");
+    });
+  }
+
+  return (
+    <section
+      className="project-panel"
+      id="project-panel"
+      aria-labelledby="project-panel-title"
+    >
+      <header className="project-header">
+        <h3 id="project-panel-title">Project settings</h3>
+        <button type="button" onClick={onClose}>
+          Close project settings
+        </button>
+      </header>
+      <div className="project-columns">
+        <form
+          className="project-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (description === null) return;
+            void run(async () => {
+              onProject(await setProjectDescription(id, description));
+              setDescription(null);
+              setNotice("Description saved.");
+            });
+          }}
+        >
+          <label className="edit-field">
+            <span>Project description</span>
+            <textarea
+              rows={3}
+              maxLength={4000}
+              value={description ?? project.description}
+              disabled={disabled || working}
+              onChange={(event) => setDescription(event.currentTarget.value)}
+            />
+          </label>
+          <div className="project-actions">
+            <button
+              type="submit"
+              disabled={
+                disabled ||
+                working ||
+                description === null ||
+                description === project.description
+              }
+            >
+              Save description
+            </button>
+            <button
+              type="button"
+              disabled={disabled || working}
+              onClick={() =>
+                void run(async () => {
+                  const bundle = await getProjectBundle(id);
+                  download(
+                    `project-${id}.graphproject.json`,
+                    "application/json",
+                    bundle,
+                  );
+                })
+              }
+            >
+              Export saved project
+            </button>
+            {dirty && (
+              <button
+                type="button"
+                disabled={disabled || working}
+                onClick={onSaveCopy}
+              >
+                Save as new graph
+              </button>
+            )}
+          </div>
+        </form>
+        <form
+          className="project-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            storeView();
+          }}
+        >
+          <label className="edit-field">
+            <span>Saved views</span>
+            <select
+              value={selected?.name ?? ""}
+              onChange={(event) => setViewSelection(event.currentTarget.value)}
+              disabled={disabled || !views?.length || working}
+            >
+              <option value="">
+                {views?.length ? "Choose a view" : "No saved views"}
+              </option>
+              {views?.map(({ name }) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <div className="project-actions">
+            <button
+              type="button"
+              disabled={!selected || disabled || working}
+              onClick={() => selected && onView(selected.state)}
+            >
+              Apply view
+            </button>
+            <button
+              type="button"
+              disabled={!selected || disabled || working}
+              onClick={() => {
+                if (
+                  !selected ||
+                  !window.confirm(`Delete saved view “${selected.name}”?`)
+                )
+                  return;
+                void run(async () => {
+                  await deleteProjectView(id, selected.name);
+                  setViews(
+                    (previous) =>
+                      previous?.filter(({ name }) => name !== selected.name) ??
+                      [],
+                  );
+                  setViewSelection("");
+                  setNotice("View deleted.");
+                });
+              }}
+            >
+              Delete view
+            </button>
+          </div>
+          <label className="edit-field">
+            <span>View name</span>
+            <input
+              maxLength={80}
+              required
+              value={viewName}
+              disabled={disabled || working}
+              onChange={(event) => setViewName(event.currentTarget.value)}
+            />
+          </label>
+          <div>
+            <button
+              type="submit"
+              disabled={disabled || !views || working || !viewName.trim()}
+            >
+              Save current view
+            </button>
+          </div>
+        </form>
+      </div>
+      {issue && (
+        <p className="graph-issue" role="alert">
+          {issue}
+        </p>
+      )}
+      {notice && (
+        <p className="project-notice" aria-live="polite">
+          {notice}
+        </p>
+      )}
+    </section>
+  );
+}

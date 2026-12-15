@@ -5,8 +5,9 @@ import GraphFiles from "./GraphFiles";
 import GraphGenerator from "./GraphGenerator";
 import GraphInspector, { type EdgeDraft } from "./GraphInspector";
 import GraphTables from "./GraphTables";
+import ProjectPanel from "./ProjectPanel";
 import { exampleGraph } from "./example";
-import { requestLayout } from "./api";
+import { projectBackupURL, requestLayout } from "./api";
 import {
   appearance,
   exploreGraph,
@@ -43,8 +44,10 @@ export default function GraphWorkspace() {
   const [explore, setExplore] = useState(false);
   const [filter, setFilter] = useState<Exploration>(initialExploration);
   const [layoutBusy, setLayoutBusy] = useState(false);
+  const [projectPanel, setProjectPanel] = useState(false);
   const generatorButton = useRef<HTMLButtonElement>(null);
   const filesButton = useRef<HTMLButtonElement>(null);
+  const projectButton = useRef<HTMLButtonElement>(null);
   const selection =
     picked?.kind === "node" && graph.nodes.some(({ id }) => id === picked.id)
       ? picked
@@ -52,11 +55,12 @@ export default function GraphWorkspace() {
           graph.edges.some(({ id }) => id === picked.id)
         ? picked
         : null;
-  const summaries = [...workspace.list].sort(
-    (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
-  );
+  const project = workspace.list.find(({ id }) => id === active?.id);
   const opening = busy === "opening";
-  const editingUnavailable = opening || tool !== null || layoutBusy;
+  const editingUnavailable =
+    Boolean(busy) || workspace.initializing || tool !== null || layoutBusy;
+  const switchingUnavailable =
+    Boolean(busy) || workspace.initializing || layoutBusy;
   const filtered = useMemo(() => exploreGraph(graph, filter), [graph, filter]);
   const displayedAppearance = useMemo(
     () => appearance(graph, filter),
@@ -94,6 +98,7 @@ export default function GraphWorkspace() {
     if (tool === next) {
       closeTool();
     } else {
+      setProjectPanel(false);
       setTool(next);
       if (preview) showPreview(null);
       setConnection(null);
@@ -113,6 +118,7 @@ export default function GraphWorkspace() {
     setConnection(null);
     setView("canvas");
     setFilter(initialExploration);
+    setProjectPanel(false);
     closeTool();
   }
 
@@ -254,12 +260,12 @@ export default function GraphWorkspace() {
       </a>
       <aside className="graph-library" aria-labelledby="graph-library-title">
         <div className="library-heading">
-          <h2 id="graph-library-title">Graphs</h2>
+          <h2 id="graph-library-title">Projects</h2>
           <button
             type="button"
             className="primary"
             onClick={startBlank}
-            disabled={Boolean(busy) || layoutBusy}
+            disabled={switchingUnavailable}
           >
             New graph
           </button>
@@ -267,9 +273,9 @@ export default function GraphWorkspace() {
         <nav aria-label="Saved graphs">
           {workspace.initializing ? (
             <p className="library-hint">Loading saved graphs…</p>
-          ) : summaries.length ? (
+          ) : workspace.list.length ? (
             <ul className="graph-list">
-              {summaries.map((summary) => (
+              {workspace.list.map((summary) => (
                 <li key={summary.id}>
                   <button
                     type="button"
@@ -277,7 +283,7 @@ export default function GraphWorkspace() {
                       active?.id === summary.id ? "page" : undefined
                     }
                     className="library-graph"
-                    disabled={Boolean(busy) || layoutBusy}
+                    disabled={switchingUnavailable}
                     onClick={() =>
                       void workspace
                         .open(summary.id)
@@ -291,16 +297,40 @@ export default function GraphWorkspace() {
               ))}
             </ul>
           ) : (
-            <p className="library-hint">Saved graphs appear here.</p>
+            <p className="library-hint">
+              Recently opened projects appear here.
+            </p>
           )}
         </nav>
+        <details className="project-transfer">
+          <summary>Import and backup</summary>
+          <label className="edit-field">
+            <span>Import project bundle</span>
+            <input
+              type="file"
+              accept=".json,application/json"
+              disabled={switchingUnavailable}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file)
+                  void workspace
+                    .importBundle(file)
+                    .then((opened) => opened && resetView());
+              }}
+            />
+          </label>
+          <a href={projectBackupURL} download>
+            Download library backup
+          </a>
+        </details>
         <div className="library-example">
           <h3>Example</h3>
           <button
             type="button"
             className="library-graph"
             onClick={startExample}
-            disabled={Boolean(busy) || layoutBusy}
+            disabled={switchingUnavailable}
           >
             Two communities
           </button>
@@ -320,6 +350,11 @@ export default function GraphWorkspace() {
                   ? "Opening graph…"
                   : revision}
               {!preview && workspace.dirty && " · Unsaved edits"}
+              {!preview &&
+                workspace.dirty &&
+                workspace.autosave.stored &&
+                " · Draft autosaved"}
+              {!preview && workspace.recovered && " · Recovered draft"}
             </p>
           </div>
           <button
@@ -390,6 +425,19 @@ export default function GraphWorkspace() {
               >
                 Explore
               </button>
+              <button
+                type="button"
+                ref={projectButton}
+                aria-expanded={projectPanel}
+                aria-controls={projectPanel ? "project-panel" : undefined}
+                disabled={!project || switchingUnavailable}
+                onClick={() => {
+                  closeTool();
+                  setProjectPanel(!projectPanel);
+                }}
+              >
+                Project
+              </button>
             </div>
           </div>
           <div className="edit-tools" role="group" aria-label="Graph editing">
@@ -451,10 +499,56 @@ export default function GraphWorkspace() {
             onClose={() => closeTool(true)}
           />
         )}
+        {projectPanel && project && (
+          <ProjectPanel
+            key={project.id}
+            project={project}
+            state={{
+              query: filter.query,
+              minimum_weight: filter.minimumWeight,
+              scope: filter.scope,
+              radius: filter.radius,
+              direction: filter.direction,
+              labels: filter.labels,
+              weights: filter.weights,
+              color: filter.color,
+              size: filter.size,
+              display: view,
+            }}
+            dirty={workspace.dirty}
+            disabled={switchingUnavailable}
+            onProject={workspace.updateProject}
+            onView={({ minimum_weight, display, ...settings }) => {
+              setFilter({ ...settings, minimumWeight: minimum_weight });
+              setView(display);
+              setExplore(true);
+              setProjectPanel(false);
+              projectButton.current?.focus();
+            }}
+            onSaveCopy={() => void workspace.save(true)}
+            onClose={() => {
+              setProjectPanel(false);
+              projectButton.current?.focus();
+            }}
+          />
+        )}
         {workspace.issue && (
           <p className="graph-issue" role="alert">
             {workspace.issue}
           </p>
+        )}
+        {workspace.recoveryIssue && (
+          <p className="graph-issue" role="alert">
+            {workspace.recoveryIssue}
+          </p>
+        )}
+        {workspace.autosave.issue && (
+          <div className="graph-issue" role="alert">
+            Draft autosave failed. {workspace.autosave.issue}{" "}
+            <button type="button" onClick={workspace.autosave.retry}>
+              Retry autosave
+            </button>
+          </div>
         )}
         {connection && (
           <p className="connect-guidance">

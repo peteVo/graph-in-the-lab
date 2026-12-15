@@ -244,6 +244,36 @@ button.danger:hover {
   padding-top: 0.8rem;
 }
 
+.project-transfer {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.project-transfer summary {
+  padding-block: 0.4rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.project-transfer label {
+  margin: 0.4rem 0 0.65rem;
+}
+
+.project-transfer input {
+  min-width: 0;
+  width: 100%;
+}
+
+.project-transfer a {
+  display: inline-block;
+  min-height: 2rem;
+  color: var(--accent-hover);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
 .library-example h3,
 .inspector h3,
 .table-section h3 {
@@ -407,13 +437,15 @@ button.danger:hover {
   isolation: isolate;
 }
 
-.generator-panel {
+.generator-panel,
+.project-panel {
   padding: 0.8rem 1.35rem;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
 
-.generator-header {
+.generator-header,
+.project-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -421,9 +453,43 @@ button.danger:hover {
   margin-bottom: 0.65rem;
 }
 
-.generator-header h3 {
+.generator-header h3,
+.project-header h3 {
   margin: 0;
   font-size: 0.9375rem;
+}
+
+.project-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.project-form {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+
+.project-form textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 0.5rem;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--paper);
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.project-notice {
+  margin: 0.65rem 0 0;
+  font-size: 0.8125rem;
 }
 
 .generator-form {
@@ -884,7 +950,8 @@ th[aria-sort="descending"] .table-sort::after {
   .view-toolbar,
   .graph-status,
   .graph-tables,
-  .generator-panel {
+  .generator-panel,
+  .project-panel {
     padding-inline: 1rem;
   }
 

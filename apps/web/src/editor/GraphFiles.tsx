@@ -7,7 +7,7 @@ import type {
   ImportRequest,
 } from "@graph-in-the-lab/contracts";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { prepareGraphExport, previewGraphFile } from "./api";
+import { download, prepareGraphExport, previewGraphFile } from "./api";
 import type { Graph } from "./graph";
 
 type Format = ImportRequest["format"];
@@ -356,17 +356,6 @@ function Diagnostics({ items }: { items: Diagnostic[] | undefined }) {
       ))}
     </ul>
   );
-}
-
-function download(filename: string, mediaType: string, content: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: mediaType }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 type Props = {

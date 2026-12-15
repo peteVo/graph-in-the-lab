@@ -1,9 +1,13 @@
 import type {
   CreateGraphResponse,
+  DraftDataOutput,
   ExportGraphFileData,
   ExportGraphFileResponse,
   GetGraphResponse,
-  ListGraphsResponse,
+  GetWorkspaceDraftResponse,
+  ListProjectsResponse,
+  ProjectDetails,
+  SavedViewOutput,
   PreviewGeneratorData,
   PreviewGeneratorResponse,
   PreviewGraphFileData,
@@ -14,6 +18,8 @@ import type {
 import type { Graph } from "./graph";
 
 const graphsURL = "/api/graphs";
+const projectsURL = "/api/projects";
+export const projectBackupURL = `${projectsURL}/backup`;
 
 function description(response: Response, body: unknown): string {
   if (typeof body === "object" && body !== null && "detail" in body) {
@@ -37,12 +43,17 @@ export function requestLayout(model: PreviewLayoutData["body"]) {
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await checkedFetch(path, options);
+  return (await response.json()) as T;
+}
+
+async function checkedFetch(path: string, options?: RequestInit) {
   const response = await fetch(path, { ...options, cache: "no-store" });
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => undefined);
     throw new Error(description(response, body));
   }
-  return (await response.json()) as T;
+  return response;
 }
 
 function jsonOptions(method: "POST" | "PUT", body: object): RequestInit {
@@ -83,8 +94,10 @@ export function previewGenerator(
   });
 }
 
-export function listGraphs(signal?: AbortSignal): Promise<ListGraphsResponse> {
-  return request(graphsURL, { signal });
+export function listProjects(
+  signal?: AbortSignal,
+): Promise<ListProjectsResponse> {
+  return request(projectsURL, { signal });
 }
 
 export function getGraph(id: string): Promise<GetGraphResponse> {
@@ -101,4 +114,77 @@ export function saveGraph(
     `${graphsURL}/${encodeURIComponent(current.id)}`,
     jsonOptions("PUT", { expected_revision: current.revision, graph }),
   );
+}
+
+function projectURL(id: string) {
+  return `${projectsURL}/${encodeURIComponent(id)}`;
+}
+
+export function setProjectDescription(id: string, description: string) {
+  return request<ProjectDetails>(
+    projectURL(id),
+    jsonOptions("PUT", { description }),
+  );
+}
+
+export function getProjectViews(id: string, signal?: AbortSignal) {
+  return request<SavedViewOutput[]>(`${projectURL(id)}/views`, { signal });
+}
+
+export function saveProjectView(id: string, view: SavedViewOutput) {
+  return request<SavedViewOutput>(
+    `${projectURL(id)}/views`,
+    jsonOptions("PUT", view),
+  );
+}
+
+export async function deleteProjectView(id: string, name: string) {
+  await checkedFetch(
+    `${projectURL(id)}/views?${new URLSearchParams({ name })}`,
+    {
+      method: "DELETE",
+    },
+  );
+}
+
+export async function getProjectBundle(id: string) {
+  return (await checkedFetch(`${projectURL(id)}/bundle`)).text();
+}
+
+export function importProjectBundle(content: string) {
+  return request<CreateGraphResponse>(`${projectsURL}/import`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: content,
+  });
+}
+
+function draftURL(id: string) {
+  return `${projectsURL}/workspace/drafts/${encodeURIComponent(id)}`;
+}
+
+export function readWorkspaceDraft(id: string, signal?: AbortSignal) {
+  return request<GetWorkspaceDraftResponse>(draftURL(id), { signal });
+}
+
+export function writeWorkspaceDraft(
+  id: string,
+  version: number,
+  data: DraftDataOutput | null,
+) {
+  return request<GetWorkspaceDraftResponse>(draftURL(id), {
+    ...jsonOptions("PUT", { expected_version: version, data }),
+    signal: AbortSignal.timeout(10_000),
+  });
+}
+
+export function download(filename: string, mediaType: string, content: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: mediaType }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

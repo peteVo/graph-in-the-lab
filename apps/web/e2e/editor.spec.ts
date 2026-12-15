@@ -7,6 +7,7 @@ test("edit, undo, redo, save and reopen from the keyboard-accessible table", asy
 }, testInfo) => {
   await page.goto("/");
   const fresh = page.getByRole("button", { name: "New graph" });
+  await expect(fresh).toBeEnabled();
   await fresh.focus();
   await page.keyboard.press("Enter");
   await expect(
