@@ -35,6 +35,9 @@ export type Appearance = {
   weights: boolean;
   colors: Map<string, string>;
   sizes: Map<string, number>;
+  edgeColors?: Map<string, string>;
+  edgeSizes?: Map<string, number>;
+  colorLabels?: Map<string, string>;
   legend: { title: string; entries: { label: string; color: string }[] } | null;
 };
 

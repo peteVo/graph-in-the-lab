@@ -19,7 +19,12 @@ import { graphPalette, type GraphPalette } from "./graphPalette";
 import type { CanvasTheme } from "./useWorkbenchTheme";
 
 type VisualNode = Position & { label: string; color: string; size: number };
-type VisualEdge = { label: string; head: "arrow" | "none" };
+type VisualEdge = {
+  label: string;
+  head: "arrow" | "none";
+  color: string;
+  size: number;
+};
 type Renderer = Sigma<VisualNode, VisualEdge>;
 
 type Props = {
@@ -216,8 +221,8 @@ export default function GraphCanvas(props: Props) {
               edges: [
                 DEFAULT_STYLES.edges,
                 {
-                  color: palette.edge,
-                  size: 2,
+                  color: { attribute: "color" },
+                  size: { attribute: "size" },
                   head: { attribute: "head" },
                   label: { attribute: "label" },
                   labelFont: "system-ui",
@@ -295,10 +300,17 @@ export default function GraphCanvas(props: Props) {
     displayScale.current = scale;
     graph.nodes.forEach((node, index) => {
       const position = positions[index];
+      const baseLabel = node.label || node.id;
+      const mark = appearance?.colorLabels?.get(node.id);
       visual.addNode(node.id, {
         x: position.x / scale,
         y: position.y / scale,
-        label: appearance?.labels === false ? "" : node.label || node.id,
+        label:
+          appearance?.labels === false
+            ? ""
+            : mark
+              ? `${baseLabel} · ${mark}`
+              : baseLabel,
         size: appearance?.sizes.get(node.id) ?? 10,
         color:
           appearance?.colors.get(node.id) ??
@@ -312,6 +324,8 @@ export default function GraphCanvas(props: Props) {
         label:
           appearance?.weights === false ? "" : (edge.weight?.toString() ?? ""),
         head: graph.settings.directed ? "arrow" : "none",
+        color: appearance?.edgeColors?.get(edge.id) ?? palette.edge,
+        size: appearance?.edgeSizes?.get(edge.id) ?? 2,
       };
       if (graph.settings.directed)
         visual.addDirectedEdgeWithKey(edge.id, edge.source, edge.target, data);
@@ -329,7 +343,7 @@ export default function GraphCanvas(props: Props) {
     } else {
       renderer.refresh();
     }
-  }, [renderer, graph, fitToken, appearance, sampleColors]);
+  }, [renderer, graph, fitToken, appearance, sampleColors, palette.edge]);
 
   useEffect(() => {
     if (!renderer) return;

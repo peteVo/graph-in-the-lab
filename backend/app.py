@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from backend.algorithm_api import router as algorithm_router
 from backend.analytics_api import router as analytics_router
 from backend.generator_api import router as generator_router
 from backend.graph_api import router
@@ -81,6 +82,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     application.include_router(layout_router)
     application.include_router(project_router)
     application.include_router(analytics_router)
+    application.include_router(algorithm_router)
     application.add_exception_handler(GraphNotFound, graph_not_found)
     application.add_exception_handler(RevisionConflict, revision_conflict)
     application.add_exception_handler(StorageError, unavailable_storage)

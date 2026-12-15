@@ -21,6 +21,7 @@ export const workbenchText = {
   files: "Import or export graph files",
   explore: "Explore graph layouts and filters",
   analytics: "Analyze the graph",
+  algorithms: "Animate a graph algorithm",
   project: "Open project settings",
   examples: "Examples",
   communities: "Two communities",

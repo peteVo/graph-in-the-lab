@@ -46,7 +46,7 @@ Gate: reference graphs and NetworkX/igraph parity where applicable; explicit dis
 Depends: M02,M08. BFS, DFS, Dijkstra, Bellman–Ford, A*, topological sort, minimum spanning tree, max flow/min cut, graph coloring. Step stream, play/pause/seek/speed, highlights, pseudocode, complexity and explanations.
 Gate: each supported algorithm has known-answer and animation replay tests; reject invalid negative weights or cycles where required.
 
-### M10 — Community and structure analysis (TODO)
+### M10 — Community and structure analysis (IN PROGRESS)
 Depends: M08. Louvain, label propagation, optional Leiden, modularity, community comparison, k-core, bridges, articulation points, motifs and bipartite structure; color groups and export membership.
 Gate: planted-community tests with stochastic tolerances and reproducible seeds; handle degenerate networks.
 

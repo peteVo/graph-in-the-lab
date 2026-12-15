@@ -32,6 +32,8 @@ Use **Explore** to apply a [graph layout](docs/GRAPH-LAYOUTS.md), filter nodes a
 
 Use **Analytics** to inspect [network metrics](docs/GRAPH-ANALYTICS.md) for the full graph or the nodes and edges visible after filtering. Choose unweighted hops or edge weights as path lengths, then run the analysis to see degree distributions, components, distances and centralities.
 
+Open **Algorithms** to [animate a graph algorithm](docs/ANIMATED-ALGORITHMS.md). Select a method and its inputs, then play, pause or seek through the recorded steps while the canvas and pseudocode track the current operation.
+
 ## Verify a checkout
 
 ```sh

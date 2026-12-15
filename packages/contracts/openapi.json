@@ -15,6 +15,234 @@
         "title": "APIError",
         "type": "object"
       },
+      "AlgorithmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Input"
+          },
+          "method": {
+            "enum": [
+              "bfs",
+              "dfs",
+              "dijkstra",
+              "bellman_ford",
+              "astar",
+              "topological",
+              "mst",
+              "maximum_flow",
+              "coloring"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "graph",
+          "method"
+        ],
+        "title": "AlgorithmRequest",
+        "type": "object"
+      },
+      "AlgorithmResult": {
+        "additionalProperties": false,
+        "properties": {
+          "colors": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Colors",
+            "type": "object"
+          },
+          "edges": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "flows": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Flows",
+            "type": "object"
+          },
+          "order": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "title": "Order",
+            "type": "array"
+          },
+          "path": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "reachable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reachable"
+          },
+          "source_side": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "title": "Source Side",
+            "type": "array"
+          },
+          "target_side": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "title": "Target Side",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "order",
+          "path",
+          "edges",
+          "reachable",
+          "value",
+          "colors",
+          "flows",
+          "source_side",
+          "target_side"
+        ],
+        "title": "AlgorithmResult",
+        "type": "object"
+      },
+      "AlgorithmTrace": {
+        "additionalProperties": false,
+        "properties": {
+          "complexity": {
+            "title": "Complexity",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "bfs",
+              "dfs",
+              "dijkstra",
+              "bellman_ford",
+              "astar",
+              "topological",
+              "mst",
+              "maximum_flow",
+              "coloring"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "pseudocode": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pseudocode",
+            "type": "array"
+          },
+          "result": {
+            "$ref": "#/components/schemas/AlgorithmResult"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TraceStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "method",
+          "title",
+          "complexity",
+          "pseudocode",
+          "steps",
+          "result",
+          "unit"
+        ],
+        "title": "AlgorithmTrace",
+        "type": "object"
+      },
       "Analytics": {
         "additionalProperties": false,
         "properties": {
@@ -2421,6 +2649,117 @@
         "title": "StochasticBlock",
         "type": "object"
       },
+      "TraceMark": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "entity": {
+            "enum": [
+              "node",
+              "edge"
+            ],
+            "title": "Entity",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "frontier",
+              "visited",
+              "selected",
+              "rejected",
+              "color"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity",
+          "id",
+          "state",
+          "color"
+        ],
+        "title": "TraceMark",
+        "type": "object"
+      },
+      "TraceStep": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/TraceMark"
+            },
+            "title": "Marks",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "line",
+          "message",
+          "nodes",
+          "edges",
+          "marks",
+          "value"
+        ],
+        "title": "TraceStep",
+        "type": "object"
+      },
       "Tree": {
         "additionalProperties": false,
         "properties": {
@@ -2769,6 +3108,57 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/algorithms/trace": {
+      "post": {
+        "operationId": "computeAlgorithmTrace",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlgorithmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlgorithmTrace"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "The graph or input is unsupported"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trace",
+        "tags": [
+          "algorithms"
+        ]
+      }
+    },
     "/api/analytics/preview": {
       "post": {
         "operationId": "computeGraphAnalytics",

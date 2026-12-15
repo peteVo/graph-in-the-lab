@@ -529,6 +529,7 @@ button.danger:hover {
 .generator-panel,
 .project-panel,
 .analytics-panel,
+.algorithm-panel,
 .workbench-help {
   padding: 0.8rem 1.35rem;
   border-bottom: 1px solid var(--line);
@@ -790,6 +791,70 @@ button.danger:hover {
 .analytics-notice {
   font-size: 0.8125rem;
   color: var(--secondary);
+}
+
+.algorithm-panel .analytics-controls .edit-field {
+  width: min(12rem, 100%);
+}
+
+.trace-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.trace-seek input {
+  min-height: 1.55rem;
+  padding: 0;
+}
+
+.trace-explanation,
+.trace-result,
+.trace-pseudocode {
+  font-size: 0.8125rem;
+}
+
+.trace-explanation {
+  min-height: 1.6rem;
+  margin: 0.4rem 0;
+}
+
+.trace-pseudocode {
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.4rem 0.55rem;
+  background: var(--paper);
+}
+
+.trace-pseudocode summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.trace-pseudocode ol {
+  margin: 0.35rem 0 0;
+  padding-inline-start: 1.6rem;
+}
+
+.trace-pseudocode li {
+  padding: 0.15rem 0.4rem;
+}
+
+.trace-pseudocode li[aria-current="step"] {
+  border-inline-start: 3px solid var(--focus);
+  background: var(--accent-soft);
+  font-weight: 650;
+}
+
+.trace-result h4,
+.trace-result p {
+  margin: 0.4rem 0;
+}
+
+.trace-ids {
+  overflow-wrap: anywhere;
 }
 
 .generator-form {
@@ -1250,6 +1315,7 @@ th[aria-sort="descending"] .table-sort::after {
   .generator-panel,
   .project-panel,
   .analytics-panel,
+  .algorithm-panel,
   .workbench-help {
     padding-inline: 1rem;
   }

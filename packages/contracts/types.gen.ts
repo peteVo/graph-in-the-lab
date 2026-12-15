@@ -15,6 +15,102 @@ export type ApiError = {
 };
 
 /**
+ * AlgorithmRequest
+ */
+export type AlgorithmRequest = {
+    graph: GraphInput;
+    /**
+     * Method
+     */
+    method: 'bfs' | 'dfs' | 'dijkstra' | 'bellman_ford' | 'astar' | 'topological' | 'mst' | 'maximum_flow' | 'coloring';
+    /**
+     * Source
+     */
+    source?: string | null;
+    /**
+     * Target
+     */
+    target?: string | null;
+};
+
+/**
+ * AlgorithmResult
+ */
+export type AlgorithmResult = {
+    /**
+     * Colors
+     */
+    colors: {
+        [key: string]: number;
+    };
+    /**
+     * Edges
+     */
+    edges: Array<string>;
+    /**
+     * Flows
+     */
+    flows: {
+        [key: string]: number;
+    };
+    /**
+     * Order
+     */
+    order: Array<string>;
+    /**
+     * Path
+     */
+    path: Array<string>;
+    /**
+     * Reachable
+     */
+    reachable: boolean | null;
+    /**
+     * Source Side
+     */
+    source_side: Array<string>;
+    /**
+     * Target Side
+     */
+    target_side: Array<string>;
+    /**
+     * Value
+     */
+    value: number | null;
+};
+
+/**
+ * AlgorithmTrace
+ */
+export type AlgorithmTrace = {
+    /**
+     * Complexity
+     */
+    complexity: string;
+    /**
+     * Method
+     */
+    method: 'bfs' | 'dfs' | 'dijkstra' | 'bellman_ford' | 'astar' | 'topological' | 'mst' | 'maximum_flow' | 'coloring';
+    /**
+     * Pseudocode
+     */
+    pseudocode: Array<string>;
+    result: AlgorithmResult;
+    /**
+     * Steps
+     */
+    steps: Array<TraceStep>;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Unit
+     */
+    unit: string | null;
+};
+
+/**
  * Analytics
  */
 export type Analytics = {
@@ -1194,6 +1290,58 @@ export type StochasticBlock = {
 };
 
 /**
+ * TraceMark
+ */
+export type TraceMark = {
+    /**
+     * Color
+     */
+    color: number | null;
+    /**
+     * Entity
+     */
+    entity: 'node' | 'edge';
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * State
+     */
+    state: 'frontier' | 'visited' | 'selected' | 'rejected' | 'color';
+};
+
+/**
+ * TraceStep
+ */
+export type TraceStep = {
+    /**
+     * Edges
+     */
+    edges: Array<string>;
+    /**
+     * Line
+     */
+    line: number;
+    /**
+     * Marks
+     */
+    marks: Array<TraceMark>;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Nodes
+     */
+    nodes: Array<string>;
+    /**
+     * Value
+     */
+    value: number | null;
+};
+
+/**
  * Tree
  */
 export type Tree = {
@@ -1372,6 +1520,35 @@ export type WattsStrogatz = {
      */
     seed?: number;
 };
+
+export type ComputeAlgorithmTraceData = {
+    body: AlgorithmRequest;
+    path?: never;
+    query?: never;
+    url: '/api/algorithms/trace';
+};
+
+export type ComputeAlgorithmTraceErrors = {
+    /**
+     * The graph or input is unsupported
+     */
+    400: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ComputeAlgorithmTraceError = ComputeAlgorithmTraceErrors[keyof ComputeAlgorithmTraceErrors];
+
+export type ComputeAlgorithmTraceResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlgorithmTrace;
+};
+
+export type ComputeAlgorithmTraceResponse = ComputeAlgorithmTraceResponses[keyof ComputeAlgorithmTraceResponses];
 
 export type ComputeGraphAnalyticsData = {
     body: AnalyticsRequest;

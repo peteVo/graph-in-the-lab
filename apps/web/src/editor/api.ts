@@ -1,4 +1,6 @@
 import type {
+  ComputeAlgorithmTraceData,
+  ComputeAlgorithmTraceResponse,
   ComputeGraphAnalyticsData,
   ComputeGraphAnalyticsResponse,
   CreateGraphResponse,
@@ -49,6 +51,16 @@ export function computeGraphAnalytics(
   signal: AbortSignal,
 ) {
   return request<ComputeGraphAnalyticsResponse>("/api/analytics/preview", {
+    ...jsonOptions("POST", model),
+    signal,
+  });
+}
+
+export function computeAlgorithmTrace(
+  model: ComputeAlgorithmTraceData["body"],
+  signal: AbortSignal,
+) {
+  return request<ComputeAlgorithmTraceResponse>("/api/algorithms/trace", {
     ...jsonOptions("POST", model),
     signal,
   });
