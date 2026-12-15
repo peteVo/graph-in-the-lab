@@ -27,7 +27,8 @@ process.on("exit", () => {
 
 export default defineConfig({
   testDir: "./e2e",
-  workers: 2,
+  // Keep the software-rendered WebGL timing fixture isolated from other pages.
+  workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
