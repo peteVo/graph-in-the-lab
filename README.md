@@ -28,6 +28,8 @@ Use **Graph files** to [import and export graphs](docs/GRAPH-FILES.md), includin
 
 Use **Explore** to apply a [graph layout](docs/GRAPH-LAYOUTS.md), filter nodes and edges, or map node color and size. Select a node in the canvas or data table to show its component or ego network. Select a table column heading to sort it.
 
+Use **Analytics** to inspect [network metrics](docs/GRAPH-ANALYTICS.md) for the full graph or the nodes and edges visible after filtering. Choose unweighted hops or edge weights as path lengths, then run the analysis to see degree distributions, components, distances and centralities.
+
 ## Verify a checkout
 
 ```sh

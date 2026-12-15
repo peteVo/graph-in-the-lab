@@ -1,4 +1,6 @@
 import type {
+  ComputeGraphAnalyticsData,
+  ComputeGraphAnalyticsResponse,
   CreateGraphResponse,
   DraftDataOutput,
   ExportGraphFileData,
@@ -39,6 +41,16 @@ export function requestLayout(model: PreviewLayoutData["body"]) {
   return request<PreviewLayoutResponse>("/api/layouts/preview", {
     ...jsonOptions("POST", model),
     signal: AbortSignal.timeout(20_000),
+  });
+}
+
+export function computeGraphAnalytics(
+  model: ComputeGraphAnalyticsData["body"],
+  signal: AbortSignal,
+) {
+  return request<ComputeGraphAnalyticsResponse>("/api/analytics/preview", {
+    ...jsonOptions("POST", model),
+    signal,
   });
 }
 

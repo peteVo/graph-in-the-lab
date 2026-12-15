@@ -15,6 +15,175 @@
         "title": "APIError",
         "type": "object"
       },
+      "Analytics": {
+        "additionalProperties": false,
+        "properties": {
+          "assortativity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assortativity"
+          },
+          "average_clustering": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Clustering"
+          },
+          "collapsed_edges": {
+            "title": "Collapsed Edges",
+            "type": "integer"
+          },
+          "components": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "degree_distribution": {
+            "$ref": "#/components/schemas/DegreeDistribution"
+          },
+          "density": {
+            "title": "Density",
+            "type": "number"
+          },
+          "directed": {
+            "title": "Directed",
+            "type": "boolean"
+          },
+          "distance_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Unit"
+          },
+          "ignored_loops": {
+            "title": "Ignored Loops",
+            "type": "integer"
+          },
+          "input_edges": {
+            "title": "Input Edges",
+            "type": "integer"
+          },
+          "networkx_version": {
+            "title": "Networkx Version",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeMetrics"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notices",
+            "type": "array"
+          },
+          "path_mode": {
+            "enum": [
+              "hops",
+              "distance"
+            ],
+            "title": "Path Mode",
+            "type": "string"
+          },
+          "paths": {
+            "$ref": "#/components/schemas/Distances"
+          },
+          "projected_edges": {
+            "title": "Projected Edges",
+            "type": "integer"
+          },
+          "strong_components": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strong Components"
+          },
+          "triangles": {
+            "title": "Triangles",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "directed",
+          "input_edges",
+          "projected_edges",
+          "ignored_loops",
+          "collapsed_edges",
+          "density",
+          "average_clustering",
+          "assortativity",
+          "triangles",
+          "components",
+          "strong_components",
+          "paths",
+          "path_mode",
+          "distance_unit",
+          "degree_distribution",
+          "nodes",
+          "networkx_version",
+          "notices"
+        ],
+        "title": "Analytics",
+        "type": "object"
+      },
+      "AnalyticsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Input"
+          },
+          "path_mode": {
+            "default": "hops",
+            "enum": [
+              "hops",
+              "distance"
+            ],
+            "title": "Path Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "graph"
+        ],
+        "title": "AnalyticsRequest",
+        "type": "object"
+      },
       "BarabasiAlbert": {
         "additionalProperties": false,
         "properties": {
@@ -337,6 +506,72 @@
         "title": "Custom",
         "type": "object"
       },
+      "DegreeBin": {
+        "additionalProperties": false,
+        "properties": {
+          "degree": {
+            "title": "Degree",
+            "type": "integer"
+          },
+          "nodes": {
+            "title": "Nodes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "degree",
+          "nodes"
+        ],
+        "title": "DegreeBin",
+        "type": "object"
+      },
+      "DegreeDistribution": {
+        "additionalProperties": false,
+        "properties": {
+          "incoming": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DegreeBin"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incoming"
+          },
+          "outgoing": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DegreeBin"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outgoing"
+          },
+          "total": {
+            "items": {
+              "$ref": "#/components/schemas/DegreeBin"
+            },
+            "title": "Total",
+            "type": "array"
+          }
+        },
+        "required": [
+          "total",
+          "incoming",
+          "outgoing"
+        ],
+        "title": "DegreeDistribution",
+        "type": "object"
+      },
       "Diagnostic": {
         "additionalProperties": false,
         "properties": {
@@ -392,6 +627,61 @@
           "message"
         ],
         "title": "Diagnostic",
+        "type": "object"
+      },
+      "Distances": {
+        "additionalProperties": false,
+        "properties": {
+          "diameter": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diameter"
+          },
+          "longest_finite": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longest Finite"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "possible_pairs": {
+            "title": "Possible Pairs",
+            "type": "integer"
+          },
+          "reachable_pairs": {
+            "title": "Reachable Pairs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reachable_pairs",
+          "possible_pairs",
+          "mean",
+          "longest_finite",
+          "diameter"
+        ],
+        "title": "Distances",
         "type": "object"
       },
       "DraftData-Input": {
@@ -1685,6 +1975,127 @@
         "title": "Node",
         "type": "object"
       },
+      "NodeMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "betweenness": {
+            "title": "Betweenness",
+            "type": "number"
+          },
+          "closeness": {
+            "title": "Closeness",
+            "type": "number"
+          },
+          "clustering": {
+            "title": "Clustering",
+            "type": "number"
+          },
+          "component": {
+            "title": "Component",
+            "type": "integer"
+          },
+          "degree": {
+            "title": "Degree",
+            "type": "integer"
+          },
+          "degree_centrality": {
+            "title": "Degree Centrality",
+            "type": "number"
+          },
+          "eigenvector": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eigenvector"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "in_degree": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Degree"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "out_degree": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Out Degree"
+          },
+          "pagerank": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagerank"
+          },
+          "strong_component": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strong Component"
+          },
+          "triangles": {
+            "title": "Triangles",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "degree",
+          "in_degree",
+          "out_degree",
+          "component",
+          "strong_component",
+          "clustering",
+          "triangles",
+          "degree_centrality",
+          "closeness",
+          "betweenness",
+          "eigenvector",
+          "pagerank"
+        ],
+        "title": "NodeMetrics",
+        "type": "object"
+      },
       "Position": {
         "additionalProperties": false,
         "properties": {
@@ -2358,6 +2769,57 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/analytics/preview": {
+      "post": {
+        "operationId": "computeGraphAnalytics",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analytics"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Analysis is unsupported"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
     "/api/generators/preview": {
       "post": {
         "operationId": "previewGenerator",

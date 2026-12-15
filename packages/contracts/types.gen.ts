@@ -15,6 +15,89 @@ export type ApiError = {
 };
 
 /**
+ * Analytics
+ */
+export type Analytics = {
+    /**
+     * Assortativity
+     */
+    assortativity: number | null;
+    /**
+     * Average Clustering
+     */
+    average_clustering: number | null;
+    /**
+     * Collapsed Edges
+     */
+    collapsed_edges: number;
+    /**
+     * Components
+     */
+    components: Array<Array<string>>;
+    degree_distribution: DegreeDistribution;
+    /**
+     * Density
+     */
+    density: number;
+    /**
+     * Directed
+     */
+    directed: boolean;
+    /**
+     * Distance Unit
+     */
+    distance_unit: string | null;
+    /**
+     * Ignored Loops
+     */
+    ignored_loops: number;
+    /**
+     * Input Edges
+     */
+    input_edges: number;
+    /**
+     * Networkx Version
+     */
+    networkx_version: string;
+    /**
+     * Nodes
+     */
+    nodes: Array<NodeMetrics>;
+    /**
+     * Notices
+     */
+    notices: Array<string>;
+    /**
+     * Path Mode
+     */
+    path_mode: 'hops' | 'distance';
+    paths: Distances;
+    /**
+     * Projected Edges
+     */
+    projected_edges: number;
+    /**
+     * Strong Components
+     */
+    strong_components: Array<Array<string>> | null;
+    /**
+     * Triangles
+     */
+    triangles: number;
+};
+
+/**
+ * AnalyticsRequest
+ */
+export type AnalyticsRequest = {
+    graph: GraphInput;
+    /**
+     * Path Mode
+     */
+    path_mode?: 'hops' | 'distance';
+};
+
+/**
  * BarabasiAlbert
  */
 export type BarabasiAlbert = {
@@ -164,6 +247,38 @@ export type Custom = {
 };
 
 /**
+ * DegreeBin
+ */
+export type DegreeBin = {
+    /**
+     * Degree
+     */
+    degree: number;
+    /**
+     * Nodes
+     */
+    nodes: number;
+};
+
+/**
+ * DegreeDistribution
+ */
+export type DegreeDistribution = {
+    /**
+     * Incoming
+     */
+    incoming: Array<DegreeBin> | null;
+    /**
+     * Outgoing
+     */
+    outgoing: Array<DegreeBin> | null;
+    /**
+     * Total
+     */
+    total: Array<DegreeBin>;
+};
+
+/**
  * Diagnostic
  */
 export type Diagnostic = {
@@ -187,6 +302,32 @@ export type Diagnostic = {
      * Severity
      */
     severity: 'error' | 'warning' | 'info';
+};
+
+/**
+ * Distances
+ */
+export type Distances = {
+    /**
+     * Diameter
+     */
+    diameter: number | null;
+    /**
+     * Longest Finite
+     */
+    longest_finite: number | null;
+    /**
+     * Mean
+     */
+    mean: number | null;
+    /**
+     * Possible Pairs
+     */
+    possible_pairs: number;
+    /**
+     * Reachable Pairs
+     */
+    reachable_pairs: number;
 };
 
 /**
@@ -813,6 +954,68 @@ export type NodeOutput = {
 };
 
 /**
+ * NodeMetrics
+ */
+export type NodeMetrics = {
+    /**
+     * Betweenness
+     */
+    betweenness: number;
+    /**
+     * Closeness
+     */
+    closeness: number;
+    /**
+     * Clustering
+     */
+    clustering: number;
+    /**
+     * Component
+     */
+    component: number;
+    /**
+     * Degree
+     */
+    degree: number;
+    /**
+     * Degree Centrality
+     */
+    degree_centrality: number;
+    /**
+     * Eigenvector
+     */
+    eigenvector: number | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * In Degree
+     */
+    in_degree: number | null;
+    /**
+     * Label
+     */
+    label: string | null;
+    /**
+     * Out Degree
+     */
+    out_degree: number | null;
+    /**
+     * Pagerank
+     */
+    pagerank: number | null;
+    /**
+     * Strong Component
+     */
+    strong_component: number | null;
+    /**
+     * Triangles
+     */
+    triangles: number;
+};
+
+/**
  * Position
  */
 export type Position = {
@@ -1169,6 +1372,35 @@ export type WattsStrogatz = {
      */
     seed?: number;
 };
+
+export type ComputeGraphAnalyticsData = {
+    body: AnalyticsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/analytics/preview';
+};
+
+export type ComputeGraphAnalyticsErrors = {
+    /**
+     * Analysis is unsupported
+     */
+    400: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ComputeGraphAnalyticsError = ComputeGraphAnalyticsErrors[keyof ComputeGraphAnalyticsErrors];
+
+export type ComputeGraphAnalyticsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Analytics;
+};
+
+export type ComputeGraphAnalyticsResponse = ComputeGraphAnalyticsResponses[keyof ComputeGraphAnalyticsResponses];
 
 export type PreviewGeneratorData = {
     /**

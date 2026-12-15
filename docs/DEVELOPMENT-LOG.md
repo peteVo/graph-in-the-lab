@@ -114,3 +114,10 @@
 
 - [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49573459466) passed on Ubuntu 24.04 and Windows 2025 for `d491c6b31a497e12a99462f6ecd7307a863725ff`. Both jobs passed the isolated Chromium regression, including the project workflow and force-layout benchmark.
 - M07 is next. M08's independent core analytics, typed API and workbench panel are integrated locally and still need browser verification.
+
+## 2026-12-15 — M08 locally verified
+
+- Added bounded exact analysis for degree distributions, density, clustering, triangles, assortativity, connected components, directed distances, four centralities and PageRank. The workbench analyzes the full graph or the visible nodes and edges. The analysis guide specifies projection rules, undefined results, units, limits and numerical methods.
+- `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (141 tests), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (6 tests), `npm run build`, and `git diff --check` exited 0 on Linux. Reference tests checked NetworkX parity where available, decimal shortest-path ties, directed inward closeness and a closed-form PageRank result. The existing Starlette test-client deprecation warning remains.
+- `npm run test:e2e` passed all 12 Chromium tests. The weighted fixture verified reachability, undefined diameter, a real degree plot, a sortable metrics table and rerunning on the filtered graph. Reviewed the desktop analytics capture. Exact analysis rejects requests above the documented work budget.
+- Next, verify Ubuntu and Windows on the analytics commit. M07 workbench controls are in progress.

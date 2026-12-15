@@ -438,7 +438,8 @@ button.danger:hover {
 }
 
 .generator-panel,
-.project-panel {
+.project-panel,
+.analytics-panel {
   padding: 0.8rem 1.35rem;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
@@ -490,6 +491,123 @@ button.danger:hover {
 .project-notice {
   margin: 0.65rem 0 0;
   font-size: 0.8125rem;
+}
+
+.analytics-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.analytics-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.analytics-overview .table-section {
+  min-width: 0;
+  margin-top: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background-color: var(--paper);
+}
+
+.analytics-summary {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.analytics-summary div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.28rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.analytics-summary dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.degree-axes,
+.degree-bars li {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+}
+
+.degree-axes {
+  color: var(--secondary);
+  font-weight: 600;
+  margin-top: 0.65rem;
+}
+
+.degree-axes span:last-child,
+.degree-bars strong {
+  grid-column: 3;
+  text-align: end;
+}
+
+.degree-bars {
+  list-style: none;
+  display: grid;
+  padding: 0;
+  margin: 0.35rem 0 0;
+  gap: 0.45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.degree-track {
+  display: block;
+  background: var(--panel);
+  border-radius: 0.16rem;
+}
+
+.degree-track span {
+  display: block;
+  min-width: 2px;
+  height: 0.65rem;
+  border-radius: 0.16rem;
+  background: var(--accent);
+}
+
+.analytics-panel .table-section + .table-section,
+.analytics-overview + .table-section {
+  margin-top: 1rem;
+}
+
+.analytics-overview .table-section + .table-section {
+  margin-top: 0;
+}
+
+.analytics-panel .table-scroll {
+  margin-top: 0.65rem;
+  background: var(--paper);
+}
+
+.analytics-panel table th,
+.analytics-panel table td {
+  white-space: nowrap;
+}
+
+.analytics-panel table small {
+  display: block;
+  color: var(--secondary);
+}
+
+.analytics-notice {
+  font-size: 0.8125rem;
+  color: var(--secondary);
 }
 
 .generator-form {
@@ -951,7 +1069,8 @@ th[aria-sort="descending"] .table-sort::after {
   .graph-status,
   .graph-tables,
   .generator-panel,
-  .project-panel {
+  .project-panel,
+  .analytics-panel {
     padding-inline: 1rem;
   }
 

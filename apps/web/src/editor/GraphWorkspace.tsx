@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import GraphAnalytics from "./GraphAnalytics";
 import GraphCanvas from "./GraphCanvas";
 import GraphExplore, { type LayoutMethod } from "./GraphExplore";
 import GraphFiles from "./GraphFiles";
@@ -30,7 +31,7 @@ import {
 } from "./graph";
 import { useGraphWorkspace } from "./useGraphWorkspace";
 
-type WorkspaceTool = "generator" | "files";
+type WorkspacePanel = "generator" | "files" | "project" | "analytics";
 
 export default function GraphWorkspace() {
   const workspace = useGraphWorkspace();
@@ -39,15 +40,16 @@ export default function GraphWorkspace() {
   const [connection, setConnection] = useState<EdgeDraft | null>(null);
   const [view, setView] = useState<"canvas" | "table">("canvas");
   const [fit, setFit] = useState(0);
-  const [tool, setTool] = useState<WorkspaceTool | null>(null);
+  const [panel, setPanel] = useState<WorkspacePanel | null>(null);
   const [preview, setPreview] = useState<Graph | null>(null);
   const [explore, setExplore] = useState(false);
   const [filter, setFilter] = useState<Exploration>(initialExploration);
   const [layoutBusy, setLayoutBusy] = useState(false);
-  const [projectPanel, setProjectPanel] = useState(false);
   const generatorButton = useRef<HTMLButtonElement>(null);
   const filesButton = useRef<HTMLButtonElement>(null);
   const projectButton = useRef<HTMLButtonElement>(null);
+  const analyticsButton = useRef<HTMLButtonElement>(null);
+  const tool = panel === "files" || panel === "generator" ? panel : null;
   const selection =
     picked?.kind === "node" && graph.nodes.some(({ id }) => id === picked.id)
       ? picked
@@ -90,16 +92,15 @@ export default function GraphWorkspace() {
   function closeTool(restoreFocus = false) {
     if (restoreFocus)
       (tool === "files" ? filesButton : generatorButton).current?.focus();
-    setTool(null);
+    setPanel(null);
     if (preview) showPreview(null);
   }
 
-  function toggleTool(next: WorkspaceTool) {
-    if (tool === next) {
+  function togglePanel(next: WorkspacePanel) {
+    if (panel === next) {
       closeTool();
     } else {
-      setProjectPanel(false);
-      setTool(next);
+      setPanel(next);
       if (preview) showPreview(null);
       setConnection(null);
       workspace.setIssue(null);
@@ -118,7 +119,6 @@ export default function GraphWorkspace() {
     setConnection(null);
     setView("canvas");
     setFilter(initialExploration);
-    setProjectPanel(false);
     closeTool();
   }
 
@@ -399,7 +399,7 @@ export default function GraphWorkspace() {
                 aria-controls={
                   tool === "generator" ? "generator-panel" : undefined
                 }
-                onClick={() => toggleTool("generator")}
+                onClick={() => togglePanel("generator")}
                 disabled={Boolean(busy) || layoutBusy}
               >
                 Generate
@@ -409,7 +409,7 @@ export default function GraphWorkspace() {
                 ref={filesButton}
                 aria-expanded={tool === "files"}
                 aria-controls={tool === "files" ? "graph-files" : undefined}
-                onClick={() => toggleTool("files")}
+                onClick={() => togglePanel("files")}
                 disabled={Boolean(busy) || layoutBusy}
               >
                 Graph files
@@ -427,14 +427,25 @@ export default function GraphWorkspace() {
               </button>
               <button
                 type="button"
+                ref={analyticsButton}
+                aria-expanded={panel === "analytics"}
+                aria-controls={
+                  panel === "analytics" ? "graph-analytics" : undefined
+                }
+                disabled={switchingUnavailable}
+                onClick={() => togglePanel("analytics")}
+              >
+                Analytics
+              </button>
+              <button
+                type="button"
                 ref={projectButton}
-                aria-expanded={projectPanel}
-                aria-controls={projectPanel ? "project-panel" : undefined}
+                aria-expanded={panel === "project"}
+                aria-controls={
+                  panel === "project" ? "project-panel" : undefined
+                }
                 disabled={!project || switchingUnavailable}
-                onClick={() => {
-                  closeTool();
-                  setProjectPanel(!projectPanel);
-                }}
+                onClick={() => togglePanel("project")}
               >
                 Project
               </button>
@@ -499,7 +510,17 @@ export default function GraphWorkspace() {
             onClose={() => closeTool(true)}
           />
         )}
-        {projectPanel && project && (
+        {panel === "analytics" && (
+          <GraphAnalytics
+            graph={graph}
+            visible={filtered}
+            onClose={() => {
+              setPanel(null);
+              analyticsButton.current?.focus();
+            }}
+          />
+        )}
+        {panel === "project" && project && (
           <ProjectPanel
             key={project.id}
             project={project}
@@ -522,12 +543,12 @@ export default function GraphWorkspace() {
               setFilter({ ...settings, minimumWeight: minimum_weight });
               setView(display);
               setExplore(true);
-              setProjectPanel(false);
+              setPanel(null);
               projectButton.current?.focus();
             }}
             onSaveCopy={() => void workspace.save(true)}
             onClose={() => {
-              setProjectPanel(false);
+              setPanel(null);
               projectButton.current?.focus();
             }}
           />
