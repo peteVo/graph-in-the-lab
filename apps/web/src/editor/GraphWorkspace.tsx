@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import GraphCanvas from "./GraphCanvas";
+import GraphFiles from "./GraphFiles";
 import GraphGenerator from "./GraphGenerator";
 import GraphInspector, { type EdgeDraft } from "./GraphInspector";
 import GraphTables from "./GraphTables";
@@ -20,6 +21,8 @@ import {
 } from "./graph";
 import { useGraphWorkspace } from "./useGraphWorkspace";
 
+type WorkspaceTool = "generator" | "files";
+
 export default function GraphWorkspace() {
   const workspace = useGraphWorkspace();
   const { graph, active, busy } = workspace;
@@ -27,9 +30,10 @@ export default function GraphWorkspace() {
   const [connection, setConnection] = useState<EdgeDraft | null>(null);
   const [view, setView] = useState<"canvas" | "table">("canvas");
   const [fit, setFit] = useState(0);
-  const [generatorOpen, setGeneratorOpen] = useState(false);
+  const [tool, setTool] = useState<WorkspaceTool | null>(null);
   const [preview, setPreview] = useState<Graph | null>(null);
   const generatorButton = useRef<HTMLButtonElement>(null);
+  const filesButton = useRef<HTMLButtonElement>(null);
   const selection =
     picked?.kind === "node" && graph.nodes.some(({ id }) => id === picked.id)
       ? picked
@@ -41,9 +45,9 @@ export default function GraphWorkspace() {
     (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
   );
   const opening = busy === "opening";
-  const editingUnavailable = opening || generatorOpen;
+  const editingUnavailable = opening || tool !== null;
   const visibleGraph = preview ?? graph;
-  const visibleSelection = generatorOpen ? null : selection;
+  const visibleSelection = tool ? null : selection;
   const example = !active && graph.attributes.example === "synthetic";
   const revision = active
     ? `Revision ${active.revision}`
@@ -56,25 +60,28 @@ export default function GraphWorkspace() {
     setFit((value) => value + 1);
   }
 
-  function closeGenerator() {
-    setGeneratorOpen(false);
+  function closeTool(restoreFocus = false) {
+    if (restoreFocus)
+      (tool === "files" ? filesButton : generatorButton).current?.focus();
+    setTool(null);
     if (preview) showPreview(null);
   }
 
-  function toggleGenerator() {
-    if (generatorOpen) {
-      closeGenerator();
+  function toggleTool(next: WorkspaceTool) {
+    if (tool === next) {
+      closeTool();
     } else {
-      setGeneratorOpen(true);
+      setTool(next);
+      if (preview) showPreview(null);
       setConnection(null);
       workspace.setIssue(null);
     }
   }
 
-  function useGeneratedGraph() {
+  function usePreview() {
     if (preview && workspace.start(preview, true)) {
+      (tool === "files" ? filesButton : generatorButton).current?.focus();
       resetView();
-      generatorButton.current?.focus();
     }
   }
 
@@ -82,7 +89,7 @@ export default function GraphWorkspace() {
     setPicked(null);
     setConnection(null);
     setView("canvas");
-    closeGenerator();
+    closeTool();
   }
 
   function createNode(position?: Position) {
@@ -263,7 +270,9 @@ export default function GraphWorkspace() {
             <h2 id="graph-title">{visibleGraph.name}</h2>
             <p aria-live="polite">
               {preview
-                ? "Generator preview"
+                ? tool === "files"
+                  ? "File preview"
+                  : "Generator preview"
                 : opening
                   ? "Opening graph…"
                   : revision}
@@ -275,7 +284,7 @@ export default function GraphWorkspace() {
             className="primary"
             onClick={() => void workspace.save()}
             disabled={
-              generatorOpen ||
+              tool !== null ||
               workspace.initializing ||
               Boolean(busy) ||
               Boolean(active && !workspace.dirty)
@@ -286,33 +295,49 @@ export default function GraphWorkspace() {
         </div>
 
         <div className="view-toolbar" id="graph-tools" tabIndex={-1}>
-          <div className="view-options" role="group" aria-label="Graph view">
-            <button
-              type="button"
-              aria-pressed={view === "canvas"}
-              onClick={() => setView("canvas")}
-            >
-              Canvas
-            </button>
-            <button
-              type="button"
-              aria-pressed={view === "table"}
-              onClick={() => setView("table")}
-            >
-              Data table
-            </button>
+          <div className="view-tools">
+            <div className="view-options" role="group" aria-label="Graph view">
+              <button
+                type="button"
+                aria-pressed={view === "canvas"}
+                onClick={() => setView("canvas")}
+              >
+                Canvas
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "table"}
+                onClick={() => setView("table")}
+              >
+                Data table
+              </button>
+            </div>
+            <div className="view-options" role="group" aria-label="Graph tools">
+              <button
+                type="button"
+                ref={generatorButton}
+                aria-expanded={tool === "generator"}
+                aria-controls={
+                  tool === "generator" ? "generator-panel" : undefined
+                }
+                onClick={() => toggleTool("generator")}
+                disabled={Boolean(busy)}
+              >
+                Generate
+              </button>
+              <button
+                type="button"
+                ref={filesButton}
+                aria-expanded={tool === "files"}
+                aria-controls={tool === "files" ? "graph-files" : undefined}
+                onClick={() => toggleTool("files")}
+                disabled={Boolean(busy)}
+              >
+                Graph files
+              </button>
+            </div>
           </div>
           <div className="edit-tools" role="group" aria-label="Graph editing">
-            <button
-              type="button"
-              ref={generatorButton}
-              aria-expanded={generatorOpen}
-              aria-controls={generatorOpen ? "generator-panel" : undefined}
-              onClick={toggleGenerator}
-              disabled={Boolean(busy)}
-            >
-              Generate
-            </button>
             <button
               type="button"
               onClick={() => createNode()}
@@ -354,15 +379,21 @@ export default function GraphWorkspace() {
           </div>
         </div>
 
-        {generatorOpen && (
+        {tool === "generator" && (
           <GraphGenerator
             preview={preview}
             onPreview={showPreview}
-            onUse={useGeneratedGraph}
-            onClose={() => {
-              closeGenerator();
-              generatorButton.current?.focus();
-            }}
+            onUse={usePreview}
+            onClose={() => closeTool(true)}
+          />
+        )}
+        {tool === "files" && (
+          <GraphFiles
+            graph={graph}
+            preview={preview}
+            onPreview={showPreview}
+            onUse={usePreview}
+            onClose={() => closeTool(true)}
           />
         )}
         {workspace.issue && (
@@ -410,7 +441,7 @@ export default function GraphWorkspace() {
               graph={visibleGraph}
               selection={visibleSelection}
               onSelect={select}
-              readOnly={generatorOpen}
+              readOnly={tool !== null}
             />
           )}
         </div>

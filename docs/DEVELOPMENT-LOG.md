@@ -73,3 +73,10 @@
 
 - [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49310207881) passed on Ubuntu 24.04 and Windows 2025 for `df1f5bd40403e7ecefb59ab9fc53d707ca09bed0`. Both jobs passed the clean installs, API and web checks, real browser integration tests and artifact upload.
 - M04 import/export integration is next. M05 layout methods can proceed independently after M02 and M03 verification.
+
+## 2026-12-15 — M04 locally verified
+
+- Implemented local import, preview and download for mapped CSV, Graph JSON, GraphML, GEXF and plain lists. The preview reports compatibility and validation diagnostics. The API limits the upload body and file sizes and disables native telemetry.
+- `uv run --locked ruff check backend tests`, `uv run --locked ruff format --check backend tests`, `uv run --locked mypy`, `npm run contracts:check`, web lint, format, types and `git diff --check` exited 0. `uv run --locked pytest --ignore=tests/test_layouts.py` passed 91 tests, excluding the independent M05 layout work. The suite covered lossless JSON and XML round trips, mapped CSV, decode failures, malformed and oversized inputs and bounded warnings.
+- `npm test` (4 tests), `npm run build` and `npm run test:e2e` (8 tests) exited 0. Chromium rejected an incorrect mapping, previewed a Windows-1252 upload, downloaded Graph JSON and verified its contents. Reviewed desktop and mobile captures directly after the Luna reviewer reached its usage limit.
+- Next, verify Ubuntu and Windows on the M04 commit. M05 still needs API and workbench integration. The Luna workers reached their usage limit, so Sol is continuing integration directly.

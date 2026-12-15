@@ -1,10 +1,13 @@
 import type {
   CreateGraphResponse,
+  ExportGraphFileData,
+  ExportGraphFileResponse,
   GetGraphResponse,
   ListGraphsResponse,
   PreviewGeneratorData,
   PreviewGeneratorResponse,
-  ReplaceGraphData,
+  PreviewGraphFileData,
+  PreviewGraphFileResponse,
 } from "@graph-in-the-lab/contracts";
 import type { Graph } from "./graph";
 
@@ -33,15 +36,32 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-function jsonOptions(
-  method: "POST" | "PUT",
-  body: Graph | ReplaceGraphData["body"] | PreviewGeneratorData["body"],
-): RequestInit {
+function jsonOptions(method: "POST" | "PUT", body: object): RequestInit {
   return {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   };
+}
+
+export function previewGraphFile(
+  model: PreviewGraphFileData["body"],
+  signal: AbortSignal,
+) {
+  return request<PreviewGraphFileResponse>("/api/graph-io/preview", {
+    ...jsonOptions("POST", model),
+    signal,
+  });
+}
+
+export function prepareGraphExport(
+  model: ExportGraphFileData["body"],
+  signal: AbortSignal,
+) {
+  return request<ExportGraphFileResponse>("/api/graph-io/export", {
+    ...jsonOptions("POST", model),
+    signal,
+  });
 }
 
 export function previewGenerator(

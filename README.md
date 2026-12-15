@@ -24,6 +24,8 @@ Use **Save graph** to create a revision and reopen it from **Graphs**. Saved rev
 
 Use **Generate** to choose a [network family](docs/NETWORK-GENERATORS.md), set the parameters and seed, and preview a graph before opening it for editing.
 
+Use **Graph files** to [import and export graphs](docs/GRAPH-FILES.md), including mapped CSV, Graph JSON, GraphML, GEXF and plain lists.
+
 ## Verify a checkout
 
 ```sh

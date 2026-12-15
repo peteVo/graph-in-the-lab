@@ -66,6 +66,7 @@ button:disabled:hover {
 }
 
 button[aria-pressed="true"],
+button[aria-expanded="true"],
 .library-graph[aria-current] {
   background: var(--accent-soft);
   border-color: #9abbad;
@@ -294,12 +295,109 @@ button.danger:hover {
 }
 
 .view-options,
+.view-tools,
 .edit-tools,
 .button-pair {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
+}
+
+.view-tools {
+  gap: 0.6rem;
+}
+
+.file-options {
+  margin-block: 0.15rem 0.75rem;
+}
+
+.file-mapping {
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+.file-mapping summary {
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+  margin-block: 0.15rem;
+}
+
+.file-mapping .generator-parameters {
+  margin-top: 0.45rem;
+}
+
+.file-advanced {
+  margin-top: 0.55rem;
+}
+
+.file-diagnostics {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.file-diagnostics li {
+  padding: 0.4rem 0.55rem;
+  background: #f7f1df;
+  color: #594815;
+  border-radius: 0.3rem;
+}
+
+.file-diagnostics li[data-severity="error"] {
+  background: #faeee9;
+  color: var(--danger);
+}
+
+.file-diagnostics li[data-severity="info"] {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.file-diagnostics span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.graph-files input[type="file"] {
+  font-size: 0.75rem;
+}
+
+.file-source-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 0.55rem;
+}
+
+.file-source-fields [hidden] {
+  display: none;
+}
+
+.file-source {
+  min-width: 0;
+}
+
+.clear-file {
+  margin-top: 0.28rem;
+  min-height: 1.65rem;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.75rem;
+}
+
+.graph-files input[type="file"]::file-selector-button {
+  border: 0;
+  border-radius: 0.25rem;
+  background: var(--accent-soft);
+  color: var(--ink);
+  padding: 0.3rem 0.55rem;
+  margin-inline-end: 0.4rem;
+  font: inherit;
+  cursor: pointer;
 }
 
 .graph-view {

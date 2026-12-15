@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from backend.generator_api import router as generator_router
 from backend.graph_api import router
+from backend.graph_io_api import router as graph_io_router
 from backend.graph_store import GraphNotFound, GraphStore, RevisionConflict
 
 
@@ -40,7 +41,16 @@ async def invalid_request(request: Request, error: Exception) -> Response:
 
 def create_app() -> FastAPI:
     application = FastAPI(
-        title="graph-in-the-lab", version="1.0.0", docs_url=None, redoc_url=None
+        title="graph-in-the-lab",
+        version="1.0.0",
+        docs_url=None,
+        redoc_url=None,
+        telemetry={
+            "tracing": False,
+            "metrics": False,
+            "logs": False,
+            "auto_configure": False,
+        },
     )
     application.state.graph_store = GraphStore()
     application.add_api_route(
@@ -48,6 +58,7 @@ def create_app() -> FastAPI:
     )
     application.include_router(router)
     application.include_router(generator_router)
+    application.include_router(graph_io_router)
     application.add_exception_handler(GraphNotFound, graph_not_found)
     application.add_exception_handler(RevisionConflict, revision_conflict)
     application.add_exception_handler(RequestValidationError, invalid_request)

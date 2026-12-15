@@ -59,6 +59,70 @@ export type Complete = {
 };
 
 /**
+ * CsvColumnMapping
+ *
+ * Column names for an edge CSV and its optional companion node CSV.
+ */
+export type CsvColumnMapping = {
+    /**
+     * Edge Attributes
+     */
+    edge_attributes?: {
+        [key: string]: string;
+    };
+    /**
+     * Edge Attributes Json
+     */
+    edge_attributes_json?: string | null;
+    /**
+     * Edge Id
+     */
+    edge_id?: string | null;
+    /**
+     * Node Attributes
+     */
+    node_attributes?: {
+        [key: string]: string;
+    };
+    /**
+     * Node Attributes Json
+     */
+    node_attributes_json?: string | null;
+    /**
+     * Node Id
+     */
+    node_id?: string;
+    /**
+     * Node Label
+     */
+    node_label?: string | null;
+    /**
+     * Node Label Present
+     */
+    node_label_present?: string | null;
+    /**
+     * Node Position X
+     */
+    node_position_x?: string | null;
+    /**
+     * Node Position Y
+     */
+    node_position_y?: string | null;
+    /**
+     * Source
+     */
+    source?: string;
+    /**
+     * Target
+     */
+    target?: string;
+    /**
+     * Weight
+     */
+    weight?: string | null;
+};
+
+/**
  * Custom
  */
 export type Custom = {
@@ -67,6 +131,32 @@ export type Custom = {
      * Kind
      */
     kind: 'custom';
+};
+
+/**
+ * Diagnostic
+ */
+export type Diagnostic = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Line
+     */
+    line?: number | null;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Record
+     */
+    record?: number | null;
+    /**
+     * Severity
+     */
+    severity: 'error' | 'warning' | 'info';
 };
 
 /**
@@ -178,6 +268,68 @@ export type ErdosRenyiProbability = {
 };
 
 /**
+ * ExportDocument
+ *
+ * Text export plus an optional companion file, ready for API responses.
+ */
+export type ExportDocument = {
+    /**
+     * Companion Filename
+     */
+    companion_filename?: string | null;
+    /**
+     * Companion Media Type
+     */
+    companion_media_type?: string | null;
+    /**
+     * Companion Text
+     */
+    companion_text?: string | null;
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Format
+     */
+    format: 'json' | 'graphml' | 'gexf' | 'csv' | 'edge_list' | 'adjacency_list';
+    /**
+     * Media Type
+     */
+    media_type: string;
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Warnings
+     */
+    warnings?: Array<Diagnostic>;
+};
+
+/**
+ * ExportGraphFile
+ */
+export type ExportGraphFile = {
+    /**
+     * Format
+     */
+    format: 'json' | 'graphml' | 'gexf' | 'csv' | 'edge_list' | 'adjacency_list';
+    graph: GraphInput;
+    options?: ExportOptions;
+};
+
+/**
+ * ExportOptions
+ */
+export type ExportOptions = {
+    /**
+     * Delimiter
+     */
+    delimiter?: ',' | '\t' | ';' | '|';
+};
+
+/**
  * Graph
  */
 export type GraphInput = {
@@ -245,6 +397,28 @@ export type GraphOutput = {
      */
     schema_version: 1;
     settings: GraphSettingsOutput;
+};
+
+/**
+ * GraphFile
+ */
+export type GraphFile = {
+    /**
+     * Base64
+     */
+    base64?: boolean;
+    /**
+     * Content
+     */
+    content: string;
+};
+
+/**
+ * GraphFilePreview
+ */
+export type GraphFilePreview = {
+    graph: GraphOutput | null;
+    preview: ImportPreview;
 };
 
 /**
@@ -375,6 +549,109 @@ export type Health = {
 };
 
 /**
+ * ImportPreview
+ */
+export type ImportPreview = {
+    /**
+     * Diagnostics
+     */
+    diagnostics?: Array<Diagnostic>;
+    /**
+     * Directed
+     */
+    directed?: boolean | null;
+    /**
+     * Edge Count
+     */
+    edge_count: number;
+    /**
+     * Edges
+     */
+    edges?: Array<EdgeOutput>;
+    /**
+     * Edges Truncated
+     */
+    edges_truncated?: boolean;
+    /**
+     * Format
+     */
+    format: 'json' | 'graphml' | 'gexf' | 'csv' | 'edge_list' | 'adjacency_list';
+    /**
+     * Multigraph
+     */
+    multigraph?: boolean | null;
+    /**
+     * Node Count
+     */
+    node_count: number;
+    /**
+     * Nodes
+     */
+    nodes?: Array<NodeOutput>;
+    /**
+     * Nodes Truncated
+     */
+    nodes_truncated?: boolean;
+    /**
+     * Ok
+     */
+    ok: boolean;
+    /**
+     * Weighted
+     */
+    weighted?: boolean | null;
+};
+
+/**
+ * ImportRequest
+ *
+ * Validated, OpenAPI-friendly choices for an import operation.
+ */
+export type ImportRequest = {
+    /**
+     * Allow Self Loops
+     */
+    allow_self_loops?: boolean;
+    csv?: CsvColumnMapping;
+    /**
+     * Delimiter
+     */
+    delimiter?: ',' | '\t' | ';' | '|';
+    /**
+     * Directed
+     */
+    directed?: boolean;
+    /**
+     * Duplicate Policy
+     */
+    duplicate_policy?: 'error' | 'skip' | 'allow_parallel';
+    /**
+     * Encoding
+     */
+    encoding?: 'utf-8' | 'utf-8-sig' | 'utf-16' | 'utf-16-le' | 'utf-16-be' | 'latin-1' | 'cp1252' | 'ascii';
+    /**
+     * Format
+     */
+    format: 'json' | 'graphml' | 'gexf' | 'csv' | 'edge_list' | 'adjacency_list';
+    /**
+     * Graph Name
+     */
+    graph_name?: string;
+    /**
+     * Multigraph
+     */
+    multigraph?: boolean;
+    /**
+     * Weight Unit
+     */
+    weight_unit?: string | null;
+    /**
+     * Weighted
+     */
+    weighted?: boolean | null;
+};
+
+/**
  * Node
  */
 export type NodeInput = {
@@ -426,6 +703,15 @@ export type Position = {
      * Y
      */
     y: number;
+};
+
+/**
+ * PreviewGraphFile
+ */
+export type PreviewGraphFile = {
+    data: GraphFile;
+    nodes?: GraphFile | null;
+    options: ImportRequest;
 };
 
 /**
@@ -590,6 +876,56 @@ export type PreviewGeneratorResponses = {
 };
 
 export type PreviewGeneratorResponse = PreviewGeneratorResponses[keyof PreviewGeneratorResponses];
+
+export type ExportGraphFileData = {
+    body: ExportGraphFile;
+    path?: never;
+    query?: never;
+    url: '/api/graph-io/export';
+};
+
+export type ExportGraphFileErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExportGraphFileError = ExportGraphFileErrors[keyof ExportGraphFileErrors];
+
+export type ExportGraphFileResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExportDocument;
+};
+
+export type ExportGraphFileResponse = ExportGraphFileResponses[keyof ExportGraphFileResponses];
+
+export type PreviewGraphFileData = {
+    body: PreviewGraphFile;
+    path?: never;
+    query?: never;
+    url: '/api/graph-io/preview';
+};
+
+export type PreviewGraphFileErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PreviewGraphFileError = PreviewGraphFileErrors[keyof PreviewGraphFileErrors];
+
+export type PreviewGraphFileResponses = {
+    /**
+     * Successful Response
+     */
+    200: GraphFilePreview;
+};
+
+export type PreviewGraphFileResponse = PreviewGraphFileResponses[keyof PreviewGraphFileResponses];
 
 export type ListGraphsData = {
     body?: never;

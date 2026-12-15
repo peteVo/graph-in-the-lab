@@ -99,6 +99,175 @@
         "title": "Complete",
         "type": "object"
       },
+      "CsvColumnMapping": {
+        "additionalProperties": false,
+        "description": "Column names for an edge CSV and its optional companion node CSV.",
+        "properties": {
+          "edge_attributes": {
+            "additionalProperties": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxProperties": 64,
+            "propertyNames": {
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "title": "Edge Attributes",
+            "type": "object"
+          },
+          "edge_attributes_json": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "attributes",
+            "title": "Edge Attributes Json"
+          },
+          "edge_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "edge_id",
+            "title": "Edge Id"
+          },
+          "node_attributes": {
+            "additionalProperties": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxProperties": 64,
+            "propertyNames": {
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "title": "Node Attributes",
+            "type": "object"
+          },
+          "node_attributes_json": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "attributes",
+            "title": "Node Attributes Json"
+          },
+          "node_id": {
+            "default": "id",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Node Id",
+            "type": "string"
+          },
+          "node_label": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "label",
+            "title": "Node Label"
+          },
+          "node_label_present": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "label_present",
+            "title": "Node Label Present"
+          },
+          "node_position_x": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "x",
+            "title": "Node Position X"
+          },
+          "node_position_y": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "y",
+            "title": "Node Position Y"
+          },
+          "source": {
+            "default": "source",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "default": "target",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Target",
+            "type": "string"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "weight",
+            "title": "Weight"
+          }
+        },
+        "title": "CsvColumnMapping",
+        "type": "object"
+      },
       "Custom": {
         "additionalProperties": false,
         "properties": {
@@ -116,6 +285,63 @@
           "graph"
         ],
         "title": "Custom",
+        "type": "object"
+      },
+      "Diagnostic": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "message": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "title": "Diagnostic",
         "type": "object"
       },
       "Edge-Input": {
@@ -358,6 +584,132 @@
         "title": "ErdosRenyiProbability",
         "type": "object"
       },
+      "ExportDocument": {
+        "additionalProperties": false,
+        "description": "Text export plus an optional companion file, ready for API responses.",
+        "properties": {
+          "companion_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companion Filename"
+          },
+          "companion_media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companion Media Type"
+          },
+          "companion_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companion Text"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "json",
+              "graphml",
+              "gexf",
+              "csv",
+              "edge_list",
+              "adjacency_list"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "maxItems": 1000,
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "format",
+          "filename",
+          "media_type",
+          "text"
+        ],
+        "title": "ExportDocument",
+        "type": "object"
+      },
+      "ExportGraphFile": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "enum": [
+              "json",
+              "graphml",
+              "gexf",
+              "csv",
+              "edge_list",
+              "adjacency_list"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Input"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ExportOptions"
+          }
+        },
+        "required": [
+          "graph",
+          "format"
+        ],
+        "title": "ExportGraphFile",
+        "type": "object"
+      },
+      "ExportOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "delimiter": {
+            "default": ",",
+            "enum": [
+              ",",
+              "\t",
+              ";",
+              "|"
+            ],
+            "title": "Delimiter",
+            "type": "string"
+          }
+        },
+        "title": "ExportOptions",
+        "type": "object"
+      },
       "Graph-Input": {
         "additionalProperties": false,
         "properties": {
@@ -512,6 +864,50 @@
           "attributes"
         ],
         "title": "Graph",
+        "type": "object"
+      },
+      "GraphFile": {
+        "additionalProperties": false,
+        "properties": {
+          "base64": {
+            "default": false,
+            "title": "Base64",
+            "type": "boolean"
+          },
+          "content": {
+            "maxLength": 22369624,
+            "title": "Content",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "title": "GraphFile",
+        "type": "object"
+      },
+      "GraphFilePreview": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Graph-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preview": {
+            "$ref": "#/components/schemas/ImportPreview"
+          }
+        },
+        "required": [
+          "graph",
+          "preview"
+        ],
+        "title": "GraphFilePreview",
         "type": "object"
       },
       "GraphRevision": {
@@ -715,6 +1111,219 @@
         "title": "Health",
         "type": "object"
       },
+      "ImportPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "maxItems": 1000,
+            "title": "Diagnostics",
+            "type": "array"
+          },
+          "directed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Directed"
+          },
+          "edge_count": {
+            "minimum": 0.0,
+            "title": "Edge Count",
+            "type": "integer"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/Edge-Output"
+            },
+            "maxItems": 100,
+            "title": "Edges",
+            "type": "array"
+          },
+          "edges_truncated": {
+            "default": false,
+            "title": "Edges Truncated",
+            "type": "boolean"
+          },
+          "format": {
+            "enum": [
+              "json",
+              "graphml",
+              "gexf",
+              "csv",
+              "edge_list",
+              "adjacency_list"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "multigraph": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Multigraph"
+          },
+          "node_count": {
+            "minimum": 0.0,
+            "title": "Node Count",
+            "type": "integer"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/Node-Output"
+            },
+            "maxItems": 100,
+            "title": "Nodes",
+            "type": "array"
+          },
+          "nodes_truncated": {
+            "default": false,
+            "title": "Nodes Truncated",
+            "type": "boolean"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "weighted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weighted"
+          }
+        },
+        "required": [
+          "format",
+          "ok",
+          "node_count",
+          "edge_count"
+        ],
+        "title": "ImportPreview",
+        "type": "object"
+      },
+      "ImportRequest": {
+        "additionalProperties": false,
+        "description": "Validated, OpenAPI-friendly choices for an import operation.",
+        "properties": {
+          "allow_self_loops": {
+            "default": false,
+            "title": "Allow Self Loops",
+            "type": "boolean"
+          },
+          "csv": {
+            "$ref": "#/components/schemas/CsvColumnMapping"
+          },
+          "delimiter": {
+            "default": ",",
+            "enum": [
+              ",",
+              "\t",
+              ";",
+              "|"
+            ],
+            "title": "Delimiter",
+            "type": "string"
+          },
+          "directed": {
+            "default": false,
+            "title": "Directed",
+            "type": "boolean"
+          },
+          "duplicate_policy": {
+            "default": "error",
+            "enum": [
+              "error",
+              "skip",
+              "allow_parallel"
+            ],
+            "title": "Duplicate Policy",
+            "type": "string"
+          },
+          "encoding": {
+            "default": "utf-8-sig",
+            "enum": [
+              "utf-8",
+              "utf-8-sig",
+              "utf-16",
+              "utf-16-le",
+              "utf-16-be",
+              "latin-1",
+              "cp1252",
+              "ascii"
+            ],
+            "title": "Encoding",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "json",
+              "graphml",
+              "gexf",
+              "csv",
+              "edge_list",
+              "adjacency_list"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "graph_name": {
+            "default": "Imported graph",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Graph Name",
+            "type": "string"
+          },
+          "multigraph": {
+            "default": false,
+            "title": "Multigraph",
+            "type": "boolean"
+          },
+          "weight_unit": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Unit"
+          },
+          "weighted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weighted"
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "title": "ImportRequest",
+        "type": "object"
+      },
       "Node-Input": {
         "additionalProperties": false,
         "properties": {
@@ -844,6 +1453,33 @@
           "y"
         ],
         "title": "Position",
+        "type": "object"
+      },
+      "PreviewGraphFile": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GraphFile"
+          },
+          "nodes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GraphFile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "$ref": "#/components/schemas/ImportRequest"
+          }
+        },
+        "required": [
+          "options",
+          "data"
+        ],
+        "title": "PreviewGraphFile",
         "type": "object"
       },
       "ReplaceGraph": {
@@ -1156,6 +1792,88 @@
         "summary": "Preview Generator",
         "tags": [
           "generators"
+        ]
+      }
+    },
+    "/api/graph-io/export": {
+      "post": {
+        "operationId": "exportGraphFile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportGraphFile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Graph File",
+        "tags": [
+          "graph files"
+        ]
+      }
+    },
+    "/api/graph-io/preview": {
+      "post": {
+        "operationId": "previewGraphFile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewGraphFile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphFilePreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Graph File",
+        "tags": [
+          "graph files"
         ]
       }
     },
