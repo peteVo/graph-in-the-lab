@@ -3,11 +3,11 @@
 Applies to every coding agent, regardless of provider, UI, CLI or OS. Read GOAL.md, PLANS.md, ORCHESTRATOR.md, docs/ARCHITECTURE.md, docs/SCIENCE.md, docs/VERIFICATION.md and docs/DEVELOPMENT-LOG.md before work. These are canonical; tool-specific instructions are thin adapters.
 
 ## Model policy (owner-specified)
-- Codex/GPT runtime: orchestrator GPT-6.2 Sol; subagents GPT-6 Luna only.
+- Codex/GPT runtime: GPT-6.3 Astra or GPT-6.2 Sol may orchestrate. Use GPT-6 Luna only for subagents.
 - Antigravity runtime: orchestrator Neon; subagents Hydrogen only.
-- These are distinct permitted model choices, not aliases for the same model. Use the native pairing for the active runtime. Across the two runtimes, the only permitted orchestrators are Sol or Neon and the only permitted subagents are Luna or Hydrogen. No cross-provider delegation is required; Neon should spawn Hydrogen, not Luna.
+- Each name identifies a distinct model. Use only the listed orchestrators and subagents for the active runtime. Keep delegation within that runtime.
 - Resolve model labels against actual runtime metadata before assigning. Do not silently substitute other models or claim model availability without evidence.
-- If the required native orchestrator is unavailable, stop model-dependent execution and request an explicit owner-approved exception. If permitted subagent spawning is unavailable, the authorized orchestrator may work directly and record the limitation. Do not repeatedly try unavailable models.
+- If the active orchestrator is outside the approved list for its runtime, stop model-dependent execution and request an explicit owner-approved exception. If permitted subagent spawning is unavailable, the authorized orchestrator may work directly and record the limitation. Do not repeatedly try unavailable models.
 - Runtime configuration and credentials remain outside version control.
 
 ## Execution rules
