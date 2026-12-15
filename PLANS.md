@@ -20,7 +20,7 @@ Gate: browser tests for editing/undo/redo, screenshot review and accessible alte
 Depends: M01,M02. Erdős–Rényi G(n,p), G(n,m), Barabási–Albert, Watts–Strogatz, stochastic block model, grids, trees, complete and custom graphs; size/parameters/seeds, previews and explanatory text.
 Gate: invariants and seeded golden tests; empirical degree/density checks with justified tolerance, no misleading scale-free claim.
 
-### M04 — Data import/export (IN PROGRESS)
+### M04 — Data import/export (DONE)
 Depends: M01. CSV edge/node lists with column mapping, JSON, GraphML, GEXF, adjacency/edge lists; graph validation, encoding, duplicate handling, preview and error diagnostics. Export graph, attributes and optional positions.
 Gate: lossless supported-format round trips, malformed/oversize input tests and clear incompatibility warnings.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M03 are done. M04 and M05 are in progress. M06–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M04 are done. M05 is in progress. M06–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
