@@ -18,6 +18,9 @@ from backend.graph_store import GraphNotFound, GraphStore, RevisionConflict
 from backend.layout_api import router as layout_router
 from backend.project_api import router as project_router
 from backend.project_store import SQLiteGraphStore, StorageError, default_database_path
+from backend.simulation_api import router as simulation_router
+from backend.simulation_store import SimulationStore
+from backend.simulation_worker import SimulationWorker
 from backend.structure_api import router as structure_router
 
 
@@ -55,9 +58,18 @@ async def invalid_request(request: Request, error: Exception) -> Response:
 def create_app(database_path: Path | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        if database_path is not None:
-            application.state.graph_store = SQLiteGraphStore(database_path)
-        yield
+        if database_path is None:
+            yield
+            return
+        projects = SQLiteGraphStore(database_path)
+        application.state.graph_store = projects
+        runner = SimulationWorker(SimulationStore(projects))
+        application.state.simulations = runner
+        runner.start()
+        try:
+            yield
+        finally:
+            runner.stop()
 
     application = FastAPI(
         title="graph-in-the-lab",
@@ -85,6 +97,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     application.include_router(analytics_router)
     application.include_router(algorithm_router)
     application.include_router(structure_router)
+    application.include_router(simulation_router)
     application.add_exception_handler(GraphNotFound, graph_not_found)
     application.add_exception_handler(RevisionConflict, revision_conflict)
     application.add_exception_handler(StorageError, unavailable_storage)

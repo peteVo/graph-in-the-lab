@@ -13,6 +13,11 @@ import GraphExplore, { type LayoutMethod } from "./GraphExplore";
 import GraphFiles from "./GraphFiles";
 import GraphGenerator from "./GraphGenerator";
 import GraphInspector, { type EdgeDraft } from "./GraphInspector";
+import GraphSimulation from "./GraphSimulation";
+import {
+  simulationAppearance,
+  type SimulationReplay,
+} from "./simulationReplay";
 import GraphStructure from "./GraphStructure";
 import GraphTables from "./GraphTables";
 import ProjectPanel from "./ProjectPanel";
@@ -51,6 +56,7 @@ type WorkspacePanel =
   | "project"
   | "analytics"
   | "algorithms"
+  | "simulation"
   | "structure"
   | "help";
 
@@ -67,9 +73,10 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const [filter, setFilter] = useState<Exploration>(initialExploration);
   const [layoutBusy, setLayoutBusy] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [replay, setReplay] = useState<SimulationReplay | null>(null);
   const [animation, setAnimation] = useState<AlgorithmFrame | null>(null);
   const [groups, setGroups] = useState<string[][] | null>(null);
-  const [algorithmDetails, setAlgorithmDetails] = useState<HTMLElement | null>(
+  const [playbackDetails, setPlaybackDetails] = useState<HTMLElement | null>(
     null,
   );
   const generatorButton = useRef<HTMLButtonElement>(null);
@@ -77,10 +84,14 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const projectButton = useRef<HTMLButtonElement>(null);
   const analyticsButton = useRef<HTMLButtonElement>(null);
   const algorithmsButton = useRef<HTMLButtonElement>(null);
+  const simulationButton = useRef<HTMLButtonElement>(null);
   const structureButton = useRef<HTMLButtonElement>(null);
   const helpButton = useRef<HTMLButtonElement>(null);
   const tool = panel === "files" || panel === "generator" ? panel : null;
   const animationOpen = panel === "algorithms";
+  const simulationOpen = panel === "simulation";
+  const playbackOpen = animationOpen || simulationOpen;
+  const snapshot = simulationOpen ? replay : null;
   const selection =
     picked?.kind === "node" && graph.nodes.some(({ id }) => id === picked.id)
       ? picked
@@ -95,7 +106,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     workspace.initializing ||
     tool !== null ||
     layoutBusy ||
-    animationOpen;
+    playbackOpen;
   const switchingUnavailable =
     Boolean(busy) || workspace.initializing || layoutBusy;
   const filtered = useMemo(() => exploreGraph(graph, filter), [graph, filter]);
@@ -109,14 +120,18 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     () => algorithmAppearance(animation, theme),
     [animation, theme],
   );
-  const visibleGraph = animationOpen
-    ? graph
+  const simulationStyle = useMemo(
+    () => simulationAppearance(snapshot?.frame, theme),
+    [snapshot, theme],
+  );
+  const visibleGraph = playbackOpen
+    ? (snapshot?.graph ?? graph)
     : tool
       ? (preview ?? graph)
       : filtered;
   const visibleSelection =
     !tool &&
-    !animationOpen &&
+    !playbackOpen &&
     (selection?.kind === "node"
       ? visibleGraph.nodes.some(({ id }) => id === selection.id)
       : selection?.kind === "edge" &&
@@ -176,7 +191,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
       closeTool();
     } else {
       setPanel(next);
-      if (next === "algorithms") setView("canvas");
+      if (next === "algorithms" || next === "simulation") setView("canvas");
       if (preview) showPreview(null);
       setConnection(null);
       workspace.setIssue(null);
@@ -412,6 +427,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
       disabled: switchingUnavailable,
     },
     {
+      id: "simulation",
+      label: text.simulation,
+      run: () => togglePanel("simulation"),
+      disabled: switchingUnavailable,
+    },
+    {
       id: "structure",
       label: text.structure,
       run: () => togglePanel("structure"),
@@ -538,19 +559,25 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           <div className="document-title">
             <h2 id="graph-title">{visibleGraph.name}</h2>
             <p aria-live="polite">
-              {preview
-                ? tool === "files"
-                  ? "File preview"
-                  : "Generator preview"
-                : opening
-                  ? "Opening graph…"
-                  : revision}
-              {!preview && workspace.dirty && " · Unsaved edits"}
-              {!preview &&
+              {snapshot
+                ? "Simulation snapshot · Read only"
+                : preview
+                  ? tool === "files"
+                    ? "File preview"
+                    : "Generator preview"
+                  : opening
+                    ? "Opening graph…"
+                    : revision}
+              {!snapshot && !preview && workspace.dirty && " · Unsaved edits"}
+              {!snapshot &&
+                !preview &&
                 workspace.dirty &&
                 workspace.autosave.stored &&
                 " · Draft autosaved"}
-              {!preview && workspace.recovered && " · Recovered draft"}
+              {!snapshot &&
+                !preview &&
+                workspace.recovered &&
+                " · Recovered draft"}
             </p>
           </div>
           <button
@@ -558,6 +585,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             className="primary"
             onClick={() => void workspace.save()}
             disabled={
+              simulationOpen ||
               tool !== null ||
               layoutBusy ||
               workspace.initializing ||
@@ -612,14 +640,14 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               </button>
               <button
                 type="button"
-                aria-expanded={explore && !tool && !animationOpen}
+                aria-expanded={explore && !tool && !playbackOpen}
                 aria-controls={
-                  explore && !tool && !animationOpen
+                  explore && !tool && !playbackOpen
                     ? "graph-exploration"
                     : undefined
                 }
                 disabled={
-                  Boolean(busy) || layoutBusy || tool !== null || animationOpen
+                  Boolean(busy) || layoutBusy || tool !== null || playbackOpen
                 }
                 onClick={() => setExplore(!explore)}
               >
@@ -658,6 +686,16 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 onClick={() => togglePanel("structure")}
               >
                 Structure
+              </button>
+              <button
+                type="button"
+                ref={simulationButton}
+                aria-expanded={simulationOpen}
+                aria-controls={simulationOpen ? "graph-simulation" : undefined}
+                disabled={switchingUnavailable}
+                onClick={() => togglePanel("simulation")}
+              >
+                Simulate
               </button>
               <button
                 type="button"
@@ -754,10 +792,22 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           <GraphAlgorithms
             graph={graph}
             onFrame={setAnimation}
-            details={algorithmDetails}
+            details={playbackDetails}
             close={() => {
               setPanel(null);
               algorithmsButton.current?.focus();
+            }}
+          />
+        )}
+        {simulationOpen && (
+          <GraphSimulation
+            graph={graph}
+            project={workspace.dirty ? null : active}
+            details={playbackDetails}
+            onReplay={setReplay}
+            close={() => {
+              setPanel(null);
+              simulationButton.current?.focus();
             }}
           />
         )}
@@ -855,13 +905,15 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               appearance={
                 animationOpen
                   ? animatedAppearance
-                  : tool
-                    ? undefined
-                    : displayedAppearance
+                  : simulationOpen
+                    ? simulationStyle
+                    : tool
+                      ? undefined
+                      : displayedAppearance
               }
               emptyMessage={
                 !tool &&
-                !animationOpen &&
+                !playbackOpen &&
                 graph.nodes.length > 0 &&
                 !visibleGraph.nodes.length
                   ? "No nodes match these filters"
@@ -869,7 +921,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               }
               connecting={Boolean(connection)}
               disabled={editingUnavailable}
-              fitToken={`${workspace.view}:${fit}`}
+              fitToken={`${workspace.view}:${fit}:${snapshot?.id ?? ""}`}
               selection={visibleSelection}
               onSelect={select}
               onCreate={createNode}
@@ -891,7 +943,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               graph={visibleGraph}
               selection={visibleSelection}
               onSelect={select}
-              readOnly={tool !== null || animationOpen}
+              readOnly={tool !== null || playbackOpen}
             />
           )}
         </div>
@@ -912,7 +964,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             {visibleGraph.settings.weighted ? "Weighted" : "Unweighted"}
           </span>
           {!tool &&
-            !animationOpen &&
+            !playbackOpen &&
             (filtered.nodes.length !== graph.nodes.length ||
               filtered.edges.length !== graph.edges.length) && (
               <span>
@@ -923,10 +975,16 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         </footer>
       </section>
 
-      {animationOpen ? (
-        <aside className="inspector" aria-labelledby="algorithm-details-title">
-          <h2 id="algorithm-details-title">Trace details</h2>
-          <div ref={setAlgorithmDetails} />
+      {playbackOpen ? (
+        <aside className="inspector" aria-labelledby="playback-details-title">
+          <h2 id="playback-details-title">
+            {animationOpen
+              ? "Trace details"
+              : snapshot
+                ? "Frame details"
+                : "Simulation library"}
+          </h2>
+          <div ref={setPlaybackDetails} />
         </aside>
       ) : explore && !tool ? (
         <GraphExplore

@@ -2693,6 +2693,423 @@
         "title": "SavedView",
         "type": "object"
       },
+      "SimulationEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Action",
+            "type": "string"
+          },
+          "time": {
+            "minimum": 0.0,
+            "title": "Time",
+            "type": "number"
+          }
+        },
+        "required": [
+          "time",
+          "action"
+        ],
+        "title": "SimulationEvent",
+        "type": "object"
+      },
+      "SimulationFrame": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/SimulationEvent"
+            },
+            "maxItems": 128,
+            "title": "Events",
+            "type": "array"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Metrics",
+            "type": "object"
+          },
+          "states": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "States",
+            "type": "object"
+          },
+          "step": {
+            "minimum": 0.0,
+            "title": "Step",
+            "type": "integer"
+          },
+          "time": {
+            "minimum": 0.0,
+            "title": "Time",
+            "type": "number"
+          }
+        },
+        "required": [
+          "step",
+          "time",
+          "states",
+          "metrics",
+          "events"
+        ],
+        "title": "SimulationFrame",
+        "type": "object"
+      },
+      "SimulationGraphRef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "title": "SimulationGraphRef",
+        "type": "object"
+      },
+      "SimulationManifest": {
+        "additionalProperties": false,
+        "properties": {
+          "engine_version": {
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "graph_name": {
+            "title": "Graph Name",
+            "type": "string"
+          },
+          "graph_sha256": {
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "parameters_sha256": {
+            "title": "Parameters Sha256",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimulationGraphRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "python_version": {
+            "title": "Python Version",
+            "type": "string"
+          },
+          "rng_version": {
+            "title": "Rng Version",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SimulationSettings-Output"
+          }
+        },
+        "required": [
+          "graph_name",
+          "graph_sha256",
+          "project",
+          "settings",
+          "parameters_sha256",
+          "engine_version",
+          "rng_version",
+          "python_version"
+        ],
+        "title": "SimulationManifest",
+        "type": "object"
+      },
+      "SimulationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Graph-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimulationGraphRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SimulationSettings-Input"
+          },
+          "start_paused": {
+            "default": false,
+            "title": "Start Paused",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "settings"
+        ],
+        "title": "SimulationRequest",
+        "type": "object"
+      },
+      "SimulationRun": {
+        "additionalProperties": false,
+        "properties": {
+          "completed_steps": {
+            "title": "Completed Steps",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/SimulationManifest"
+          },
+          "output_sha256": {
+            "title": "Output Sha256",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "paused",
+              "completed",
+              "cancelled",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time": {
+            "title": "Time",
+            "type": "number"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "manifest",
+          "status",
+          "output_sha256",
+          "completed_steps",
+          "time",
+          "created_at",
+          "updated_at",
+          "issue",
+          "graph"
+        ],
+        "title": "SimulationRun",
+        "type": "object"
+      },
+      "SimulationSettings-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "default": "step",
+            "enum": [
+              "step",
+              "event"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "process": {
+            "$ref": "#/components/schemas/TokenWalkSettings-Input"
+          },
+          "seed": {
+            "default": 1,
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "transitions": {
+            "default": 100,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Transitions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "process"
+        ],
+        "title": "SimulationSettings",
+        "type": "object"
+      },
+      "SimulationSettings-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "default": "step",
+            "enum": [
+              "step",
+              "event"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "process": {
+            "$ref": "#/components/schemas/TokenWalkSettings-Output"
+          },
+          "seed": {
+            "default": 1,
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "transitions": {
+            "default": 100,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Transitions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "seed",
+          "transitions",
+          "process"
+        ],
+        "title": "SimulationSettings",
+        "type": "object"
+      },
+      "SimulationSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "completed_steps": {
+            "title": "Completed Steps",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/SimulationManifest"
+          },
+          "output_sha256": {
+            "title": "Output Sha256",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "paused",
+              "completed",
+              "cancelled",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time": {
+            "title": "Time",
+            "type": "number"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "manifest",
+          "status",
+          "output_sha256",
+          "completed_steps",
+          "time",
+          "created_at",
+          "updated_at",
+          "issue"
+        ],
+        "title": "SimulationSummary",
+        "type": "object"
+      },
       "StochasticBlock": {
         "additionalProperties": false,
         "properties": {
@@ -2972,6 +3389,68 @@
           "graph"
         ],
         "title": "StructureRequest",
+        "type": "object"
+      },
+      "TokenWalkSettings-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "const": "token_walk",
+            "default": "token_walk",
+            "title": "Model",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+            "title": "Source",
+            "type": "string"
+          },
+          "tokens": {
+            "default": 10,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "TokenWalkSettings",
+        "type": "object"
+      },
+      "TokenWalkSettings-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "const": "token_walk",
+            "default": "token_walk",
+            "title": "Model",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+            "title": "Source",
+            "type": "string"
+          },
+          "tokens": {
+            "default": 10,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "source",
+          "tokens"
+        ],
+        "title": "TokenWalkSettings",
         "type": "object"
       },
       "TraceMark": {
@@ -4776,6 +5255,510 @@
         "summary": "Save View",
         "tags": [
           "projects"
+        ]
+      }
+    },
+    "/api/simulations": {
+      "get": {
+        "operationId": "listSimulations",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SimulationSummary"
+                  },
+                  "title": "Response Listsimulations",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Run or graph revision not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or run state conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Recent",
+        "tags": [
+          "simulations"
+        ]
+      },
+      "post": {
+        "operationId": "createSimulation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Unsupported simulation"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Run or graph revision not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or run state conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/simulations/{run_id}": {
+      "get": {
+        "operationId": "getSimulation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Run or graph revision not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or run state conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Get Run",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/simulations/{run_id}/actions/{action}": {
+      "post": {
+        "operationId": "controlSimulation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "enum": [
+                "pause",
+                "resume",
+                "cancel"
+              ],
+              "title": "Action",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Run or graph revision not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or run state conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Control",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/simulations/{run_id}/frames": {
+      "get": {
+        "operationId": "getSimulationFrames",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SimulationFrame"
+                  },
+                  "title": "Response Getsimulationframes",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Run or graph revision not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or run state conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Frames",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/simulations/{run_id}/status": {
+      "get": {
+        "operationId": "getSimulationStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Run or graph revision not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or run state conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Progress",
+        "tags": [
+          "simulations"
         ]
       }
     },

@@ -36,6 +36,8 @@ Open **Algorithms** to [animate a graph algorithm](docs/ANIMATED-ALGORITHMS.md).
 
 Open **Structure** to compare seeded community partitions, color the canvas, export membership, and inspect cores, bridges, articulation points, motifs and bipartite sets. See the [community and structure guide](docs/COMMUNITY-STRUCTURE.md).
 
+Open **Simulate** to [run a seeded token walk](docs/SIMULATION-ENGINE.md). Choose a source node and an update rule. Replay the timeline or reopen a saved run to inspect its original graph, parameters and node states.
+
 ## Verify a checkout
 
 ```sh

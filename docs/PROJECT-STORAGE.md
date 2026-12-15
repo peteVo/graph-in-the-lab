@@ -14,7 +14,7 @@ In **Project**, select **Export saved project** to download a `.graphproject.jso
 
 ## Restore a library backup
 
-**Download library backup** creates a consistent SQLite snapshot of the full library, including autosaved drafts. Store the file somewhere private if your projects contain sensitive graph data.
+**Download library backup** creates a consistent SQLite snapshot of the full library, including autosaved drafts, simulation runs, graph snapshots and playback frames. Individual project bundles omit simulations. Store the file somewhere private if your projects contain sensitive graph data.
 
 To open a backup, stop the API, make a copy of the downloaded file and set `GRAPH_IN_THE_LAB_DATABASE` to the copy's absolute path. Start the API and check the Projects list. This preserves the previous library and the backup file. To reopen the previous library, stop the API and restore its previous database setting.
 

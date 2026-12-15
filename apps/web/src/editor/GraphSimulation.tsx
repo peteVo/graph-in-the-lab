@@ -1,0 +1,610 @@
+import type {
+  SimulationFrame,
+  SimulationGraphRef,
+  SimulationRequest,
+  SimulationRun,
+  SimulationSummary,
+} from "@graph-in-the-lab/contracts";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  controlSimulation,
+  createSimulation,
+  getSimulation,
+  recentSimulations,
+  simulationFrames,
+  simulationStatus,
+  type RunAction,
+} from "./api";
+import type { Graph } from "./graph";
+import type { SimulationReplay } from "./simulationReplay";
+
+type ReplayProps = {
+  onReplay: (value: SimulationReplay | null) => void;
+  details: HTMLElement | null;
+};
+
+function message(reason: unknown) {
+  return reason instanceof Error
+    ? reason.message
+    : "The simulation request failed.";
+}
+
+function active(run: SimulationSummary) {
+  return run.status === "queued" || run.status === "running";
+}
+
+function RunHistory({
+  open,
+  disabled,
+}: {
+  open: (id: string) => void;
+  disabled: boolean;
+}) {
+  const pageSize = 6;
+  const [offset, setOffset] = useState(0);
+  const [page, setPage] = useState<SimulationSummary[]>([]);
+  const [issue, setIssue] = useState("");
+  useEffect(() => {
+    const request = new AbortController();
+    let timer: number | undefined;
+    async function load() {
+      try {
+        const results = await recentSimulations(
+          offset,
+          pageSize + 1,
+          request.signal,
+        );
+        if (request.signal.aborted) return;
+        setPage(results);
+        setIssue("");
+        if (results.some(active))
+          timer = window.setTimeout(() => void load(), 1000);
+      } catch (error) {
+        if (!request.signal.aborted) setIssue(message(error));
+      }
+    }
+    void load();
+    return () => {
+      request.abort();
+      window.clearTimeout(timer);
+    };
+  }, [offset]);
+  return (
+    <section className="run-history" aria-labelledby="history-heading">
+      <h3 id="history-heading">Saved runs</h3>
+      {issue && <p role="alert">{issue}</p>}
+      {!page.length && !issue && (
+        <p className="inspector-hint">Runs from all graphs appear here.</p>
+      )}
+      <ul className="graph-list">
+        {page.slice(0, pageSize).map((run) => (
+          <li key={run.id}>
+            <button
+              type="button"
+              className="library-graph"
+              disabled={disabled}
+              onClick={() => open(run.id)}
+            >
+              <span>{run.manifest.graph_name}</span>
+              <small>
+                Seed {run.manifest.settings.seed} · {run.status}
+              </small>
+              <small>{new Date(run.created_at).toLocaleString()}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {(offset > 0 || page.length > pageSize) && (
+        <div className="button-pair">
+          <button
+            type="button"
+            disabled={!offset}
+            onClick={() => setOffset(offset - pageSize)}
+          >
+            Newer
+          </button>
+          <button
+            type="button"
+            disabled={page.length <= pageSize}
+            onClick={() => setOffset(offset + pageSize)}
+          >
+            Older
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function RunDetails({
+  run,
+  frame,
+}: {
+  run: SimulationSummary;
+  frame: SimulationFrame | undefined;
+}) {
+  const { manifest } = run;
+  const { process, seed, mode } = manifest.settings;
+  return (
+    <div className="run-details">
+      <p>
+        {manifest.project
+          ? `Revision ${manifest.project.revision}`
+          : "Draft snapshot"}{" "}
+        · Seed {seed}
+      </p>
+      <p>
+        {process.tokens} tokens from {process.source} ·{" "}
+        {mode === "step" ? "Synchronous" : "Event driven"}
+      </p>
+      {frame && (
+        <>
+          <dl className="analytics-summary" aria-label="Frame metrics">
+            <div>
+              <dt>Model time</dt>
+              <dd>{frame.time}</dd>
+            </div>
+            <div>
+              <dt>Total tokens</dt>
+              <dd>{frame.metrics.total_tokens}</dd>
+            </div>
+            <div>
+              <dt>Occupied nodes</dt>
+              <dd>{frame.metrics.occupied_nodes}</dd>
+            </div>
+            <div>
+              <dt>Moves this step</dt>
+              <dd>{frame.metrics.moves}</dd>
+            </div>
+          </dl>
+          <div className="structure-scroll">
+            <table aria-label="Tokens by node">
+              <thead>
+                <tr>
+                  <th>Node</th>
+                  <th>Tokens</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(frame.states).map(([id, state]) => (
+                  <tr key={id}>
+                    <th scope="row">{id}</th>
+                    <td>{state.tokens}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      <details className="structure-section">
+        <summary>Run record</summary>
+        <p>
+          Engine {manifest.engine_version} · Python {manifest.python_version}
+        </p>
+        <p>
+          Random stream
+          <br />
+          {manifest.rng_version}
+        </p>
+        <p>
+          Graph SHA-256
+          <br />
+          <code>{manifest.graph_sha256}</code>
+        </p>
+        <p>
+          Parameters SHA-256
+          <br />
+          <code>{manifest.parameters_sha256}</code>
+        </p>
+        <p>
+          Output SHA-256
+          <br />
+          <code>{run.output_sha256}</code>
+        </p>
+      </details>
+    </div>
+  );
+}
+
+function Playback({
+  initial,
+  details,
+  onReplay,
+}: ReplayProps & { initial: SimulationRun }) {
+  const [run, setRun] = useState<SimulationSummary>(initial);
+  const [frames, setFrames] = useState<SimulationFrame[]>([]);
+  const [playing, setPlaying] = useState(false);
+  const [cursor, setCursor] = useState(0);
+  const [speed, setSpeed] = useState(1);
+  const [issue, setIssue] = useState("");
+  const [pending, setPending] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const actionRequest = useRef<AbortController | null>(null);
+  const last = frames.length - 1;
+  const frame = frames[cursor];
+
+  useEffect(() => {
+    onReplay({ id: initial.id, graph: initial.graph, frame });
+  }, [initial, frame, onReplay]);
+  useEffect(
+    () => () => {
+      onReplay(null);
+      actionRequest.current?.abort();
+    },
+    [onReplay],
+  );
+
+  useEffect(() => {
+    if (pending) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let timer: number | undefined;
+
+    async function read() {
+      try {
+        const status = await simulationStatus(initial.id, signal);
+        if (signal.aborted) return;
+        setRun(status);
+        if (active(status)) timer = window.setTimeout(() => void read(), 350);
+      } catch (error) {
+        if (!signal.aborted) setIssue(message(error));
+      }
+    }
+    void read();
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [initial.id, pending, refresh]);
+
+  useEffect(() => {
+    const next = frames.length;
+    if (next > run.completed_steps) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    void simulationFrames(initial.id, next, signal)
+      .then((chunk) => {
+        if (signal.aborted) return;
+        if (
+          !chunk.length ||
+          chunk.some((item, index) => item.step !== next + index)
+        )
+          throw new Error("Missing frame in the saved timeline.");
+        setFrames((current) => [...current, ...chunk]);
+      })
+      .catch((error) => {
+        if (!signal.aborted) setIssue(message(error));
+      });
+    return () => controller.abort();
+  }, [initial.id, run.completed_steps, refresh, frames.length]);
+
+  useEffect(() => {
+    if (!playing || cursor >= last) return;
+    const timer = window.setTimeout(() => {
+      setCursor(cursor + 1);
+      if (cursor + 1 === last) setPlaying(false);
+    }, 500 / speed);
+    return () => window.clearTimeout(timer);
+  }, [cursor, last, playing, speed]);
+
+  async function act(action: RunAction) {
+    const controller = new AbortController();
+    actionRequest.current = controller;
+    setIssue("");
+    setPending(true);
+    try {
+      const changed = await controlSimulation(
+        run.id,
+        action,
+        controller.signal,
+      );
+      if (!controller.signal.aborted) setRun(changed);
+    } catch (error) {
+      if (!controller.signal.aborted) setIssue(message(error));
+    } finally {
+      if (!controller.signal.aborted) setPending(false);
+    }
+  }
+
+  function seek(value: number) {
+    setPlaying(false);
+    setCursor(value);
+  }
+
+  const limit = run.manifest.settings.transitions;
+  return (
+    <>
+      <div className="run-progress">
+        <span role="status">
+          {run.status} · {run.completed_steps} of {limit} transitions
+        </span>
+        <progress
+          aria-label="Job progress"
+          max={limit}
+          value={run.completed_steps}
+        />
+        {(active(run) || run.status === "paused") && (
+          <>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() =>
+                void act(run.status === "paused" ? "resume" : "pause")
+              }
+            >
+              {run.status === "paused" ? "Resume job" : "Pause job"}
+            </button>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => void act("cancel")}
+            >
+              Cancel job
+            </button>
+          </>
+        )}
+      </div>
+      {run.status === "completed" && run.completed_steps < limit && (
+        <p className="analytics-notice">No more events are scheduled.</p>
+      )}
+      {run.issue && <p role="alert">{run.issue}</p>}
+      {issue && (
+        <p role="alert">
+          {issue}{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setIssue("");
+              setRefresh((value) => value + 1);
+            }}
+          >
+            Reload timeline
+          </button>
+        </p>
+      )}
+      {frame && (
+        <div
+          className="trace-controls"
+          role="group"
+          aria-label="Simulation playback"
+        >
+          <button
+            type="button"
+            disabled={last < 1}
+            onClick={() => {
+              if (cursor === last) setCursor(0);
+              setPlaying(!playing);
+            }}
+          >
+            {playing ? "Pause replay" : "Play replay"}
+          </button>
+          <button
+            type="button"
+            disabled={cursor === 0}
+            onClick={() => seek(cursor - 1)}
+          >
+            Previous step
+          </button>
+          <button
+            type="button"
+            disabled={cursor >= last}
+            onClick={() => seek(cursor + 1)}
+          >
+            Next step
+          </button>
+          <label className="edit-field trace-seek">
+            <span>
+              Step {cursor} of {last}
+            </span>
+            <input
+              aria-label="Simulation timeline"
+              type="range"
+              min={0}
+              max={last}
+              value={cursor}
+              onChange={(event) => seek(Number(event.currentTarget.value))}
+            />
+          </label>
+          <label className="edit-field">
+            <span>Speed</span>
+            <select
+              value={speed}
+              onChange={(event) => setSpeed(Number(event.currentTarget.value))}
+            >
+              {[0.5, 1, 2, 4].map((rate) => (
+                <option key={rate} value={rate}>
+                  {rate}×
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      {details && createPortal(<RunDetails run={run} frame={frame} />, details)}
+    </>
+  );
+}
+
+export default function GraphSimulation({
+  graph,
+  project,
+  details,
+  onReplay,
+  close,
+}: ReplayProps & {
+  graph: Graph;
+  project: SimulationGraphRef | null;
+  close: () => void;
+}) {
+  const [run, setRun] = useState<SimulationRun | null>(null);
+  const [mode, setMode] = useState<"step" | "event">("step");
+  const [busy, setBusy] = useState(false);
+  const [issue, setIssue] = useState("");
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+
+  async function open(input: string | SimulationRequest) {
+    setIssue("");
+    setBusy(true);
+    const controller = new AbortController();
+    request.current = controller;
+    try {
+      const result =
+        typeof input === "string"
+          ? await getSimulation(input, controller.signal)
+          : await createSimulation(input, controller.signal);
+      if (!controller.signal.aborted) setRun(result);
+    } catch (error) {
+      if (!controller.signal.aborted) setIssue(message(error));
+    } finally {
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
+  const supported =
+    graph.nodes.length > 0 &&
+    graph.nodes.length <= 500 &&
+    graph.edges.length <= 4000;
+  return (
+    <section
+      className="simulation-panel"
+      id="graph-simulation"
+      aria-labelledby="simulation-title"
+    >
+      <header className="project-header">
+        <h3 id="simulation-title">Token walk</h3>
+        <div className="button-pair">
+          {run && (
+            <button type="button" onClick={() => setRun(null)}>
+              Back to setup
+            </button>
+          )}
+          <button type="button" onClick={close}>
+            Close simulation
+          </button>
+        </div>
+      </header>
+      {run ? (
+        <Playback initial={run} details={details} onReplay={onReplay} />
+      ) : (
+        <>
+          {!supported && (
+            <p className="analytics-notice">
+              Use a graph with 1–500 nodes and at most 4,000 edges, or reopen a
+              saved run.
+            </p>
+          )}
+          {supported && (
+            <>
+              <form
+                className="analytics-controls"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const fields = new FormData(event.currentTarget);
+                  void open({
+                    ...(project ? { project } : { graph }),
+                    start_paused: fields.has("paused"),
+                    settings: {
+                      mode,
+                      transitions: Number(fields.get("transitions")),
+                      seed: Number(fields.get("seed")),
+                      process: {
+                        model: "token_walk",
+                        source: String(fields.get("source")),
+                        tokens: Number(fields.get("tokens")),
+                      },
+                    },
+                  });
+                }}
+              >
+                <label className="edit-field">
+                  <span>Update rule</span>
+                  <select
+                    value={mode}
+                    onChange={(event) =>
+                      setMode(
+                        event.currentTarget.value === "step" ? "step" : "event",
+                      )
+                    }
+                  >
+                    <option value="step">Synchronous</option>
+                    <option value="event">Event driven</option>
+                  </select>
+                </label>
+                <label className="edit-field">
+                  <span>Source node</span>
+                  <select name="source" required>
+                    {graph.nodes.map(({ id, label }) => (
+                      <option key={id} value={id}>
+                        {label ? `${label} (${id})` : id}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="edit-field">
+                  <span>Tokens</span>
+                  <input
+                    type="number"
+                    name="tokens"
+                    required
+                    min={1}
+                    max={10000}
+                    defaultValue={10}
+                  />
+                </label>
+                <label className="edit-field">
+                  <span>Transitions</span>
+                  <input
+                    type="number"
+                    name="transitions"
+                    required
+                    min={1}
+                    max={Math.min(
+                      1000,
+                      Math.floor(200000 / graph.nodes.length) - 1,
+                    )}
+                    defaultValue={100}
+                  />
+                </label>
+                <label className="edit-field">
+                  <span>Seed</span>
+                  <input
+                    type="number"
+                    name="seed"
+                    required
+                    min={0}
+                    max={2147483647}
+                    defaultValue={1}
+                  />
+                </label>
+                <label className="start-paused">
+                  <input name="paused" type="checkbox" /> Start paused
+                </label>
+                <button type="submit" className="primary" disabled={busy}>
+                  Run simulation
+                </button>
+              </form>
+              <p className="analytics-notice">
+                {mode === "step"
+                  ? "Each occupied node with an outgoing link sends one token per tick."
+                  : "One randomly chosen eligible node sends a token per event. The run ends when no moves remain."}{" "}
+                Neighbors have equal chances. Edge weights are ignored.
+              </p>
+            </>
+          )}
+          {details &&
+            createPortal(
+              <RunHistory disabled={busy} open={(id) => void open(id)} />,
+              details,
+            )}
+        </>
+      )}
+      {issue && (
+        <p role="alert" className="graph-issue">
+          {issue}
+        </p>
+      )}
+    </section>
+  );
+}

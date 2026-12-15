@@ -28,6 +28,7 @@ from backend.project_models import (
     ViewState,
     graph_digest,
 )
+from backend.simulation_schema import SIMULATION_MIGRATION
 
 APPLICATION_ID = 0x474C4142
 draft_adapter = TypeAdapter(DraftData | None)
@@ -63,6 +64,7 @@ MIGRATIONS: tuple[tuple[str, ...], ...] = (
             payload TEXT NOT NULL
         )""",
     ),
+    SIMULATION_MIGRATION,
 )
 
 

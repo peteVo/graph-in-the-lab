@@ -1,4 +1,9 @@
 import type {
+  ControlSimulationData,
+  SimulationFrame,
+  SimulationRequest,
+  SimulationRun,
+  SimulationSummary,
   ComputeAlgorithmTraceData,
   ComputeAlgorithmTraceResponse,
   ComputeGraphAnalyticsData,
@@ -231,4 +236,60 @@ export function download(filename: string, mediaType: string, content: string) {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const runsURL = "/api/simulations";
+export type RunAction = ControlSimulationData["path"]["action"];
+
+export function createSimulation(body: SimulationRequest, signal: AbortSignal) {
+  return request<SimulationRun>(runsURL, {
+    ...jsonOptions("POST", body),
+    signal,
+  });
+}
+
+export function recentSimulations(
+  offset: number,
+  limit: number,
+  signal: AbortSignal,
+) {
+  return request<SimulationSummary[]>(
+    `${runsURL}?offset=${offset}&limit=${limit}`,
+    { signal },
+  );
+}
+
+export function getSimulation(id: string, signal: AbortSignal) {
+  return request<SimulationRun>(`${runsURL}/${encodeURIComponent(id)}`, {
+    signal,
+  });
+}
+
+export function simulationStatus(id: string, signal: AbortSignal) {
+  return request<SimulationSummary>(
+    `${runsURL}/${encodeURIComponent(id)}/status`,
+    { signal },
+  );
+}
+
+export function simulationFrames(
+  id: string,
+  start: number,
+  signal: AbortSignal,
+) {
+  return request<SimulationFrame[]>(
+    `${runsURL}/${encodeURIComponent(id)}/frames?start=${start}&limit=50`,
+    { signal },
+  );
+}
+
+export function controlSimulation(
+  id: string,
+  action: RunAction,
+  signal: AbortSignal,
+) {
+  return request<SimulationSummary>(
+    `${runsURL}/${encodeURIComponent(id)}/actions/${action}`,
+    { method: "POST", signal },
+  );
 }

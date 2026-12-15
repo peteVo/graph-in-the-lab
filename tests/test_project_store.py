@@ -18,15 +18,16 @@ from backend.project_store import (
 )
 
 
-def test_migrate_version_one_database(tmp_path: Path) -> None:
-    path = tmp_path / "v1.sqlite3"
+@pytest.mark.parametrize("version", [1, 2])
+def test_migrate_project_database(tmp_path: Path, version: int) -> None:
+    path = tmp_path / f"v{version}.sqlite3"
     graph_id = uuid4()
     snapshot = Graph(name="Pre-migration", nodes=[Node(id="first")])
     created = "2026-01-02T03:04:05+00:00"
     with closing(sqlite3.connect(path)) as db, db:
         for statement in MIGRATIONS[0]:
             db.execute(statement)
-        db.execute("PRAGMA user_version = 1")
+        db.execute(f"PRAGMA user_version = {version}")
         db.execute(
             """INSERT INTO projects
             (id, name, current_revision, created_at, updated_at)
@@ -38,14 +39,21 @@ def test_migrate_version_one_database(tmp_path: Path) -> None:
             (str(graph_id), snapshot.model_dump_json()),
         )
 
+        if version == 2:
+            db.execute(f"PRAGMA application_id = {APPLICATION_ID}")
+            for statement in MIGRATIONS[1]:
+                db.execute(statement)
+            db.execute("UPDATE projects SET description = 'Keep metadata'")
+
     store = SQLiteGraphStore(path)
-    assert store.details(graph_id).description == ""
+    expected = "Keep metadata" if version == 2 else ""
+    assert store.details(graph_id).description == expected
     assert store.details(graph_id).created_at == created
     assert store.details(graph_id).last_opened_at is None
     assert store.read(graph_id).graph == snapshot
     assert store.details(graph_id).last_opened_at is not None
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (2,)
+        assert db.execute("PRAGMA user_version").fetchone() == (3,)
         assert db.execute("PRAGMA application_id").fetchone() == (APPLICATION_ID,)
     assert SQLiteGraphStore(path).read(graph_id, revision=1).graph == snapshot
 

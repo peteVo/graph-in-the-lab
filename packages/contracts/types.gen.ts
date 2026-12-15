@@ -1322,6 +1322,228 @@ export type SavedViewOutput = {
 };
 
 /**
+ * SimulationEvent
+ */
+export type SimulationEvent = {
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Time
+     */
+    time: number;
+};
+
+/**
+ * SimulationFrame
+ */
+export type SimulationFrame = {
+    /**
+     * Events
+     */
+    events: Array<SimulationEvent>;
+    /**
+     * Metrics
+     */
+    metrics: {
+        [key: string]: number;
+    };
+    /**
+     * States
+     */
+    states: {
+        [key: string]: {
+            [key: string]: number | number | string | boolean | null;
+        };
+    };
+    /**
+     * Step
+     */
+    step: number;
+    /**
+     * Time
+     */
+    time: number;
+};
+
+/**
+ * SimulationGraphRef
+ */
+export type SimulationGraphRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Revision
+     */
+    revision: number;
+};
+
+/**
+ * SimulationManifest
+ */
+export type SimulationManifest = {
+    /**
+     * Engine Version
+     */
+    engine_version: string;
+    /**
+     * Graph Name
+     */
+    graph_name: string;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Parameters Sha256
+     */
+    parameters_sha256: string;
+    project: SimulationGraphRef | null;
+    /**
+     * Python Version
+     */
+    python_version: string;
+    /**
+     * Rng Version
+     */
+    rng_version: string;
+    settings: SimulationSettingsOutput;
+};
+
+/**
+ * SimulationRequest
+ */
+export type SimulationRequest = {
+    graph?: GraphInput | null;
+    project?: SimulationGraphRef | null;
+    settings: SimulationSettingsInput;
+    /**
+     * Start Paused
+     */
+    start_paused?: boolean;
+};
+
+/**
+ * SimulationRun
+ */
+export type SimulationRun = {
+    /**
+     * Completed Steps
+     */
+    completed_steps: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    graph: GraphOutput;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Issue
+     */
+    issue: string | null;
+    manifest: SimulationManifest;
+    /**
+     * Output Sha256
+     */
+    output_sha256: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'paused' | 'completed' | 'cancelled' | 'failed';
+    /**
+     * Time
+     */
+    time: number;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * SimulationSettings
+ */
+export type SimulationSettingsInput = {
+    /**
+     * Mode
+     */
+    mode?: 'step' | 'event';
+    process: TokenWalkSettingsInput;
+    /**
+     * Seed
+     */
+    seed?: number;
+    /**
+     * Transitions
+     */
+    transitions?: number;
+};
+
+/**
+ * SimulationSettings
+ */
+export type SimulationSettingsOutput = {
+    /**
+     * Mode
+     */
+    mode: 'step' | 'event';
+    process: TokenWalkSettingsOutput;
+    /**
+     * Seed
+     */
+    seed: number;
+    /**
+     * Transitions
+     */
+    transitions: number;
+};
+
+/**
+ * SimulationSummary
+ */
+export type SimulationSummary = {
+    /**
+     * Completed Steps
+     */
+    completed_steps: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Issue
+     */
+    issue: string | null;
+    manifest: SimulationManifest;
+    /**
+     * Output Sha256
+     */
+    output_sha256: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'paused' | 'completed' | 'cancelled' | 'failed';
+    /**
+     * Time
+     */
+    time: number;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
  * StochasticBlock
  */
 export type StochasticBlock = {
@@ -1472,6 +1694,42 @@ export type StructureRequest = {
      * Weights
      */
     weights?: 'topology' | 'strength';
+};
+
+/**
+ * TokenWalkSettings
+ */
+export type TokenWalkSettingsInput = {
+    /**
+     * Model
+     */
+    model?: 'token_walk';
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Tokens
+     */
+    tokens?: number;
+};
+
+/**
+ * TokenWalkSettings
+ */
+export type TokenWalkSettingsOutput = {
+    /**
+     * Model
+     */
+    model: 'token_walk';
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Tokens
+     */
+    tokens: number;
 };
 
 /**
@@ -2522,6 +2780,278 @@ export type SaveProjectViewResponses = {
 };
 
 export type SaveProjectViewResponse = SaveProjectViewResponses[keyof SaveProjectViewResponses];
+
+export type ListSimulationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/simulations';
+};
+
+export type ListSimulationsErrors = {
+    /**
+     * Run or graph revision not found
+     */
+    404: ApiError;
+    /**
+     * Queue or run state conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type ListSimulationsError = ListSimulationsErrors[keyof ListSimulationsErrors];
+
+export type ListSimulationsResponses = {
+    /**
+     * Response Listsimulations
+     *
+     * Successful Response
+     */
+    200: Array<SimulationSummary>;
+};
+
+export type ListSimulationsResponse = ListSimulationsResponses[keyof ListSimulationsResponses];
+
+export type CreateSimulationData = {
+    body: SimulationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/simulations';
+};
+
+export type CreateSimulationErrors = {
+    /**
+     * Unsupported simulation
+     */
+    400: ApiError;
+    /**
+     * Run or graph revision not found
+     */
+    404: ApiError;
+    /**
+     * Queue or run state conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type CreateSimulationError = CreateSimulationErrors[keyof CreateSimulationErrors];
+
+export type CreateSimulationResponses = {
+    /**
+     * Successful Response
+     */
+    201: SimulationRun;
+};
+
+export type CreateSimulationResponse = CreateSimulationResponses[keyof CreateSimulationResponses];
+
+export type GetSimulationData = {
+    body?: never;
+    path: {
+        /**
+         * Run Id
+         */
+        run_id: string;
+    };
+    query?: never;
+    url: '/api/simulations/{run_id}';
+};
+
+export type GetSimulationErrors = {
+    /**
+     * Run or graph revision not found
+     */
+    404: ApiError;
+    /**
+     * Queue or run state conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type GetSimulationError = GetSimulationErrors[keyof GetSimulationErrors];
+
+export type GetSimulationResponses = {
+    /**
+     * Successful Response
+     */
+    200: SimulationRun;
+};
+
+export type GetSimulationResponse = GetSimulationResponses[keyof GetSimulationResponses];
+
+export type ControlSimulationData = {
+    body?: never;
+    path: {
+        /**
+         * Run Id
+         */
+        run_id: string;
+        /**
+         * Action
+         */
+        action: 'pause' | 'resume' | 'cancel';
+    };
+    query?: never;
+    url: '/api/simulations/{run_id}/actions/{action}';
+};
+
+export type ControlSimulationErrors = {
+    /**
+     * Run or graph revision not found
+     */
+    404: ApiError;
+    /**
+     * Queue or run state conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type ControlSimulationError = ControlSimulationErrors[keyof ControlSimulationErrors];
+
+export type ControlSimulationResponses = {
+    /**
+     * Successful Response
+     */
+    200: SimulationSummary;
+};
+
+export type ControlSimulationResponse = ControlSimulationResponses[keyof ControlSimulationResponses];
+
+export type GetSimulationFramesData = {
+    body?: never;
+    path: {
+        /**
+         * Run Id
+         */
+        run_id: string;
+    };
+    query?: {
+        /**
+         * Start
+         */
+        start?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/simulations/{run_id}/frames';
+};
+
+export type GetSimulationFramesErrors = {
+    /**
+     * Run or graph revision not found
+     */
+    404: ApiError;
+    /**
+     * Queue or run state conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type GetSimulationFramesError = GetSimulationFramesErrors[keyof GetSimulationFramesErrors];
+
+export type GetSimulationFramesResponses = {
+    /**
+     * Response Getsimulationframes
+     *
+     * Successful Response
+     */
+    200: Array<SimulationFrame>;
+};
+
+export type GetSimulationFramesResponse = GetSimulationFramesResponses[keyof GetSimulationFramesResponses];
+
+export type GetSimulationStatusData = {
+    body?: never;
+    path: {
+        /**
+         * Run Id
+         */
+        run_id: string;
+    };
+    query?: never;
+    url: '/api/simulations/{run_id}/status';
+};
+
+export type GetSimulationStatusErrors = {
+    /**
+     * Run or graph revision not found
+     */
+    404: ApiError;
+    /**
+     * Queue or run state conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type GetSimulationStatusError = GetSimulationStatusErrors[keyof GetSimulationStatusErrors];
+
+export type GetSimulationStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: SimulationSummary;
+};
+
+export type GetSimulationStatusResponse = GetSimulationStatusResponses[keyof GetSimulationStatusResponses];
 
 export type GetStructureCapabilitiesData = {
     body?: never;
