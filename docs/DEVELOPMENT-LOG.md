@@ -121,3 +121,8 @@
 - `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (141 tests), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (6 tests), `npm run build`, and `git diff --check` exited 0 on Linux. Reference tests checked NetworkX parity where available, decimal shortest-path ties, directed inward closeness and a closed-form PageRank result. The existing Starlette test-client deprecation warning remains.
 - `npm run test:e2e` passed all 12 Chromium tests. The weighted fixture verified reachability, undefined diameter, a real degree plot, a sortable metrics table and rerunning on the filtered graph. Reviewed the desktop analytics capture. Exact analysis rejects requests above the documented work budget.
 - Next, verify Ubuntu and Windows on the analytics commit. M07 workbench controls are in progress.
+
+## 2026-12-15 — M08 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49574889775) passed on Ubuntu 24.04 and Windows 2025 for `6dd200ace18cc687e870707191138c39d3a934d9`. Both platform jobs passed the typed contracts, backend reference tests and Chromium regression.
+- M07 continues with the first-graph journey and theme verification. M09 algorithm traces can begin independently with M02 and M08 verified.
