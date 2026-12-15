@@ -145,3 +145,8 @@
 - `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (153 tests), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (7 tests), `npm run build`, and `git diff --check` exited 0 on Linux. Known-answer fixtures verified all methods and terminal replay marks, including a reverse residual augmentation and NetworkX maximum-flow parity. The existing Starlette test-client deprecation warning remains.
 - `npm run test:e2e -- algorithms.spec.ts` passed the targeted workflow. The final `npm run test:e2e` passed all 15 Chromium tests. The browser compared shortest-hop and weighted paths, exercised play, pause, speed and seek, and verified the highlighted pseudocode and focus restoration. Reviewed the capture with the selected 5 km path and trace details beside the canvas.
 - Next, verify Ubuntu and Windows on M09. M10 community and structure analysis can proceed independently from M08.
+
+## 2026-12-15 — M09 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49579243366) passed on Ubuntu 24.04 and Windows 2025 for `40acfb8fecfd1b0ae90338bffdfb848d1384f7af`.
+- Resumed from that commit with the M10 structure API, optional Leiden pins, generated contracts and reference fixtures present as work in progress. The Codex turn metadata still identifies GPT-6.2 Sol. Existing Luna agents remain at their usage limit, so Sol continues directly. Next, finish the structure workflow and verify community coloring and export.

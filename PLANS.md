@@ -42,7 +42,7 @@ Gate: new-user browser journey from blank project to saved graph; keyboard and c
 Depends: M01,M05. Degree distributions, density, connected/strongly connected components, clustering coefficients, assortativity, shortest-path statistics, diameter conventions, triangles, centrality (degree, closeness, betweenness, eigenvector), PageRank; tables and plots.
 Gate: reference graphs and NetworkX/igraph parity where applicable; explicit disconnected/directed/weighted conventions.
 
-### M09 — Animated graph algorithms (IN PROGRESS)
+### M09 — Animated graph algorithms (DONE)
 Depends: M02,M08. BFS, DFS, Dijkstra, Bellman–Ford, A*, topological sort, minimum spanning tree, max flow/min cut, graph coloring. Step stream, play/pause/seek/speed, highlights, pseudocode, complexity and explanations.
 Gate: each supported algorithm has known-answer and animation replay tests; reject invalid negative weights or cycles where required.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M04 are done. M05 is in progress. M06–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M09 are done. M10 is in progress. M11–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
