@@ -7,6 +7,7 @@ const web = "http://127.0.0.1:5174";
 
 export default defineConfig({
   testDir: "./e2e",
+  workers: 2,
   forbidOnly: Boolean(process.env.CI),
   reporter: [["list"], ["html", { open: "never" }]],
   use: {

@@ -1324,6 +1324,77 @@
         "title": "ImportRequest",
         "type": "object"
       },
+      "LayoutPreviewRequest": {
+        "additionalProperties": false,
+        "description": "Graph and deterministic method selection for an unsaved layout preview.",
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Input"
+          },
+          "method": {
+            "enum": [
+              "circular",
+              "grid",
+              "force_directed",
+              "hierarchical",
+              "community"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "graph",
+          "method"
+        ],
+        "title": "LayoutPreviewRequest",
+        "type": "object"
+      },
+      "LayoutPreviewResponse": {
+        "additionalProperties": false,
+        "description": "A complete position map keyed by the input graph's stable node IDs.",
+        "properties": {
+          "method": {
+            "enum": [
+              "circular",
+              "grid",
+              "force_directed",
+              "hierarchical",
+              "community"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "positions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Position"
+            },
+            "maxProperties": 10000,
+            "title": "Positions",
+            "type": "object"
+          },
+          "seed": {
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "method",
+          "seed",
+          "positions"
+        ],
+        "title": "LayoutPreviewResponse",
+        "type": "object"
+      },
       "Node-Input": {
         "additionalProperties": false,
         "properties": {
@@ -2265,6 +2336,57 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/api/layouts/preview": {
+      "post": {
+        "operationId": "previewLayout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LayoutPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutPreviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Layout capacity exceeded"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Layout Preview",
+        "tags": [
+          "layouts"
+        ]
       }
     }
   }

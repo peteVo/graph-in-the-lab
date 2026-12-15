@@ -85,3 +85,10 @@
 
 - [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49565574675) passed on Ubuntu 24.04 and Windows 2025 for `35d1f293356686feab6f5a02b4c7d105c891dd11`. Both operating systems passed the browser workflow.
 - Continue M05 with layout, filtering and visual exploration tests. M06 project persistence can begin after M04.
+
+## 2026-12-15 — M05 locally verified
+
+- Added five deterministic layouts with a bounded force computation. The workbench offers search, edge weight thresholds, component and ego views, node color and size mappings, legends, label controls, and sortable node and edge tables. Layouts preserve graph topology.
+- On Linux, `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (125 tests), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (6 tests), `npm run build`, `npm run test:e2e` (10 tests), and `git diff --check` exited 0.
+- Reviewed the Chromium capture at a 1280 × 900 viewport after preserving mapped colors and sizes for selected nodes. Chromium on Linux rendered 37 frames over 603.7 ms with a maximum gap of 16.8 ms during the force layout test on 240 nodes and 449 edges. A six-worker run exceeded the frame-gap budget under local contention. The browser suite now runs with two workers. This fixture verifies responsiveness at the documented force workload.
+- Next, verify Ubuntu and Windows on the M05 implementation commit. M06 SQLite storage and migrations are in progress.

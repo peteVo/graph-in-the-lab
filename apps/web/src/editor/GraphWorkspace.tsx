@@ -1,10 +1,18 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import GraphCanvas from "./GraphCanvas";
+import GraphExplore, { type LayoutMethod } from "./GraphExplore";
 import GraphFiles from "./GraphFiles";
 import GraphGenerator from "./GraphGenerator";
 import GraphInspector, { type EdgeDraft } from "./GraphInspector";
 import GraphTables from "./GraphTables";
 import { exampleGraph } from "./example";
+import { requestLayout } from "./api";
+import {
+  appearance,
+  exploreGraph,
+  initialExploration,
+  type Exploration,
+} from "./exploration";
 import {
   addNode,
   blankGraph,
@@ -32,6 +40,9 @@ export default function GraphWorkspace() {
   const [fit, setFit] = useState(0);
   const [tool, setTool] = useState<WorkspaceTool | null>(null);
   const [preview, setPreview] = useState<Graph | null>(null);
+  const [explore, setExplore] = useState(false);
+  const [filter, setFilter] = useState<Exploration>(initialExploration);
+  const [layoutBusy, setLayoutBusy] = useState(false);
   const generatorButton = useRef<HTMLButtonElement>(null);
   const filesButton = useRef<HTMLButtonElement>(null);
   const selection =
@@ -45,9 +56,21 @@ export default function GraphWorkspace() {
     (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
   );
   const opening = busy === "opening";
-  const editingUnavailable = opening || tool !== null;
-  const visibleGraph = preview ?? graph;
-  const visibleSelection = tool ? null : selection;
+  const editingUnavailable = opening || tool !== null || layoutBusy;
+  const filtered = useMemo(() => exploreGraph(graph, filter), [graph, filter]);
+  const displayedAppearance = useMemo(
+    () => appearance(graph, filter),
+    [graph, filter],
+  );
+  const visibleGraph = tool ? (preview ?? graph) : filtered;
+  const visibleSelection =
+    !tool &&
+    (selection?.kind === "node"
+      ? visibleGraph.nodes.some(({ id }) => id === selection.id)
+      : selection?.kind === "edge" &&
+        visibleGraph.edges.some(({ id }) => id === selection.id))
+      ? selection
+      : null;
   const example = !active && graph.attributes.example === "synthetic";
   const revision = active
     ? `Revision ${active.revision}`
@@ -89,7 +112,27 @@ export default function GraphWorkspace() {
     setPicked(null);
     setConnection(null);
     setView("canvas");
+    setFilter(initialExploration);
     closeTool();
+  }
+
+  async function applyLayout(method: LayoutMethod, seed: number) {
+    if (editingUnavailable || busy) return;
+    setLayoutBusy(true);
+    workspace.setIssue(null);
+    try {
+      const { positions } = await requestLayout({ graph, method, seed });
+      workspace.apply({ ...graph, positions });
+      setFit((value) => value + 1);
+    } catch (error) {
+      workspace.setIssue(
+        error instanceof Error
+          ? error.message
+          : "The layout could not be calculated.",
+      );
+    } finally {
+      setLayoutBusy(false);
+    }
   }
 
   function createNode(position?: Position) {
@@ -154,8 +197,8 @@ export default function GraphWorkspace() {
   }
 
   function remove() {
-    if (!selection || editingUnavailable) return;
-    workspace.apply(removeSelection(graph, selection));
+    if (!visibleSelection || editingUnavailable) return;
+    workspace.apply(removeSelection(graph, visibleSelection));
     setConnection(null);
     setPicked(null);
   }
@@ -216,7 +259,7 @@ export default function GraphWorkspace() {
             type="button"
             className="primary"
             onClick={startBlank}
-            disabled={Boolean(busy)}
+            disabled={Boolean(busy) || layoutBusy}
           >
             New graph
           </button>
@@ -234,7 +277,7 @@ export default function GraphWorkspace() {
                       active?.id === summary.id ? "page" : undefined
                     }
                     className="library-graph"
-                    disabled={Boolean(busy)}
+                    disabled={Boolean(busy) || layoutBusy}
                     onClick={() =>
                       void workspace
                         .open(summary.id)
@@ -257,7 +300,7 @@ export default function GraphWorkspace() {
             type="button"
             className="library-graph"
             onClick={startExample}
-            disabled={Boolean(busy)}
+            disabled={Boolean(busy) || layoutBusy}
           >
             Two communities
           </button>
@@ -285,6 +328,7 @@ export default function GraphWorkspace() {
             onClick={() => void workspace.save()}
             disabled={
               tool !== null ||
+              layoutBusy ||
               workspace.initializing ||
               Boolean(busy) ||
               Boolean(active && !workspace.dirty)
@@ -321,7 +365,7 @@ export default function GraphWorkspace() {
                   tool === "generator" ? "generator-panel" : undefined
                 }
                 onClick={() => toggleTool("generator")}
-                disabled={Boolean(busy)}
+                disabled={Boolean(busy) || layoutBusy}
               >
                 Generate
               </button>
@@ -331,9 +375,20 @@ export default function GraphWorkspace() {
                 aria-expanded={tool === "files"}
                 aria-controls={tool === "files" ? "graph-files" : undefined}
                 onClick={() => toggleTool("files")}
-                disabled={Boolean(busy)}
+                disabled={Boolean(busy) || layoutBusy}
               >
                 Graph files
+              </button>
+              <button
+                type="button"
+                aria-expanded={explore && !tool}
+                aria-controls={
+                  explore && !tool ? "graph-exploration" : undefined
+                }
+                disabled={Boolean(busy) || layoutBusy || tool !== null}
+                onClick={() => setExplore(!explore)}
+              >
+                Explore
               </button>
             </div>
           </div>
@@ -417,6 +472,12 @@ export default function GraphWorkspace() {
           >
             <GraphCanvas
               graph={visibleGraph}
+              appearance={tool ? undefined : displayedAppearance}
+              emptyMessage={
+                !tool && graph.nodes.length > 0 && !visibleGraph.nodes.length
+                  ? "No nodes match these filters"
+                  : undefined
+              }
               connecting={Boolean(connection)}
               disabled={editingUnavailable}
               fitToken={`${workspace.view}:${fit}`}
@@ -461,21 +522,40 @@ export default function GraphWorkspace() {
           <span>
             {visibleGraph.settings.weighted ? "Weighted" : "Unweighted"}
           </span>
+          {!tool &&
+            (filtered.nodes.length !== graph.nodes.length ||
+              filtered.edges.length !== graph.edges.length) && (
+              <span>
+                Filtered from {graph.nodes.length} nodes and{" "}
+                {graph.edges.length} edges
+              </span>
+            )}
         </footer>
       </section>
 
-      <GraphInspector
-        graph={visibleGraph}
-        selection={visibleSelection}
-        connection={connection}
-        disabled={editingUnavailable}
-        onGraphChange={workspace.apply}
-        onSettingsChange={applySettings}
-        onConnectionChange={setConnection}
-        onConnect={() => connection && connect(connection)}
-        onCancelConnect={() => setConnection(null)}
-        onRemove={remove}
-      />
+      {explore && !tool ? (
+        <GraphExplore
+          graph={graph}
+          selection={visibleSelection}
+          settings={filter}
+          busy={layoutBusy || Boolean(busy)}
+          onChange={setFilter}
+          onLayout={(method, seed) => void applyLayout(method, seed)}
+        />
+      ) : (
+        <GraphInspector
+          graph={preview ?? graph}
+          selection={visibleSelection}
+          connection={connection}
+          disabled={editingUnavailable}
+          onGraphChange={workspace.apply}
+          onSettingsChange={applySettings}
+          onConnectionChange={setConnection}
+          onConnect={() => connection && connect(connection)}
+          onCancelConnect={() => setConnection(null)}
+          onRemove={remove}
+        />
+      )}
     </main>
   );
 }

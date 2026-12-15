@@ -10,6 +10,7 @@ from backend.generator_api import router as generator_router
 from backend.graph_api import router
 from backend.graph_io_api import router as graph_io_router
 from backend.graph_store import GraphNotFound, GraphStore, RevisionConflict
+from backend.layout_api import router as layout_router
 
 
 class Health(BaseModel):
@@ -59,6 +60,7 @@ def create_app() -> FastAPI:
     application.include_router(router)
     application.include_router(generator_router)
     application.include_router(graph_io_router)
+    application.include_router(layout_router)
     application.add_exception_handler(GraphNotFound, graph_not_found)
     application.add_exception_handler(RevisionConflict, revision_conflict)
     application.add_exception_handler(RequestValidationError, invalid_request)

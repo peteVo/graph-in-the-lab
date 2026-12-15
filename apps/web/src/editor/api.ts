@@ -8,6 +8,8 @@ import type {
   PreviewGeneratorResponse,
   PreviewGraphFileData,
   PreviewGraphFileResponse,
+  PreviewLayoutData,
+  PreviewLayoutResponse,
 } from "@graph-in-the-lab/contracts";
 import type { Graph } from "./graph";
 
@@ -25,6 +27,13 @@ function description(response: Response, body: unknown): string {
     }
   }
   return `The local API returned HTTP ${response.status}.`;
+}
+
+export function requestLayout(model: PreviewLayoutData["body"]) {
+  return request<PreviewLayoutResponse>("/api/layouts/preview", {
+    ...jsonOptions("POST", model),
+    signal: AbortSignal.timeout(20_000),
+  });
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {

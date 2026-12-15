@@ -652,6 +652,45 @@ export type ImportRequest = {
 };
 
 /**
+ * LayoutPreviewRequest
+ *
+ * Graph and deterministic method selection for an unsaved layout preview.
+ */
+export type LayoutPreviewRequest = {
+    graph: GraphInput;
+    /**
+     * Method
+     */
+    method: 'circular' | 'grid' | 'force_directed' | 'hierarchical' | 'community';
+    /**
+     * Seed
+     */
+    seed?: number;
+};
+
+/**
+ * LayoutPreviewResponse
+ *
+ * A complete position map keyed by the input graph's stable node IDs.
+ */
+export type LayoutPreviewResponse = {
+    /**
+     * Method
+     */
+    method: 'circular' | 'grid' | 'force_directed' | 'hierarchical' | 'community';
+    /**
+     * Positions
+     */
+    positions: {
+        [key: string]: Position;
+    };
+    /**
+     * Seed
+     */
+    seed: number;
+};
+
+/**
  * Node
  */
 export type NodeInput = {
@@ -1174,3 +1213,32 @@ export type GetHealthResponses = {
 };
 
 export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
+
+export type PreviewLayoutData = {
+    body: LayoutPreviewRequest;
+    path?: never;
+    query?: never;
+    url: '/api/layouts/preview';
+};
+
+export type PreviewLayoutErrors = {
+    /**
+     * Layout capacity exceeded
+     */
+    400: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PreviewLayoutError = PreviewLayoutErrors[keyof PreviewLayoutErrors];
+
+export type PreviewLayoutResponses = {
+    /**
+     * Successful Response
+     */
+    200: LayoutPreviewResponse;
+};
+
+export type PreviewLayoutResponse = PreviewLayoutResponses[keyof PreviewLayoutResponses];

@@ -11,6 +11,55 @@ type Props = {
 const coordinate = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
 const rowsPerPage = 50;
 
+type Sort = { key: string; direction: "ascending" | "descending" } | null;
+
+function sortRows<T>(
+  rows: T[],
+  sort: Sort,
+  read: (row: T, key: string) => string | number,
+) {
+  if (!sort) return rows;
+  return [...rows].sort((a, b) => {
+    const left = read(a, sort.key);
+    const right = read(b, sort.key);
+    const comparison =
+      typeof left === "number" && typeof right === "number"
+        ? left - right
+        : String(left).localeCompare(String(right));
+    return sort.direction === "ascending" ? comparison : -comparison;
+  });
+}
+
+function SortHeader({
+  label,
+  field,
+  sort,
+  onSort,
+}: {
+  label: string;
+  field: string;
+  sort: Sort;
+  onSort: (sort: Sort) => void;
+}) {
+  const direction = sort?.key === field ? sort.direction : undefined;
+  return (
+    <th scope="col" aria-sort={direction}>
+      <button
+        type="button"
+        className="table-sort"
+        onClick={() =>
+          onSort({
+            key: field,
+            direction: direction === "ascending" ? "descending" : "ascending",
+          })
+        }
+      >
+        {label}
+      </button>
+    </th>
+  );
+}
+
 function pageOf(index: number, count: number) {
   const pages = Math.ceil(count / rowsPerPage);
   const page = Math.min(index, Math.max(0, pages - 1));
@@ -64,11 +113,37 @@ export default function GraphTables({
 }: Props) {
   const [nodePage, setNodePage] = useState(0);
   const [edgePage, setEdgePage] = useState(0);
+  const [nodeSort, setNodeSort] = useState<Sort>(null);
+  const [edgeSort, setEdgeSort] = useState<Sort>(null);
   const nodes = pageOf(nodePage, graph.nodes.length);
   const edges = pageOf(edgePage, graph.edges.length);
   const nodeNames = new Map(
     graph.nodes.map((node) => [node.id, node.label ?? node.id]),
   );
+  const nodeRows = sortRows(
+    graph.nodes.map((node, index) => ({
+      node,
+      position: nodePosition(graph, node, index),
+    })),
+    nodeSort,
+    ({ node, position }, key) => {
+      if (key === "x" || key === "y") return position[key];
+      return key === "label" ? (node.label ?? node.id) : node.id;
+    },
+  );
+  const edgeRows = sortRows(graph.edges, edgeSort, (edge, key) => {
+    if (key === "source" || key === "target")
+      return nodeNames.get(edge[key]) ?? edge[key];
+    return key === "weight" ? (edge.weight ?? 0) : edge.id;
+  });
+  const sortNodes = (sort: Sort) => {
+    setNodeSort(sort);
+    setNodePage(0);
+  };
+  const sortEdges = (sort: Sort) => {
+    setEdgeSort(sort);
+    setEdgePage(0);
+  };
   return (
     <div className="graph-tables">
       <div className="table-section">
@@ -78,21 +153,36 @@ export default function GraphTables({
             <table aria-labelledby="nodes-table-heading">
               <thead>
                 <tr>
-                  <th scope="col">Label</th>
-                  <th scope="col">ID</th>
-                  <th scope="col">X</th>
-                  <th scope="col">Y</th>
+                  <SortHeader
+                    label="Label"
+                    field="label"
+                    sort={nodeSort}
+                    onSort={sortNodes}
+                  />
+                  <SortHeader
+                    label="ID"
+                    field="id"
+                    sort={nodeSort}
+                    onSort={sortNodes}
+                  />
+                  <SortHeader
+                    label="X"
+                    field="x"
+                    sort={nodeSort}
+                    onSort={sortNodes}
+                  />
+                  <SortHeader
+                    label="Y"
+                    field="y"
+                    sort={nodeSort}
+                    onSort={sortNodes}
+                  />
                 </tr>
               </thead>
               <tbody>
-                {graph.nodes
+                {nodeRows
                   .slice(nodes.start, nodes.end)
-                  .map((node, index) => {
-                    const position = nodePosition(
-                      graph,
-                      node,
-                      nodes.start + index,
-                    );
+                  .map(({ node, position }) => {
                     const selected =
                       selection?.kind === "node" && selection.id === node.id;
                     return (
@@ -142,18 +232,36 @@ export default function GraphTables({
             <table aria-labelledby="edges-table-heading">
               <thead>
                 <tr>
-                  <th scope="col">ID</th>
-                  <th scope="col">
-                    {graph.settings.directed ? "Source" : "Endpoint A"}
-                  </th>
-                  <th scope="col">
-                    {graph.settings.directed ? "Target" : "Endpoint B"}
-                  </th>
-                  {graph.settings.weighted && <th scope="col">Weight</th>}
+                  <SortHeader
+                    label="ID"
+                    field="id"
+                    sort={edgeSort}
+                    onSort={sortEdges}
+                  />
+                  <SortHeader
+                    label={graph.settings.directed ? "Source" : "Endpoint A"}
+                    field="source"
+                    sort={edgeSort}
+                    onSort={sortEdges}
+                  />
+                  <SortHeader
+                    label={graph.settings.directed ? "Target" : "Endpoint B"}
+                    field="target"
+                    sort={edgeSort}
+                    onSort={sortEdges}
+                  />
+                  {graph.settings.weighted && (
+                    <SortHeader
+                      label="Weight"
+                      field="weight"
+                      sort={edgeSort}
+                      onSort={sortEdges}
+                    />
+                  )}
                 </tr>
               </thead>
               <tbody>
-                {graph.edges.slice(edges.start, edges.end).map((edge) => {
+                {edgeRows.slice(edges.start, edges.end).map((edge) => {
                   const selected =
                     selection?.kind === "edge" && selection.id === edge.id;
                   return (

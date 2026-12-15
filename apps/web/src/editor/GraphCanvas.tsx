@@ -14,11 +14,15 @@ import {
   type Selection,
 } from "./graph";
 
-type VisualNode = Position & { label: string; color: string };
+import type { Appearance } from "./exploration";
+
+type VisualNode = Position & { label: string; color: string; size: number };
 type VisualEdge = { label: string; head: "arrow" | "none" };
 type Renderer = Sigma<VisualNode, VisualEdge>;
 
 type Props = {
+  appearance?: Appearance;
+  emptyMessage?: string;
   graph: Graph;
   connecting: boolean;
   disabled: boolean;
@@ -121,7 +125,7 @@ function zoom(renderer: Renderer, direction: "in" | "out") {
 }
 
 export default function GraphCanvas(props: Props) {
-  const { graph, selection, fitToken } = props;
+  const { graph, selection, fitToken, appearance } = props;
   const groups =
     graph.attributes.example === "synthetic"
       ? new Set(graph.nodes.map((node) => sampleGroup(node.attributes.group)))
@@ -190,11 +194,20 @@ export default function GraphCanvas(props: Props) {
                   labelColor: "#213d3b",
                   labelSize: 13,
                   labelPosition: "below",
-                  size: 10,
+                  size: { attribute: "size" },
                 },
                 {
                   whenState: "isHighlighted",
-                  then: { color: "#18453d", size: 14, depth: "topNodes" },
+                  then: {
+                    depth: "topNodes",
+                    backdropVisibility: "visible",
+                    backdropArea: "node",
+                    backdropPadding: 3,
+                    backdropColor: "#f7fbf9",
+                    backdropBorderColor: "#18453d",
+                    backdropBorderWidth: 2,
+                    backdropShadowBlur: 0,
+                  },
                 },
               ],
               edges: [
@@ -277,16 +290,19 @@ export default function GraphCanvas(props: Props) {
       visual.addNode(node.id, {
         x: position.x / scale,
         y: position.y / scale,
-        label: node.label || node.id,
+        label: appearance?.labels === false ? "" : node.label || node.id,
+        size: appearance?.sizes.get(node.id) ?? 10,
         color:
-          graph.attributes.example === "synthetic"
+          appearance?.colors.get(node.id) ??
+          (graph.attributes.example === "synthetic"
             ? sampleColors[sampleGroup(node.attributes.group)]
-            : sampleColors.west,
+            : sampleColors.west),
       });
     });
     for (const edge of graph.edges) {
       const data: VisualEdge = {
-        label: edge.weight?.toString() ?? "",
+        label:
+          appearance?.weights === false ? "" : (edge.weight?.toString() ?? ""),
         head: graph.settings.directed ? "arrow" : "none",
       };
       if (graph.settings.directed)
@@ -305,7 +321,7 @@ export default function GraphCanvas(props: Props) {
     } else {
       renderer.refresh();
     }
-  }, [renderer, graph, fitToken]);
+  }, [renderer, graph, fitToken, appearance]);
 
   useEffect(() => {
     if (!renderer) return;
@@ -378,7 +394,26 @@ export default function GraphCanvas(props: Props) {
         Arrow keys pan the graph. Plus and minus zoom. Zero fits the graph. Use
         Data table to select and edit nodes and edges with the keyboard.
       </p>
-      {renderer && groups && groups.size > 0 && (
+      {renderer && appearance?.legend && (
+        <div
+          className="canvas-legend"
+          role="group"
+          aria-label="Node color legend"
+        >
+          <strong>{appearance.legend.title}</strong>
+          {appearance.legend.entries.map(({ label, color }) => (
+            <span className="legend-key" key={label}>
+              <span
+                className="legend-dot"
+                style={{ backgroundColor: color }}
+                aria-hidden="true"
+              />
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
+      {renderer && !appearance?.legend && groups && groups.size > 0 && (
         <div
           className="canvas-legend"
           role="group"
@@ -411,9 +446,14 @@ export default function GraphCanvas(props: Props) {
       {!unavailable && !props.graph.nodes.length && (
         <div className="canvas-notice" aria-hidden="true">
           <strong>
-            {props.disabled ? "This graph has no nodes" : "Start with a node"}
+            {props.emptyMessage ??
+              (props.disabled
+                ? "This graph has no nodes"
+                : "Start with a node")}
           </strong>
-          {!props.disabled && <p>Use Add node or double-click the canvas.</p>}
+          {!props.disabled && !props.emptyMessage && (
+            <p>Use Add node or double-click the canvas.</p>
+          )}
         </div>
       )}
       <div

@@ -480,6 +480,10 @@ button.danger:hover {
   background-size: 22px 22px;
 }
 
+.sigma-stage {
+  bottom: 4rem;
+}
+
 .sigma-stage:focus-visible {
   outline-offset: -3px;
   z-index: 1;
@@ -768,6 +772,38 @@ tr[data-selected="true"] {
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: left;
+}
+
+.table-sort {
+  padding: 0.1rem 0.2rem;
+  min-height: 1.65rem;
+  white-space: normal;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+th[aria-sort] .table-sort {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+th[aria-sort] .table-sort::after {
+  display: inline-block;
+  margin-inline-start: 0.25rem;
+  border: 0.25rem solid transparent;
+  content: "";
+}
+
+th[aria-sort="ascending"] .table-sort::after {
+  border-bottom-color: currentColor;
+  transform: translateY(-0.15rem);
+}
+
+th[aria-sort="descending"] .table-sort::after {
+  border-top-color: currentColor;
+  transform: translateY(0.1rem);
 }
 
 .numeric {

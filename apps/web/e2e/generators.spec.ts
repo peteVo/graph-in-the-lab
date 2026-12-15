@@ -87,7 +87,7 @@ test("preview a seeded graph, compare a repeat, and save it from the editor", as
   await page.getByRole("button", { name: "Data table" }).click();
   const edgeTable = page.getByRole("table", { name: "Edges" });
   await expect(edgeTable.getByRole("row")).toHaveCount(11);
-  await expect(edgeTable.getByRole("button")).toHaveCount(0);
+  await expect(edgeTable.locator("tbody").getByRole("button")).toHaveCount(0);
   await generator.getByRole("button", { name: "Use this graph" }).click();
   await expect(generator).toHaveCount(0);
   await expect(

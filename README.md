@@ -26,6 +26,8 @@ Use **Generate** to choose a [network family](docs/NETWORK-GENERATORS.md), set t
 
 Use **Graph files** to [import and export graphs](docs/GRAPH-FILES.md), including mapped CSV, Graph JSON, GraphML, GEXF and plain lists.
 
+Use **Explore** to apply a [graph layout](docs/GRAPH-LAYOUTS.md), filter nodes and edges, or map node color and size. Select a node in the canvas or data table to show its component or ego network. Select a table column heading to sort it.
+
 ## Verify a checkout
 
 ```sh
