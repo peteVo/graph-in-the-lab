@@ -92,3 +92,8 @@
 - On Linux, `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (125 tests), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (6 tests), `npm run build`, `npm run test:e2e` (10 tests), and `git diff --check` exited 0.
 - Reviewed the Chromium capture at a 1280 × 900 viewport after preserving mapped colors and sizes for selected nodes. Chromium on Linux rendered 37 frames over 603.7 ms with a maximum gap of 16.8 ms during the force layout test on 240 nodes and 449 edges. A six-worker run exceeded the frame-gap budget under local contention. The browser suite now runs with two workers. This fixture verifies responsiveness at the documented force workload.
 - Next, verify Ubuntu and Windows on the M05 implementation commit. M06 SQLite storage and migrations are in progress.
+
+## 2026-12-15 — M05 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49570094119) passed on Ubuntu 24.04 and Windows 2025 for `7bf28938c63ea8e1be6f56adba4a3dfa873c0b6c`.
+- M06 project persistence, migration, autosave and recovery are next. M08 analytics can begin independently with M05 verified.

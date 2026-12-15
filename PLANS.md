@@ -24,11 +24,11 @@ Gate: invariants and seeded golden tests; empirical degree/density checks with j
 Depends: M01. CSV edge/node lists with column mapping, JSON, GraphML, GEXF, adjacency/edge lists; graph validation, encoding, duplicate handling, preview and error diagnostics. Export graph, attributes and optional positions.
 Gate: lossless supported-format round trips, malformed/oversize input tests and clear incompatibility warnings.
 
-### M05 — Layouts and visual exploration (IN PROGRESS)
+### M05 — Layouts and visual exploration (DONE)
 Depends: M02,M03. Force-directed, circular, grid, hierarchical and community layouts; size/color mappings, legends, labels, search, filters, ego networks, component selection, directed/weighted display, table sorting.
 Gate: deterministic layout option, no frozen UI on benchmark fixtures, keyboard alternatives and visual regression.
 
-### M06 — Persistence and project workspace (TODO)
+### M06 — Persistence and project workspace (IN PROGRESS)
 Depends: M01,M04. SQLite-backed projects, revisions, metadata, saved views, autosave, recovery, backups, import/export portable project bundle, migrations, recent projects.
 Gate: restart recovery, migrations, corrupt-file and backup restore tests; no silent data loss.
 
