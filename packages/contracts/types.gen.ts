@@ -491,6 +491,74 @@ export type Diagnostic = {
 };
 
 /**
+ * DiffusionSettings
+ */
+export type DiffusionSettingsInput = {
+    /**
+     * Coupling
+     */
+    coupling?: number;
+    /**
+     * Excluded
+     */
+    excluded?: Array<string>;
+    /**
+     * Initial
+     */
+    initial: Array<string>;
+    /**
+     * Model
+     */
+    model: 'cascade' | 'threshold' | 'walk' | 'opinion' | 'phase';
+    /**
+     * Probability
+     */
+    probability?: number;
+    /**
+     * Self Weight
+     */
+    self_weight?: number;
+    /**
+     * Threshold
+     */
+    threshold?: number;
+};
+
+/**
+ * DiffusionSettings
+ */
+export type DiffusionSettingsOutput = {
+    /**
+     * Coupling
+     */
+    coupling: number;
+    /**
+     * Excluded
+     */
+    excluded: Array<string>;
+    /**
+     * Initial
+     */
+    initial: Array<string>;
+    /**
+     * Model
+     */
+    model: 'cascade' | 'threshold' | 'walk' | 'opinion' | 'phase';
+    /**
+     * Probability
+     */
+    probability: number;
+    /**
+     * Self Weight
+     */
+    self_weight: number;
+    /**
+     * Threshold
+     */
+    threshold: number;
+};
+
+/**
  * Distances
  */
 export type Distances = {
@@ -1577,7 +1645,7 @@ export type SimulationSettingsInput = {
     /**
      * Process
      */
-    process: TokenWalkSettingsInput | CompartmentSettingsInput;
+    process: TokenWalkSettingsInput | CompartmentSettingsInput | DiffusionSettingsInput;
     /**
      * Seed
      */
@@ -1599,7 +1667,7 @@ export type SimulationSettingsOutput = {
     /**
      * Process
      */
-    process: TokenWalkSettingsOutput | CompartmentSettingsOutput;
+    process: TokenWalkSettingsOutput | CompartmentSettingsOutput | DiffusionSettingsOutput;
     /**
      * Seed
      */

@@ -40,6 +40,8 @@ Open **Simulate** to [run a seeded token walk](docs/SIMULATION-ENGINE.md). Choos
 
 The **Model** menu also offers [SI, SIS, SIR and SEIR classroom simulations](docs/COMPARTMENT-MODELS.md). Choose initial states, contact assumptions and optional interventions. The timeline links each stored graph state to its compartment counts. These illustrative parameters have no clinical interpretation.
 
+For [diffusion and collective dynamics](docs/DIFFUSION.md), try an independent cascade, a linear threshold, a random walk, opinion averaging or phase synchronization. Select initial nodes and optionally exclude others, then replay each update on the original graph.
+
 ## Verify a checkout
 
 ```sh

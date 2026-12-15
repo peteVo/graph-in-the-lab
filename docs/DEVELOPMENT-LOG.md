@@ -191,3 +191,16 @@
 - On Linux, `npm run check:env`, `uv lock --check`, `uv sync --locked --offline`, `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (186 passed, optional Leiden skipped), `uv run --locked --extra leiden pytest tests/test_structure.py -k optional_leiden` (1 passed), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (9 passed), `npm run build` and `git diff --check` exited 0. The Starlette test-client deprecation warning remains.
 - `npm run test:e2e -- compartments.spec.ts simulation.spec.ts` passed 3 tests. `npm run test:e2e` passed all 19 after the chart changed to discrete steps. Reviewed the 1366 pixel capture showing the SEIR time series and initial intervention. The browser verified three exposed nodes at tick one, four recovered at the end and correct state after reopening.
 - Next, verify Ubuntu and Windows on M12. The M13 method guide is in progress independently.
+
+## 2026-12-15 — M12 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49635867784) passed on Ubuntu 24.04 and Windows 2025 at `83f2715390110a9bcccebf9818a4fe845ecda2f1`, including optional Leiden and Chromium.
+- Continue M13 with replay of diffusion and collective dynamics. M14 robustness can also use M08 and M11.
+
+## 2026-12-15 — M13 locally verified
+
+- Implemented independent cascade, fixed linear threshold, random walks, DeGroot opinion averaging and a discrete phase synchronization model. Each supports selected initial nodes and optional exclusions. The methods guide defines synchronous updates, direction, neighborhood projection, threshold equality and isolate conventions.
+- `uv run --locked pytest tests/test_diffusion.py --tb=short` passed 11 tests. These cover one-attempt activation, threshold zero and equality, multiple walkers co-locating at a sink, oscillation and consensus, a two-oscillator calculation, exclusions and recovery of all five processes from JSON checkpoints.
+- The initial `npm run test:e2e -- diffusion.spec.ts` selector timed out on a multi-select whose label included option text. The browser snapshot identified the accessible listbox name. The corrected test passed. Reviewed its cascade screenshot, including three newly active nodes and the excluded bridge. The full suite also exercised the three remaining model forms and replay metrics.
+- On Linux, `npm run check:env`, `uv lock --check`, `uv sync --locked --offline`, `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (197 passed, optional Leiden skipped), `uv run --locked --extra leiden pytest tests/test_structure.py -k optional_leiden` (1 passed), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (10 passed), `npm run build`, `git diff --check` and `npm run test:e2e` (21 passed) exited 0. Starlette still emits its test-client deprecation warning.
+- Next, verify Ubuntu and Windows for M13. M14 starts with a separate methods guide covering removal orders, recovery and denominators.

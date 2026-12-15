@@ -21,6 +21,13 @@ import {
   CompartmentReport,
   compartmentInput,
 } from "./CompartmentControls";
+import {
+  DiffusionControls,
+  DiffusionReport,
+  diffusionInput,
+  diffusionModels,
+  isDiffusion,
+} from "./DiffusionControls";
 import type { CanvasTheme } from "./useWorkbenchTheme";
 import type { Graph } from "./graph";
 import type { SimulationReplay } from "./simulationReplay";
@@ -32,6 +39,7 @@ const models: Record<Model, string> = {
   sis: "SIS",
   sir: "SIR",
   seir: "SEIR",
+  ...diffusionModels,
 };
 
 type ReplayProps = {
@@ -205,6 +213,8 @@ function RunDetails({
             </>
           )}
         </>
+      ) : "initial" in process ? (
+        frame && <DiffusionReport process={process} frame={frame} />
       ) : (
         frame && (
           <CompartmentReport
@@ -530,7 +540,7 @@ export default function GraphSimulation({
           </button>
         </div>
       </header>
-      {displayed !== "token_walk" && (
+      {displayed !== "token_walk" && !isDiffusion(displayed) && (
         <p className="analytics-notice">
           Synthetic classroom model · One step is one model tick. Probabilities
           are illustrative, with no clinical interpretation.
@@ -565,8 +575,9 @@ export default function GraphSimulation({
                       mode: model === "token_walk" ? mode : "step",
                       transitions: Number(fields.get("transitions")),
                       seed: Number(fields.get("seed")),
-                      process:
-                        model !== "token_walk"
+                      process: isDiffusion(model)
+                        ? diffusionInput(model, fields)
+                        : model !== "token_walk"
                           ? compartmentInput(model, fields)
                           : {
                               model: "token_walk",
@@ -632,6 +643,8 @@ export default function GraphSimulation({
                       />
                     </label>
                   </>
+                ) : isDiffusion(model) ? (
+                  <DiffusionControls model={model} graph={graph} />
                 ) : (
                   <CompartmentControls model={model} graph={graph} />
                 )}

@@ -1068,6 +1068,157 @@
         "title": "Diagnostic",
         "type": "object"
       },
+      "DiffusionSettings-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "coupling": {
+            "default": 0.25,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Coupling",
+            "type": "number"
+          },
+          "excluded": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Excluded",
+            "type": "array"
+          },
+          "initial": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Initial",
+            "type": "array"
+          },
+          "model": {
+            "enum": [
+              "cascade",
+              "threshold",
+              "walk",
+              "opinion",
+              "phase"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "probability": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Probability",
+            "type": "number"
+          },
+          "self_weight": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Self Weight",
+            "type": "number"
+          },
+          "threshold": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "initial"
+        ],
+        "title": "DiffusionSettings",
+        "type": "object"
+      },
+      "DiffusionSettings-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "coupling": {
+            "default": 0.25,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Coupling",
+            "type": "number"
+          },
+          "excluded": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Excluded",
+            "type": "array"
+          },
+          "initial": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Initial",
+            "type": "array"
+          },
+          "model": {
+            "enum": [
+              "cascade",
+              "threshold",
+              "walk",
+              "opinion",
+              "phase"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "probability": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Probability",
+            "type": "number"
+          },
+          "self_weight": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Self Weight",
+            "type": "number"
+          },
+          "threshold": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "initial",
+          "excluded",
+          "probability",
+          "threshold",
+          "self_weight",
+          "coupling"
+        ],
+        "title": "DiffusionSettings",
+        "type": "object"
+      },
       "Distances": {
         "additionalProperties": false,
         "properties": {
@@ -3204,6 +3355,9 @@
               },
               {
                 "$ref": "#/components/schemas/CompartmentSettings-Input"
+              },
+              {
+                "$ref": "#/components/schemas/DiffusionSettings-Input"
               }
             ],
             "title": "Process"
@@ -3248,6 +3402,9 @@
               },
               {
                 "$ref": "#/components/schemas/CompartmentSettings-Output"
+              },
+              {
+                "$ref": "#/components/schemas/DiffusionSettings-Output"
               }
             ],
             "title": "Process"

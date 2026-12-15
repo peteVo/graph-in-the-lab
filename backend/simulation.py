@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import Field, model_validator
 
 from backend.compartments import Compartments, CompartmentSettings
+from backend.diffusion import Diffusion, DiffusionSettings
 from backend.graph import EntityId, Graph, GraphModel
 from backend.simulation_types import (
     Process,
@@ -40,7 +41,7 @@ class SimulationSettings(GraphModel):
     mode: SimulationMode = "step"
     seed: int = Field(default=1, ge=0, le=2**31 - 1)
     transitions: int = Field(default=100, ge=1, le=1_000)
-    process: TokenWalkSettings | CompartmentSettings
+    process: TokenWalkSettings | CompartmentSettings | DiffusionSettings
 
 
 class SimulationRequest(GraphModel):
@@ -171,6 +172,8 @@ def build_simulation(graph: Graph, settings: SimulationSettings) -> SimulationEn
         raise SimulationError(
             "Reduce the number of nodes or transitions to fit the run budget."
         )
+    if isinstance(settings.process, DiffusionSettings):
+        return SimulationEngine(Diffusion(graph, settings.process), settings)
     if isinstance(settings.process, CompartmentSettings):
         return SimulationEngine(
             Compartments(graph, settings.process, settings.seed), settings

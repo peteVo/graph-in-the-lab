@@ -38,6 +38,61 @@ export function simulationAppearance(
   const colors = new Map<string, string>();
   const colorLabels = new Map<string, string>();
   const sizes = new Map<string, number>();
+  if ("participants" in frame.metrics) {
+    const entries = new Map<string, string>();
+    const phase = "coherence" in frame.metrics;
+    for (const [id, node] of Object.entries(frame.states)) {
+      let label: string;
+      let color: string;
+      let mark: string;
+      let size: number;
+      if (node.excluded) {
+        label = "Excluded";
+        color = graphPalette[theme].other;
+        mark = "×";
+        size = 6;
+      } else if (typeof node.value === "number") {
+        const fraction = phase ? node.value / (Math.PI / 2) : node.value;
+        const level = fraction < 1 / 3 ? 0 : fraction < 2 / 3 ? 1 : 2;
+        label = ["Lower third", "Middle third", "Upper third"][level];
+        color = category[[2, 0, 1][level]];
+        mark = node.value.toFixed(2);
+        size = 8 + 6 * fraction;
+      } else if (typeof node.walkers === "number") {
+        label = node.walkers ? "Occupied" : "Empty";
+        color = node.walkers ? category[0] : dot;
+        mark = String(node.walkers);
+        size = node.walkers ? 14 : 7;
+      } else {
+        label = node.new ? "Newly active" : node.active ? "Active" : "Inactive";
+        color = node.new ? category[1] : node.active ? category[0] : dot;
+        mark = node.new ? "New" : node.active ? "On" : "Off";
+        size = node.new ? 15 : node.active ? 11 : 8;
+      }
+      entries.set(label, color);
+      colors.set(id, color);
+      colorLabels.set(id, mark);
+      sizes.set(id, size);
+    }
+    const title = phase
+      ? "Radians (0–π/2)"
+      : "opinion_range" in frame.metrics
+        ? "Opinion (0–1)"
+        : "walkers" in frame.metrics
+          ? "Walkers"
+          : "Activation";
+    return {
+      colors,
+      colorLabels,
+      sizes,
+      labels: true,
+      weights: false,
+      legend: {
+        title,
+        entries: Array.from(entries, ([label, color]) => ({ label, color })),
+      },
+    };
+  }
   if ("new_cases" in frame.metrics) {
     const palette = compartmentColors(theme);
     for (const [id, node] of Object.entries(frame.states)) {

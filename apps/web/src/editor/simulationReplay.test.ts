@@ -40,3 +40,37 @@ test("compartment replay labels isolated nodes and uses the plotted state colors
     ]);
   }
 });
+
+test("diffusion replay preserves excluded nodes and distinguishes low and high values", () => {
+  const base = { time: 1, step: 1, events: [] };
+  const opinion = simulationAppearance(
+    {
+      ...base,
+      states: { a: { value: 0 }, b: { value: 1 }, c: { excluded: true } },
+      metrics: { participants: 2, opinion_range: 1 },
+    },
+    "dark",
+  );
+  expect(opinion?.colorLabels?.get("c")).toBe("×");
+  expect(opinion?.colors.get("a")).not.toBe(opinion?.colors.get("b"));
+  expect(opinion?.legend?.title).toBe("Opinion (0–1)");
+  const phase = simulationAppearance(
+    {
+      ...base,
+      states: { a: { value: Math.PI / 2 } },
+      metrics: { participants: 1, coherence: 1 },
+    },
+    "light",
+  );
+  expect(phase?.colorLabels?.get("a")).toBe("1.57");
+  const walk = simulationAppearance(
+    {
+      ...base,
+      states: { a: { walkers: 3 } },
+      metrics: { participants: 1, walkers: 3 },
+    },
+    "light",
+  );
+  expect(walk?.legend?.title).toBe("Walkers");
+  expect(walk?.colorLabels?.get("a")).toBe("3");
+});
