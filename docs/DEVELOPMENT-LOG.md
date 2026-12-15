@@ -109,3 +109,8 @@
 
 - The [implementation CI run](https://github.com/peteVo/graph-in-the-lab/actions/runs/49572454316) on `5e7019a27bd096f8dc73e41a372dbd96e4d8d576` passed the Ubuntu project workflow. The existing force-layout benchmark reached a 1,549.9 ms frame gap during a two-worker browser run and failed its 600 ms limit.
 - Configured one browser worker to isolate the SwiftShader benchmark from concurrent pages. `npm run format:check`, `git diff --check` and `npm run test:e2e` passed locally. Chromium passed all 11 tests. The benchmark recorded 38 frames over 860.7 ms with a 266.7 ms maximum gap under the existing 600 ms limit. The implementation run passed on Windows. The follow-up commit still needs CI verification on both platforms.
+
+## 2026-12-15 — M06 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49573459466) passed on Ubuntu 24.04 and Windows 2025 for `d491c6b31a497e12a99462f6ecd7307a863725ff`. Both jobs passed the isolated Chromium regression, including the project workflow and force-layout benchmark.
+- M07 is next. M08's independent core analytics, typed API and workbench panel are integrated locally and still need browser verification.

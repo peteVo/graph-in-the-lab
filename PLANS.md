@@ -28,17 +28,17 @@ Gate: lossless supported-format round trips, malformed/oversize input tests and 
 Depends: M02,M03. Force-directed, circular, grid, hierarchical and community layouts; size/color mappings, legends, labels, search, filters, ego networks, component selection, directed/weighted display, table sorting.
 Gate: deterministic layout option, no frozen UI on benchmark fixtures, keyboard alternatives and visual regression.
 
-### M06 — Persistence and project workspace (IN PROGRESS)
+### M06 — Persistence and project workspace (DONE)
 Depends: M01,M04. SQLite-backed projects, revisions, metadata, saved views, autosave, recovery, backups, import/export portable project bundle, migrations, recent projects.
 Gate: restart recovery, migrations, corrupt-file and backup restore tests; no silent data loss.
 
-### M07 — Workbench UX and learning shell (TODO)
+### M07 — Workbench UX and learning shell (IN PROGRESS)
 Depends: M02,M05,M06. Cohesive scientific-lab visual identity, light/dark theme, responsive panel layout, command palette, contextual help, onboarding, offline example gallery, accessibility, localization-ready strings.
 Gate: new-user browser journey from blank project to saved graph; keyboard and contrast checks; real features not dummy screens.
 
 ## Phase B — Algorithms and network science
 
-### M08 — Core graph analytics (TODO)
+### M08 — Core graph analytics (IN PROGRESS)
 Depends: M01,M05. Degree distributions, density, connected/strongly connected components, clustering coefficients, assortativity, shortest-path statistics, diameter conventions, triangles, centrality (degree, closeness, betweenness, eigenvector), PageRank; tables and plots.
 Gate: reference graphs and NetworkX/igraph parity where applicable; explicit disconnected/directed/weighted conventions.
 
