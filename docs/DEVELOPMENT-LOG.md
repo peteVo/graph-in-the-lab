@@ -178,3 +178,16 @@
 - Bounded each checkpoint to 16 frames or the first transition to reach a 50 ms computing budget. Each frame remains in SQLite. A failed batch rolls back completely. Claim revocation prevents writes from a cancelled worker. Split the reusable process types out of the engine. Kept the browser assertion and fixture unchanged.
 - `uv run --locked pytest tests/test_simulation.py --tb=short` passed 10 tests. `npm run check:env`, `uv lock --check`, `uv sync --locked --offline`, `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (174 passes, optional Leiden skipped), `uv run --locked --extra leiden pytest tests/test_structure.py -k optional_leiden` (1 pass), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (8 passes), `npm run build`, `git diff --check` and `npm run test:e2e` (18 passes) exited 0 on Linux.
 - M11 remains in progress until both remote jobs pass. The independent M12 model fixtures and controls are outside this commit.
+
+## 2026-12-15 — M11 verified
+
+- [GitHub Actions](https://github.com/peteVo/graph-in-the-lab/actions/runs/49635116451) passed on Ubuntu 24.04 and Windows 2025 for `13f336d24342242879cf15c79f9866f27469a7fe`. Both jobs passed the unchanged 104-transition Chromium check and optional Leiden step.
+- M12 integrates the classroom models and their synchronous state histories. M13 can use the same verified simulation engine.
+
+## 2026-12-15 — M12 locally verified
+
+- Implemented synchronous SI, SIS, SIR and SEIR with fixed tick durations, network and weighted contact rules, a homogeneous mixing reference, disjoint starting states and static random or degree-prioritized vaccination and isolation. The workbench links node colors and a state table to an interactive timeline and a step plot. The methods guide defines the synthetic assumptions and limitations.
+- `uv run --locked pytest tests/test_compartments.py --tb=short` passed 12 tests. Four directed-chain trajectories matched exact states. Zero transmission, reinfection timing, fractional weights, homogeneous mixing, seeded intervention repeatability and population conservation passed. A 512-seed parallel-edge fixture landed within five binomial standard errors of 0.75. These tests cover the educational model only.
+- On Linux, `npm run check:env`, `uv lock --check`, `uv sync --locked --offline`, `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy`, `uv run --locked pytest --tb=short` (186 passed, optional Leiden skipped), `uv run --locked --extra leiden pytest tests/test_structure.py -k optional_leiden` (1 passed), `npm run contracts:check`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (9 passed), `npm run build` and `git diff --check` exited 0. The Starlette test-client deprecation warning remains.
+- `npm run test:e2e -- compartments.spec.ts simulation.spec.ts` passed 3 tests. `npm run test:e2e` passed all 19 after the chart changed to discrete steps. Reviewed the 1366 pixel capture showing the SEIR time series and initial intervention. The browser verified three exposed nodes at tick one, four recovered at the end and correct state after reopening.
+- Next, verify Ubuntu and Windows on M12. The M13 method guide is in progress independently.

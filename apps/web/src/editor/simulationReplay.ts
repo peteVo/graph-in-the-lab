@@ -10,6 +10,25 @@ export type SimulationReplay = {
   frame: SimulationFrame | undefined;
 };
 
+export const compartmentNames: Record<string, string> = {
+  S: "Susceptible",
+  E: "Exposed",
+  I: "Infectious",
+  R: "Recovered",
+  V: "Vaccinated",
+};
+
+export function compartmentColors(theme: CanvasTheme): Record<string, string> {
+  const { category, dot } = graphPalette[theme];
+  return {
+    S: dot,
+    E: category[4],
+    I: category[1],
+    R: category[0],
+    V: category[2],
+  };
+}
+
 export function simulationAppearance(
   frame: SimulationFrame | undefined,
   theme: CanvasTheme,
@@ -19,6 +38,31 @@ export function simulationAppearance(
   const colors = new Map<string, string>();
   const colorLabels = new Map<string, string>();
   const sizes = new Map<string, number>();
+  if ("new_cases" in frame.metrics) {
+    const palette = compartmentColors(theme);
+    for (const [id, node] of Object.entries(frame.states)) {
+      const key = String(node.state);
+      colors.set(id, palette[key]);
+      colorLabels.set(id, key + (node.isolated ? "*" : ""));
+      sizes.set(id, key === "I" ? 14 : 10);
+    }
+    return {
+      colors,
+      colorLabels,
+      sizes,
+      labels: true,
+      weights: false,
+      legend: {
+        title: "State",
+        entries: Object.entries(compartmentNames)
+          .filter(([key]) => frame.metrics[key] > 0)
+          .map(([key, name]) => ({
+            label: key + " · " + name,
+            color: palette[key],
+          })),
+      },
+    };
+  }
   for (const [id, state] of Object.entries(frame.states)) {
     const count = Number(state.tokens);
     colors.set(id, count ? category[0] : dot);

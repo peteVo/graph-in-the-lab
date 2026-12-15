@@ -38,6 +38,8 @@ Open **Structure** to compare seeded community partitions, color the canvas, exp
 
 Open **Simulate** to [run a seeded token walk](docs/SIMULATION-ENGINE.md). Choose a source node and an update rule. Replay the timeline or reopen a saved run to inspect its original graph, parameters and node states.
 
+The **Model** menu also offers [SI, SIS, SIR and SEIR classroom simulations](docs/COMPARTMENT-MODELS.md). Choose initial states, contact assumptions and optional interventions. The timeline links each stored graph state to its compartment counts. These illustrative parameters have no clinical interpretation.
+
 ## Verify a checkout
 
 ```sh

@@ -553,6 +553,175 @@
         "title": "CommunityPartition",
         "type": "object"
       },
+      "CompartmentSettings-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "contacts": {
+            "default": "network",
+            "enum": [
+              "network",
+              "weighted",
+              "mixing"
+            ],
+            "title": "Contacts",
+            "type": "string"
+          },
+          "exposed": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Exposed",
+            "type": "array"
+          },
+          "exposed_ticks": {
+            "default": 1,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Exposed Ticks",
+            "type": "integer"
+          },
+          "infectious": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Infectious",
+            "type": "array"
+          },
+          "infectious_ticks": {
+            "default": 2,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Infectious Ticks",
+            "type": "integer"
+          },
+          "isolation": {
+            "$ref": "#/components/schemas/Intervention-Input"
+          },
+          "model": {
+            "enum": [
+              "si",
+              "sis",
+              "sir",
+              "seir"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "probability": {
+            "default": 0.25,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Probability",
+            "type": "number"
+          },
+          "vaccination": {
+            "$ref": "#/components/schemas/Intervention-Input"
+          }
+        },
+        "required": [
+          "model",
+          "infectious"
+        ],
+        "title": "CompartmentSettings",
+        "type": "object"
+      },
+      "CompartmentSettings-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "contacts": {
+            "default": "network",
+            "enum": [
+              "network",
+              "weighted",
+              "mixing"
+            ],
+            "title": "Contacts",
+            "type": "string"
+          },
+          "exposed": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Exposed",
+            "type": "array"
+          },
+          "exposed_ticks": {
+            "default": 1,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Exposed Ticks",
+            "type": "integer"
+          },
+          "infectious": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Infectious",
+            "type": "array"
+          },
+          "infectious_ticks": {
+            "default": 2,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Infectious Ticks",
+            "type": "integer"
+          },
+          "isolation": {
+            "$ref": "#/components/schemas/Intervention-Output"
+          },
+          "model": {
+            "enum": [
+              "si",
+              "sis",
+              "sir",
+              "seir"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "probability": {
+            "default": 0.25,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Probability",
+            "type": "number"
+          },
+          "vaccination": {
+            "$ref": "#/components/schemas/Intervention-Output"
+          }
+        },
+        "required": [
+          "model",
+          "infectious",
+          "exposed",
+          "probability",
+          "infectious_ticks",
+          "exposed_ticks",
+          "contacts",
+          "vaccination",
+          "isolation"
+        ],
+        "title": "CompartmentSettings",
+        "type": "object"
+      },
       "Complete": {
         "additionalProperties": false,
         "properties": {
@@ -2062,6 +2231,56 @@
         "title": "ImportRequest",
         "type": "object"
       },
+      "Intervention-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 0,
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "strategy": {
+            "default": "random",
+            "enum": [
+              "random",
+              "degree"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          }
+        },
+        "title": "Intervention",
+        "type": "object"
+      },
+      "Intervention-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 0,
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "strategy": {
+            "default": "random",
+            "enum": [
+              "random",
+              "degree"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strategy",
+          "count"
+        ],
+        "title": "Intervention",
+        "type": "object"
+      },
       "LayoutPreviewRequest": {
         "additionalProperties": false,
         "description": "Graph and deterministic method selection for an unsaved layout preview.",
@@ -2979,7 +3198,15 @@
             "type": "string"
           },
           "process": {
-            "$ref": "#/components/schemas/TokenWalkSettings-Input"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TokenWalkSettings-Input"
+              },
+              {
+                "$ref": "#/components/schemas/CompartmentSettings-Input"
+              }
+            ],
+            "title": "Process"
           },
           "seed": {
             "default": 1,
@@ -3015,7 +3242,15 @@
             "type": "string"
           },
           "process": {
-            "$ref": "#/components/schemas/TokenWalkSettings-Output"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TokenWalkSettings-Output"
+              },
+              {
+                "$ref": "#/components/schemas/CompartmentSettings-Output"
+              }
+            ],
+            "title": "Process"
           },
           "seed": {
             "default": 1,

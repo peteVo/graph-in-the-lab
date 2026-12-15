@@ -16,10 +16,26 @@ import {
   simulationStatus,
   type RunAction,
 } from "./api";
+import {
+  CompartmentControls,
+  CompartmentReport,
+  compartmentInput,
+} from "./CompartmentControls";
+import type { CanvasTheme } from "./useWorkbenchTheme";
 import type { Graph } from "./graph";
 import type { SimulationReplay } from "./simulationReplay";
 
+type Model = NonNullable<SimulationRequest["settings"]["process"]["model"]>;
+const models: Record<Model, string> = {
+  token_walk: "Token walk",
+  si: "SI",
+  sis: "SIS",
+  sir: "SIR",
+  seir: "SEIR",
+};
+
 type ReplayProps = {
+  theme: CanvasTheme;
   onReplay: (value: SimulationReplay | null) => void;
   details: HTMLElement | null;
 };
@@ -86,7 +102,10 @@ function RunHistory({
               disabled={disabled}
               onClick={() => open(run.id)}
             >
-              <span>{run.manifest.graph_name}</span>
+              <span>
+                {run.manifest.graph_name} ·{" "}
+                {models[run.manifest.settings.process.model]}
+              </span>
               <small>
                 Seed {run.manifest.settings.seed} · {run.status}
               </small>
@@ -120,7 +139,11 @@ function RunHistory({
 function RunDetails({
   run,
   frame,
+  frames,
+  theme,
 }: {
+  frames: SimulationFrame[];
+  theme: CanvasTheme;
   run: SimulationSummary;
   frame: SimulationFrame | undefined;
 }) {
@@ -134,49 +157,63 @@ function RunDetails({
           : "Draft snapshot"}{" "}
         · Seed {seed}
       </p>
-      <p>
-        {process.tokens} tokens from {process.source} ·{" "}
-        {mode === "step" ? "Synchronous" : "Event driven"}
-      </p>
-      {frame && (
+      {process.model === "token_walk" ? (
         <>
-          <dl className="analytics-summary" aria-label="Frame metrics">
-            <div>
-              <dt>Model time</dt>
-              <dd>{frame.time}</dd>
-            </div>
-            <div>
-              <dt>Total tokens</dt>
-              <dd>{frame.metrics.total_tokens}</dd>
-            </div>
-            <div>
-              <dt>Occupied nodes</dt>
-              <dd>{frame.metrics.occupied_nodes}</dd>
-            </div>
-            <div>
-              <dt>Moves this step</dt>
-              <dd>{frame.metrics.moves}</dd>
-            </div>
-          </dl>
-          <div className="structure-scroll">
-            <table aria-label="Tokens by node">
-              <thead>
-                <tr>
-                  <th>Node</th>
-                  <th>Tokens</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(frame.states).map(([id, state]) => (
-                  <tr key={id}>
-                    <th scope="row">{id}</th>
-                    <td>{state.tokens}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {" "}
+          <p>
+            {process.tokens} tokens from {process.source} ·{" "}
+            {mode === "step" ? "Synchronous" : "Event driven"}
+          </p>
+          {frame && (
+            <>
+              <dl className="analytics-summary" aria-label="Frame metrics">
+                <div>
+                  <dt>Model time</dt>
+                  <dd>{frame.time}</dd>
+                </div>
+                <div>
+                  <dt>Total tokens</dt>
+                  <dd>{frame.metrics.total_tokens}</dd>
+                </div>
+                <div>
+                  <dt>Occupied nodes</dt>
+                  <dd>{frame.metrics.occupied_nodes}</dd>
+                </div>
+                <div>
+                  <dt>Moves this step</dt>
+                  <dd>{frame.metrics.moves}</dd>
+                </div>
+              </dl>
+              <div className="structure-scroll">
+                <table aria-label="Tokens by node">
+                  <thead>
+                    <tr>
+                      <th>Node</th>
+                      <th>Tokens</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(frame.states).map(([id, state]) => (
+                      <tr key={id}>
+                        <th scope="row">{id}</th>
+                        <td>{state.tokens}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </>
+      ) : (
+        frame && (
+          <CompartmentReport
+            process={process}
+            frames={frames}
+            frame={frame}
+            theme={theme}
+          />
+        )
       )}
       <details className="structure-section">
         <summary>Run record</summary>
@@ -210,6 +247,7 @@ function RunDetails({
 
 function Playback({
   initial,
+  theme,
   details,
   onReplay,
 }: ReplayProps & { initial: SimulationRun }) {
@@ -422,13 +460,18 @@ function Playback({
           </label>
         </div>
       )}
-      {details && createPortal(<RunDetails run={run} frame={frame} />, details)}
+      {details &&
+        createPortal(
+          <RunDetails run={run} frame={frame} frames={frames} theme={theme} />,
+          details,
+        )}
     </>
   );
 }
 
 export default function GraphSimulation({
   graph,
+  theme,
   project,
   details,
   onReplay,
@@ -439,6 +482,7 @@ export default function GraphSimulation({
   close: () => void;
 }) {
   const [run, setRun] = useState<SimulationRun | null>(null);
+  const [model, setModel] = useState<Model>("token_walk");
   const [mode, setMode] = useState<"step" | "event">("step");
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState("");
@@ -462,6 +506,7 @@ export default function GraphSimulation({
       if (!controller.signal.aborted) setBusy(false);
     }
   }
+  const displayed = run?.manifest.settings.process.model ?? model;
   const supported =
     graph.nodes.length > 0 &&
     graph.nodes.length <= 500 &&
@@ -473,7 +518,7 @@ export default function GraphSimulation({
       aria-labelledby="simulation-title"
     >
       <header className="project-header">
-        <h3 id="simulation-title">Token walk</h3>
+        <h3 id="simulation-title">{models[displayed]}</h3>
         <div className="button-pair">
           {run && (
             <button type="button" onClick={() => setRun(null)}>
@@ -485,8 +530,19 @@ export default function GraphSimulation({
           </button>
         </div>
       </header>
+      {displayed !== "token_walk" && (
+        <p className="analytics-notice">
+          Synthetic classroom model · One step is one model tick. Probabilities
+          are illustrative, with no clinical interpretation.
+        </p>
+      )}
       {run ? (
-        <Playback initial={run} details={details} onReplay={onReplay} />
+        <Playback
+          theme={theme}
+          initial={run}
+          details={details}
+          onReplay={onReplay}
+        />
       ) : (
         <>
           {!supported && (
@@ -506,53 +562,79 @@ export default function GraphSimulation({
                     ...(project ? { project } : { graph }),
                     start_paused: fields.has("paused"),
                     settings: {
-                      mode,
+                      mode: model === "token_walk" ? mode : "step",
                       transitions: Number(fields.get("transitions")),
                       seed: Number(fields.get("seed")),
-                      process: {
-                        model: "token_walk",
-                        source: String(fields.get("source")),
-                        tokens: Number(fields.get("tokens")),
-                      },
+                      process:
+                        model !== "token_walk"
+                          ? compartmentInput(model, fields)
+                          : {
+                              model: "token_walk",
+                              source: String(fields.get("source")),
+                              tokens: Number(fields.get("tokens")),
+                            },
                     },
                   });
                 }}
               >
                 <label className="edit-field">
-                  <span>Update rule</span>
+                  <span>Model</span>
                   <select
-                    value={mode}
+                    value={model}
                     onChange={(event) =>
-                      setMode(
-                        event.currentTarget.value === "step" ? "step" : "event",
-                      )
+                      setModel(event.currentTarget.value as Model)
                     }
                   >
-                    <option value="step">Synchronous</option>
-                    <option value="event">Event driven</option>
-                  </select>
-                </label>
-                <label className="edit-field">
-                  <span>Source node</span>
-                  <select name="source" required>
-                    {graph.nodes.map(({ id, label }) => (
-                      <option key={id} value={id}>
-                        {label ? `${label} (${id})` : id}
+                    {Object.entries(models).map(([key, name]) => (
+                      <option key={key} value={key}>
+                        {name}
                       </option>
                     ))}
                   </select>
                 </label>
-                <label className="edit-field">
-                  <span>Tokens</span>
-                  <input
-                    type="number"
-                    name="tokens"
-                    required
-                    min={1}
-                    max={10000}
-                    defaultValue={10}
-                  />
-                </label>
+                {model === "token_walk" ? (
+                  <>
+                    <label className="edit-field">
+                      <span>Update rule</span>
+                      <select
+                        value={mode}
+                        onChange={(event) =>
+                          setMode(
+                            event.currentTarget.value === "step"
+                              ? "step"
+                              : "event",
+                          )
+                        }
+                      >
+                        <option value="step">Synchronous</option>
+                        <option value="event">Event driven</option>
+                      </select>
+                    </label>
+                    <label className="edit-field">
+                      <span>Source node</span>
+                      <select name="source" required>
+                        {graph.nodes.map(({ id, label }) => (
+                          <option key={id} value={id}>
+                            {label ? `${label} (${id})` : id}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="edit-field">
+                      <span>Tokens</span>
+                      <input
+                        type="number"
+                        name="tokens"
+                        required
+                        min={1}
+                        max={10000}
+                        defaultValue={10}
+                      />
+                    </label>
+                  </>
+                ) : (
+                  <CompartmentControls model={model} graph={graph} />
+                )}
                 <label className="edit-field">
                   <span>Transitions</span>
                   <input
@@ -585,12 +667,14 @@ export default function GraphSimulation({
                   Run simulation
                 </button>
               </form>
-              <p className="analytics-notice">
-                {mode === "step"
-                  ? "Each occupied node with an outgoing link sends one token per tick."
-                  : "One randomly chosen eligible node sends a token per event. The run ends when no moves remain."}{" "}
-                Neighbors have equal chances. Edge weights are ignored.
-              </p>
+              {model === "token_walk" && (
+                <p className="analytics-notice">
+                  {mode === "step"
+                    ? "Each occupied node with an outgoing link sends one token per tick."
+                    : "One randomly chosen eligible node sends a token per event. The run ends when no moves remain."}{" "}
+                  Neighbors have equal chances. Edge weights are ignored.
+                </p>
+              )}
             </>
           )}
           {details &&

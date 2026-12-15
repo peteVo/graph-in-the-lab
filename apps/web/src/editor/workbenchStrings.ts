@@ -22,7 +22,7 @@ export const workbenchText = {
   explore: "Explore graph layouts and filters",
   analytics: "Analyze the graph",
   algorithms: "Animate a graph algorithm",
-  simulation: "Simulate and replay a token walk",
+  simulation: "Simulate a token walk or compartment model",
   structure: "Analyze communities and structure",
   project: "Open project settings",
   examples: "Examples",

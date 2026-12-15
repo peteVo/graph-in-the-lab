@@ -268,6 +268,78 @@ export type CommunityPartition = {
 };
 
 /**
+ * CompartmentSettings
+ */
+export type CompartmentSettingsInput = {
+    /**
+     * Contacts
+     */
+    contacts?: 'network' | 'weighted' | 'mixing';
+    /**
+     * Exposed
+     */
+    exposed?: Array<string>;
+    /**
+     * Exposed Ticks
+     */
+    exposed_ticks?: number;
+    /**
+     * Infectious
+     */
+    infectious: Array<string>;
+    /**
+     * Infectious Ticks
+     */
+    infectious_ticks?: number;
+    isolation?: InterventionInput;
+    /**
+     * Model
+     */
+    model: 'si' | 'sis' | 'sir' | 'seir';
+    /**
+     * Probability
+     */
+    probability?: number;
+    vaccination?: InterventionInput;
+};
+
+/**
+ * CompartmentSettings
+ */
+export type CompartmentSettingsOutput = {
+    /**
+     * Contacts
+     */
+    contacts: 'network' | 'weighted' | 'mixing';
+    /**
+     * Exposed
+     */
+    exposed: Array<string>;
+    /**
+     * Exposed Ticks
+     */
+    exposed_ticks: number;
+    /**
+     * Infectious
+     */
+    infectious: Array<string>;
+    /**
+     * Infectious Ticks
+     */
+    infectious_ticks: number;
+    isolation: InterventionOutput;
+    /**
+     * Model
+     */
+    model: 'si' | 'sis' | 'sir' | 'seir';
+    /**
+     * Probability
+     */
+    probability: number;
+    vaccination: InterventionOutput;
+};
+
+/**
  * Complete
  */
 export type Complete = {
@@ -989,6 +1061,34 @@ export type ImportRequest = {
 };
 
 /**
+ * Intervention
+ */
+export type InterventionInput = {
+    /**
+     * Count
+     */
+    count?: number;
+    /**
+     * Strategy
+     */
+    strategy?: 'random' | 'degree';
+};
+
+/**
+ * Intervention
+ */
+export type InterventionOutput = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Strategy
+     */
+    strategy: 'random' | 'degree';
+};
+
+/**
  * LayoutPreviewRequest
  *
  * Graph and deterministic method selection for an unsaved layout preview.
@@ -1474,7 +1574,10 @@ export type SimulationSettingsInput = {
      * Mode
      */
     mode?: 'step' | 'event';
-    process: TokenWalkSettingsInput;
+    /**
+     * Process
+     */
+    process: TokenWalkSettingsInput | CompartmentSettingsInput;
     /**
      * Seed
      */
@@ -1493,7 +1596,10 @@ export type SimulationSettingsOutput = {
      * Mode
      */
     mode: 'step' | 'event';
-    process: TokenWalkSettingsOutput;
+    /**
+     * Process
+     */
+    process: TokenWalkSettingsOutput | CompartmentSettingsOutput;
     /**
      * Seed
      */

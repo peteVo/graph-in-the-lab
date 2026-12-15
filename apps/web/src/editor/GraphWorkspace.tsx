@@ -801,6 +801,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         )}
         {simulationOpen && (
           <GraphSimulation
+            theme={theme}
             graph={graph}
             project={workspace.dirty ? null : active}
             details={playbackDetails}

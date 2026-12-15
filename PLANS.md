@@ -50,11 +50,11 @@ Gate: each supported algorithm has known-answer and animation replay tests; reje
 Depends: M08. Louvain, label propagation, optional Leiden, modularity, community comparison, k-core, bridges, articulation points, motifs and bipartite structure; color groups and export membership.
 Gate: planted-community tests with stochastic tolerances and reproducible seeds; handle degenerate networks.
 
-### M11 — Simulation engine (IN PROGRESS)
+### M11 — Simulation engine (DONE)
 Depends: M01,M06. Generic time-step/event engine, seed handling, state snapshots, playback, progress, pause/cancel, bounded jobs, timeline and metrics. Separate simulation core from UI; record parameter and graph revisions.
 Gate: known deterministic toy process, cancellation, replay, state conservation when applicable and persisted run recovery.
 
-### M12 — Epidemic models (TODO)
+### M12 — Epidemic models (IN PROGRESS)
 Depends: M03,M11. SI, SIS, SIR, SEIR on network edges; homogeneous-mixing reference, infectious period, initial conditions, weighted-contact assumptions, vaccination, isolation, random and degree-targeted strategies; animated infection and time series.
 Gate: no impossible states, zero-transmission and recovery limits, mass balance, seeded stochastic repetitions; clearly distinguish model parameters from real-world estimates.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M10 are done. M11 is in progress. M12–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M11 are done. M12 is in progress. M13–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
