@@ -1,4 +1,6 @@
 import type {
+  ExperimentReport,
+  ReportOptionsInput,
   ExperimentDesignInput,
   ExperimentEntry,
   ExperimentRecord,
@@ -344,5 +346,19 @@ export function controlExperiment(
   return request<ExperimentRecord>(
     `${experimentsURL}/${encodeURIComponent(id)}/actions/${action}`,
     { method: "POST", signal },
+  );
+}
+
+export function experimentReport(
+  id: string,
+  options: ReportOptionsInput,
+  signal: AbortSignal,
+) {
+  return request<ExperimentReport>(
+    `${experimentsURL}/${encodeURIComponent(id)}/report`,
+    {
+      ...jsonOptions("POST", options),
+      signal,
+    },
   );
 }

@@ -1,8 +1,9 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 
+from backend.experiment_statistics import ExperimentReport, ReportOptions, report
 from backend.experiment_store import (
     ExperimentEntry,
     ExperimentPreview,
@@ -60,3 +61,19 @@ def control(
     result = ExperimentStore(runner.store).action(experiment_id, action)
     runner.wake()
     return result
+
+
+@router.post(
+    "/{experiment_id}/report",
+    operation_id="experimentReport",
+    max_body_size=1024,
+    responses={400: {"model": APIError, "description": "Invalid comparison"}},
+)
+def statistics(
+    experiment_id: UUID, options: ReportOptions, runner: Worker
+) -> ExperimentReport:
+    record = ExperimentStore(runner.store).read(experiment_id)
+    try:
+        return report(record, options)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error

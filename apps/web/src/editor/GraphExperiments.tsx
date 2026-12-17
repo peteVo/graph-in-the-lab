@@ -14,6 +14,7 @@ import {
   type RunAction,
 } from "./api";
 import { readDesign, families, strategies } from "./experimentDesign";
+import ExperimentStatistics from "./ExperimentStatistics";
 import ExperimentForm from "./ExperimentForm";
 
 function message(error: unknown) {
@@ -257,6 +258,7 @@ export default function GraphExperiments({
   record: ExperimentRecord | null;
   setRecord: (record: ExperimentRecord | null) => void;
 }) {
+  const [showReport, setShowReport] = useState(false);
   const [draft, setDraft] = useState<ExperimentPreview | null>(null);
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -309,6 +311,7 @@ export default function GraphExperiments({
       if (!request.signal.aborted) {
         if ("results" in result) {
           setRecord(result);
+          setShowReport(false);
           setPaused(false);
           setDraft(null);
         } else setDraft(result);
@@ -459,12 +462,28 @@ export default function GraphExperiments({
               : "Largest share uses the original node count."}{" "}
             {record && "Only completed runs have endpoints."}
           </p>
-          <RunTable
-            preview={preview}
-            record={record}
-            busy={disabled}
-            open={open}
-          />
+          {record && completed === record.results.length && (
+            <>
+              <button
+                type="button"
+                aria-expanded={showReport}
+                onClick={() => setShowReport(!showReport)}
+              >
+                {showReport ? "Show runs" : "Compare results"}
+              </button>
+              {showReport && (
+                <ExperimentStatistics key={record.id} record={record} />
+              )}
+            </>
+          )}
+          {(!showReport || !record) && (
+            <RunTable
+              preview={preview}
+              record={record}
+              busy={disabled}
+              open={open}
+            />
+          )}
         </>
       )}
     </div>

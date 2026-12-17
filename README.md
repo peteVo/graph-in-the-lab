@@ -46,6 +46,8 @@ Choose **Robustness** in **Simulate** to [remove and restore nodes or edges](doc
 
 Open **Experiments** to [compare generated networks](docs/EXPERIMENTS.md) using the robustness or classroom SIR template. Preview the grid and seeds, run the batch, inspect individual replays or rerun a saved plan.
 
+After an experiment finishes, choose **Compare results** to [inspect endpoint distributions, compare effects and estimate uncertainty](docs/EXPERIMENT-STATISTICS.md). Change the reference cell or switch from t intervals to a seeded percentile bootstrap.
+
 ## Verify a checkout
 
 ```sh

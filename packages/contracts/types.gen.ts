@@ -272,6 +272,38 @@ export type Cell = {
 };
 
 /**
+ * CellSummary
+ */
+export type CellSummary = {
+    cell: Cell;
+    interval: Interval | null;
+    /**
+     * Mean
+     */
+    mean: number;
+    /**
+     * Median
+     */
+    median: number;
+    /**
+     * N
+     */
+    n: number;
+    /**
+     * Sd
+     */
+    sd: number | null;
+    /**
+     * Se
+     */
+    se: number | null;
+    /**
+     * Values
+     */
+    values: Array<number>;
+};
+
+/**
  * CommunityPartition
  */
 export type CommunityPartition = {
@@ -287,6 +319,45 @@ export type CommunityPartition = {
      * Modularity
      */
     modularity: number | null;
+};
+
+/**
+ * Comparison
+ */
+export type Comparison = {
+    /**
+     * Adjusted P
+     */
+    adjusted_p: number | null;
+    /**
+     * Degrees Of Freedom
+     */
+    degrees_of_freedom: number | null;
+    /**
+     * Effect
+     */
+    effect: number;
+    /**
+     * Index
+     */
+    index: number;
+    interval: Interval | null;
+    /**
+     * Method
+     */
+    method: 'paired' | 'welch';
+    /**
+     * P Value
+     */
+    p_value: number | null;
+    /**
+     * Se
+     */
+    se: number | null;
+    /**
+     * Statistic
+     */
+    statistic: number | null;
 };
 
 /**
@@ -942,6 +1013,37 @@ export type ExperimentRecord = {
 };
 
 /**
+ * ExperimentReport
+ */
+export type ExperimentReport = {
+    /**
+     * Cells
+     */
+    cells: Array<CellSummary>;
+    /**
+     * Comparisons
+     */
+    comparisons: Array<Comparison>;
+    options: ReportOptionsOutput;
+    /**
+     * Pair Count
+     */
+    pair_count: number;
+    /**
+     * Plan Sha256
+     */
+    plan_sha256: string;
+    /**
+     * Seed
+     */
+    seed: number;
+    /**
+     * Version
+     */
+    version: string;
+};
+
+/**
  * ExperimentRequest
  */
 export type ExperimentRequest = {
@@ -1341,6 +1443,20 @@ export type ImportRequest = {
 };
 
 /**
+ * Interval
+ */
+export type Interval = {
+    /**
+     * High
+     */
+    high: number;
+    /**
+     * Low
+     */
+    low: number;
+};
+
+/**
  * Intervention
  */
 export type InterventionInput = {
@@ -1719,6 +1835,34 @@ export type ReplaceGraph = {
      */
     expected_revision: number;
     graph: GraphInput;
+};
+
+/**
+ * ReportOptions
+ */
+export type ReportOptionsInput = {
+    /**
+     * Reference
+     */
+    reference?: number;
+    /**
+     * Resamples
+     */
+    resamples?: 0 | 1000 | 5000;
+};
+
+/**
+ * ReportOptions
+ */
+export type ReportOptionsOutput = {
+    /**
+     * Reference
+     */
+    reference: number;
+    /**
+     * Resamples
+     */
+    resamples: 0 | 1000 | 5000;
 };
 
 /**
@@ -2775,6 +2919,52 @@ export type ControlExperimentResponses = {
 };
 
 export type ControlExperimentResponse = ControlExperimentResponses[keyof ControlExperimentResponses];
+
+export type ExperimentReportData = {
+    body: ReportOptionsInput;
+    path: {
+        /**
+         * Experiment Id
+         */
+        experiment_id: string;
+    };
+    query?: never;
+    url: '/api/experiments/{experiment_id}/report';
+};
+
+export type ExperimentReportErrors = {
+    /**
+     * Invalid comparison
+     */
+    400: ApiError;
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type ExperimentReportError = ExperimentReportErrors[keyof ExperimentReportErrors];
+
+export type ExperimentReportResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExperimentReport;
+};
+
+export type ExperimentReportResponse = ExperimentReportResponses[keyof ExperimentReportResponses];
 
 export type PreviewGeneratorData = {
     /**

@@ -18,3 +18,7 @@ Scientific core must be callable without web or UI. API validates input, creates
 Graph contract: stable IDs, edge keys, graph type, attributes, positions separate from topology; preserve directedness, weight units and missing values. Explicit capability checks per algorithm. Experiments refer to graph revision, method/version, parameters, seeds, environment and output hashes. Random streams derived per replicate, not reused accidentally.
 Default local API binds loopback, no telemetry or remote writes. External data adapters are opt-in and cacheable. No arbitrary code execution from imported projects. Limit uploads, jobs and resource usage. Tauri manages sidecar without requiring users to install Python for verified packaged core mode; optional ML may need separately documented installation.
 CPU-first baseline: ordinary laptop, benchmark hardware disclosed. GPU optional, no fabricated acceleration. Keep frontend responsive and report memory/time tradeoffs.
+
+## Statistical calculations
+
+The API computes experiment summaries from saved endpoints. [NumPy 2.4.3](https://pypi.org/project/numpy/2.4.3/) supplies bounded resampling and quantiles. [SciPy 1.17.1](https://pypi.org/project/scipy/1.17.1/) supplies the Student t distribution and inverse CDF. The lockfile includes CPython 3.14 wheels for x86-64 Linux and Windows. Both projects publish permissive licenses. Distribution builds must retain bundled dependency notices, including the native numerical libraries shipped in their wheels.

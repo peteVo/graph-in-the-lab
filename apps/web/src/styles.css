@@ -1583,3 +1583,34 @@ th[aria-sort="descending"] .table-sort::after {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
+
+.experiment-statistics h4 {
+  font-size: 0.94rem;
+  margin: 1.2rem 0 0.4rem;
+}
+.experiment-statistics .edit-field select {
+  max-width: 100%;
+}
+.experiment-statistics .experiment-table {
+  max-height: 30rem;
+}
+.experiment-statistics :is(td, th) {
+  padding: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.experiment-statistics td {
+  text-align: right;
+  white-space: nowrap;
+}
+.experiment-statistics th[scope="row"] {
+  min-width: 9.5rem;
+}
+.distribution {
+  width: 10rem;
+  text-align: left;
+  white-space: normal;
+}
+.distribution summary {
+  cursor: pointer;
+  color: var(--accent);
+}

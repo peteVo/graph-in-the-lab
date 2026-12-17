@@ -559,6 +559,77 @@
         "title": "Cell",
         "type": "object"
       },
+      "CellSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "cell": {
+            "$ref": "#/components/schemas/Cell"
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "median": {
+            "title": "Median",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "sd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sd"
+          },
+          "se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Se"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cell",
+          "values",
+          "n",
+          "mean",
+          "median",
+          "sd",
+          "se",
+          "interval"
+        ],
+        "title": "CellSummary",
+        "type": "object"
+      },
       "CommunityPartition": {
         "additionalProperties": false,
         "properties": {
@@ -599,6 +670,105 @@
           "modularity"
         ],
         "title": "CommunityPartition",
+        "type": "object"
+      },
+      "Comparison": {
+        "additionalProperties": false,
+        "properties": {
+          "adjusted_p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted P"
+          },
+          "degrees_of_freedom": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degrees Of Freedom"
+          },
+          "effect": {
+            "title": "Effect",
+            "type": "number"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "enum": [
+              "paired",
+              "welch"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          },
+          "se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Se"
+          },
+          "statistic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statistic"
+          }
+        },
+        "required": [
+          "index",
+          "method",
+          "effect",
+          "se",
+          "interval",
+          "degrees_of_freedom",
+          "statistic",
+          "p_value",
+          "adjusted_p"
+        ],
+        "title": "Comparison",
         "type": "object"
       },
       "CompartmentSettings-Input": {
@@ -2013,6 +2183,55 @@
         "title": "ExperimentRecord",
         "type": "object"
       },
+      "ExperimentReport": {
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/CellSummary"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/Comparison"
+            },
+            "title": "Comparisons",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ReportOptions-Output"
+          },
+          "pair_count": {
+            "title": "Pair Count",
+            "type": "integer"
+          },
+          "plan_sha256": {
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "plan_sha256",
+          "options",
+          "cells",
+          "comparisons",
+          "pair_count",
+          "seed"
+        ],
+        "title": "ExperimentReport",
+        "type": "object"
+      },
       "ExperimentRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2777,6 +2996,25 @@
         "title": "ImportRequest",
         "type": "object"
       },
+      "Interval": {
+        "additionalProperties": false,
+        "properties": {
+          "high": {
+            "title": "High",
+            "type": "number"
+          },
+          "low": {
+            "title": "Low",
+            "type": "number"
+          }
+        },
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "Interval",
+        "type": "object"
+      },
       "Intervention-Input": {
         "additionalProperties": false,
         "properties": {
@@ -3504,6 +3742,58 @@
           "graph"
         ],
         "title": "ReplaceGraph",
+        "type": "object"
+      },
+      "ReportOptions-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "default": 0,
+            "maximum": 31.0,
+            "minimum": 0.0,
+            "title": "Reference",
+            "type": "integer"
+          },
+          "resamples": {
+            "default": 0,
+            "enum": [
+              0,
+              1000,
+              5000
+            ],
+            "title": "Resamples",
+            "type": "integer"
+          }
+        },
+        "title": "ReportOptions",
+        "type": "object"
+      },
+      "ReportOptions-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "default": 0,
+            "maximum": 31.0,
+            "minimum": 0.0,
+            "title": "Reference",
+            "type": "integer"
+          },
+          "resamples": {
+            "default": 0,
+            "enum": [
+              0,
+              1000,
+              5000
+            ],
+            "title": "Resamples",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reference",
+          "resamples"
+        ],
+        "title": "ReportOptions",
         "type": "object"
       },
       "RobustnessSettings-Input": {
@@ -5526,6 +5816,99 @@
           }
         },
         "summary": "Control",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/experiments/{experiment_id}/report": {
+      "post": {
+        "operationId": "experimentReport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportOptions-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Invalid comparison"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Experiment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or plan conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Statistics",
         "tags": [
           "experiments"
         ]
