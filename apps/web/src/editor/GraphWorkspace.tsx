@@ -73,16 +73,22 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const [panel, setPanel] = useState<WorkspacePanel | null>(null);
   const [preview, setPreview] = useState<Graph | null>(null);
   const [previewGroups, setPreviewGroups] = useState<string[][] | null>(null);
-  const previewAppearance = useMemo(
-    () =>
-      preview && previewGroups
-        ? {
-            ...appearance(preview, initialExploration, theme),
-            ...communityColors(previewGroups, theme),
-          }
-        : undefined,
-    [preview, previewGroups, theme],
-  );
+  const previewAppearance = useMemo(() => {
+    if (!preview || panel !== "biology") return undefined;
+    if (previewGroups)
+      return {
+        ...appearance(preview, initialExploration, theme),
+        ...communityColors(previewGroups, theme),
+      };
+    if (preview.attributes.model === "token-balance-1") {
+      return appearance(
+        preview,
+        { ...initialExploration, color: "kind" },
+        theme,
+      );
+    }
+    return undefined;
+  }, [panel, preview, previewGroups, theme]);
   const [explore, setExplore] = useState(false);
   const [filter, setFilter] = useState<Exploration>(initialExploration);
   const [layoutBusy, setLayoutBusy] = useState(false);

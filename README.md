@@ -56,6 +56,8 @@ For STRING or BioGRID, [explore interactions](docs/PROTEIN-INTERACTIONS.md) to c
 
 Use **Biology → Boolean circuits** to [compare update rules and explore attractors](docs/BOOLEAN-CIRCUITS.md) with two or three fictional switches.
 
+Open **Biology → Pathway balance** to [compare capacity limits in a fictional pathway](docs/TOY-FLUX.md) and see why a connected route can still be infeasible.
+
 ## Verify a checkout
 
 ```sh

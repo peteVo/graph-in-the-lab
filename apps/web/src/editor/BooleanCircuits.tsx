@@ -2,7 +2,8 @@ import type {
   CircuitQueryInput,
   CircuitReport,
 } from "@graph-in-the-lab/contracts";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useModelPreview, type ModelPanelProps } from "./useModelPreview";
 import { download, simulateCircuit } from "./api";
 import type { Graph } from "./graph";
 
@@ -225,62 +226,16 @@ function CircuitResults({
   );
 }
 
-export default function BooleanCircuits({
-  onPreview,
-  onUse,
-}: {
-  onPreview: (graph: Graph | null) => void;
-  onUse: () => void;
-}) {
+export default function BooleanCircuits({ onPreview, onUse }: ModelPanelProps) {
   const [circuit, setCircuit] =
     useState<CircuitQueryInput["circuit"]>("mutual");
   const [update, setUpdate] =
     useState<CircuitQueryInput["update"]>("synchronous");
-  const [report, setReport] = useState<CircuitReport | null>(null);
-  const [issue, setIssue] = useState("");
-  const [pending, setPending] = useState(false);
-  const request = useRef<AbortController | null>(null);
-  useEffect(() => () => request.current?.abort(), []);
+  const { report, issue, pending, clear, run } = useModelPreview(
+    simulateCircuit,
+    onPreview,
+  );
   const letters = circuit === "inputs" ? ["A", "B", "C"] : ["A", "B"];
-  function clear() {
-    request.current?.abort();
-    setIssue("");
-    setPending(false);
-    if (report) {
-      setReport(null);
-      onPreview(null);
-    }
-  }
-  async function run(fields: FormData) {
-    clear();
-    const controller = new AbortController();
-    request.current = controller;
-    setPending(true);
-    try {
-      const data = await simulateCircuit(
-        {
-          circuit,
-          update,
-          initial: String(fields.get("initial")),
-          hold: String(fields.get("hold") || "") || null,
-          steps: Number(fields.get("steps")),
-          seed: Number(fields.get("seed") ?? 1),
-        },
-        controller.signal,
-      );
-      if (!controller.signal.aborted) {
-        setReport(data);
-        onPreview(data.graph);
-      }
-    } catch (error) {
-      if (!controller.signal.aborted)
-        setIssue(
-          error instanceof Error ? error.message : "Could not run the circuit.",
-        );
-    } finally {
-      if (!controller.signal.aborted) setPending(false);
-    }
-  }
   return (
     <>
       <p>
@@ -292,7 +247,15 @@ export default function BooleanCircuits({
         onChange={clear}
         onSubmit={(event) => {
           event.preventDefault();
-          void run(new FormData(event.currentTarget));
+          const fields = new FormData(event.currentTarget);
+          void run({
+            circuit,
+            update,
+            initial: String(fields.get("initial")),
+            hold: String(fields.get("hold") || "") || null,
+            steps: Number(fields.get("steps")),
+            seed: Number(fields.get("seed") ?? 1),
+          });
         }}
       >
         <div className="analytics-controls">

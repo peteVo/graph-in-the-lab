@@ -84,15 +84,15 @@ Gate: execute generated notebook/script in clean environment, compare results wi
 Depends: M04,M06. Optional STRING, BioGRID, Reactome and UniProt adapters, identifier mapping, organism selection, evidence and confidence, caching, rate limits, offline fixtures, source versions and license notices. No mandatory keys; check terms before implementing.
 Gate: mocked contract tests, opt-in live smoke where permitted, meaningful offline and API-failure behavior; no unlicensed datasets committed.
 
-### M19 — Protein interaction workbench (IN PROGRESS)
+### M19 — Protein interaction workbench (DONE)
 Depends: M10,M18. Search/import PPI networks, confidence/evidence filters, protein annotations, hubs, functional clusters, neighborhood exploration, enrichment where legitimate background sets and data available, export.
 Gate: documented fixture analysis; correct identifier/species handling, adjusted p-values where applicable, no causal or clinical claims from associations.
 
-### M20 — Gene regulatory networks (IN PROGRESS)
+### M20 — Gene regulatory networks (DONE)
 Depends: M11,M18. Directed signed edges, activation/inhibition, Boolean network models with synchronous/asynchronous update rules, perturbations, attractor exploration on bounded networks; visualize regulation.
 Gate: small known circuits, seed tests and explicit model assumptions; no unsupported biological inference.
 
-### M21 — Metabolic network exploration (TODO)
+### M21 — Metabolic network exploration (IN PROGRESS)
 Depends: M11,M18. Metabolite/reaction bipartite graphs, stoichiometric representation, directionality and pathway exploration, constrained toy flux analysis (optional COBRApy), perturbation comparison; distinguish topology from chemistry.
 Gate: balanced toy pathway, feasible/infeasible flux fixtures, explain limits and no claim that removing a graph node predicts real physiology.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M18 are done. M19 awaits cross-platform verification. M20 is in progress. M21–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M20 are done. M21 is in progress. M22–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

@@ -1,4 +1,6 @@
 import type {
+  BalanceQuery,
+  BalanceReport,
   CircuitQueryInput,
   CircuitReport,
   InteractionAnalysis,
@@ -413,6 +415,13 @@ export function analyzeInteractions(
 
 export function simulateCircuit(body: CircuitQueryInput, signal: AbortSignal) {
   return request<CircuitReport>("/api/biology/circuits", {
+    ...jsonOptions("POST", body),
+    signal,
+  });
+}
+
+export function compareBalance(body: BalanceQuery, signal: AbortSignal) {
+  return request<BalanceReport>("/api/biology/balance", {
     ...jsonOptions("POST", body),
     signal,
   });

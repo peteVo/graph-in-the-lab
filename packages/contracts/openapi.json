@@ -434,6 +434,142 @@
         "title": "Attractor",
         "type": "object"
       },
+      "BalanceQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "capacity": {
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "demand": {
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Demand",
+            "type": "integer"
+          },
+          "reaction": {
+            "enum": [
+              "Pair",
+              "Split",
+              "Direct"
+            ],
+            "title": "Reaction",
+            "type": "string"
+          }
+        },
+        "required": [
+          "demand",
+          "reaction",
+          "capacity"
+        ],
+        "title": "BalanceQuery",
+        "type": "object"
+      },
+      "BalanceReport": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/CapacityCase"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "graph_sha256": {
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "mass_balance": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Mass Balance",
+            "type": "object"
+          },
+          "matrix": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Matrix",
+            "type": "object"
+          },
+          "paths": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Paths",
+            "type": "array"
+          },
+          "query": {
+            "$ref": "#/components/schemas/BalanceQuery"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/CapacityCase"
+          }
+        },
+        "required": [
+          "query",
+          "graph",
+          "graph_sha256",
+          "columns",
+          "matrix",
+          "mass_balance",
+          "paths",
+          "reference",
+          "comparison"
+        ],
+        "title": "BalanceReport",
+        "type": "object"
+      },
+      "BalancedFlow": {
+        "additionalProperties": false,
+        "properties": {
+          "flux": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Flux",
+            "type": "object"
+          },
+          "maximum_pair": {
+            "title": "Maximum Pair",
+            "type": "number"
+          },
+          "minimum_pair": {
+            "title": "Minimum Pair",
+            "type": "number"
+          },
+          "residuals": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Residuals",
+            "type": "object"
+          }
+        },
+        "required": [
+          "minimum_pair",
+          "maximum_pair",
+          "flux",
+          "residuals"
+        ],
+        "title": "BalancedFlow",
+        "type": "object"
+      },
       "BarabasiAlbert": {
         "additionalProperties": false,
         "properties": {
@@ -634,6 +770,39 @@
           "sha256"
         ],
         "title": "BundleRevision",
+        "type": "object"
+      },
+      "CapacityCase": {
+        "additionalProperties": false,
+        "properties": {
+          "limits": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Limits",
+            "type": "object"
+          },
+          "maximum_output": {
+            "title": "Maximum Output",
+            "type": "integer"
+          },
+          "solution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BalancedFlow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "limits",
+          "maximum_output",
+          "solution"
+        ],
+        "title": "CapacityCase",
         "type": "object"
       },
       "CategoryTest": {
@@ -6044,6 +6213,47 @@
         "summary": "Preview",
         "tags": [
           "analytics"
+        ]
+      }
+    },
+    "/api/biology/balance": {
+      "post": {
+        "operationId": "compareBalance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BalanceQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Balance",
+        "tags": [
+          "biology"
         ]
       }
     },

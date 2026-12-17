@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Request
 
+from backend.biology.balance import BalanceQuery, BalanceReport, compare_balance
 from backend.biology.circuits import CircuitQuery, CircuitReport, simulate_circuit
 from backend.biology.interactions import (
     InteractionAnalysis,
@@ -50,3 +51,8 @@ def interactions(request: InteractionRequest) -> InteractionAnalysis:
 @router.post("/circuits", operation_id="simulateCircuit", max_body_size=2048)
 def circuits(query: CircuitQuery) -> CircuitReport:
     return simulate_circuit(query)
+
+
+@router.post("/balance", operation_id="compareBalance", max_body_size=2048)
+def balance(query: BalanceQuery) -> BalanceReport:
+    return compare_balance(query)

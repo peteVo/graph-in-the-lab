@@ -208,6 +208,84 @@ export type Attractor = {
 };
 
 /**
+ * BalanceQuery
+ */
+export type BalanceQuery = {
+    /**
+     * Capacity
+     */
+    capacity: number;
+    /**
+     * Demand
+     */
+    demand: number;
+    /**
+     * Reaction
+     */
+    reaction: 'Pair' | 'Split' | 'Direct';
+};
+
+/**
+ * BalanceReport
+ */
+export type BalanceReport = {
+    /**
+     * Columns
+     */
+    columns: Array<string>;
+    comparison: CapacityCase;
+    graph: GraphOutput;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Mass Balance
+     */
+    mass_balance: {
+        [key: string]: number;
+    };
+    /**
+     * Matrix
+     */
+    matrix: {
+        [key: string]: Array<number>;
+    };
+    /**
+     * Paths
+     */
+    paths: Array<Array<string>>;
+    query: BalanceQuery;
+    reference: CapacityCase;
+};
+
+/**
+ * BalancedFlow
+ */
+export type BalancedFlow = {
+    /**
+     * Flux
+     */
+    flux: {
+        [key: string]: number;
+    };
+    /**
+     * Maximum Pair
+     */
+    maximum_pair: number;
+    /**
+     * Minimum Pair
+     */
+    minimum_pair: number;
+    /**
+     * Residuals
+     */
+    residuals: {
+        [key: string]: number;
+    };
+};
+
+/**
  * BarabasiAlbert
  */
 export type BarabasiAlbert = {
@@ -314,6 +392,23 @@ export type BundleRevisionOutput = {
      * Sha256
      */
     sha256: string;
+};
+
+/**
+ * CapacityCase
+ */
+export type CapacityCase = {
+    /**
+     * Limits
+     */
+    limits: {
+        [key: string]: number;
+    };
+    /**
+     * Maximum Output
+     */
+    maximum_output: number;
+    solution: BalancedFlow | null;
 };
 
 /**
@@ -3053,6 +3148,31 @@ export type ComputeGraphAnalyticsResponses = {
 };
 
 export type ComputeGraphAnalyticsResponse = ComputeGraphAnalyticsResponses[keyof ComputeGraphAnalyticsResponses];
+
+export type CompareBalanceData = {
+    body: BalanceQuery;
+    path?: never;
+    query?: never;
+    url: '/api/biology/balance';
+};
+
+export type CompareBalanceErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CompareBalanceError = CompareBalanceErrors[keyof CompareBalanceErrors];
+
+export type CompareBalanceResponses = {
+    /**
+     * Successful Response
+     */
+    200: BalanceReport;
+};
+
+export type CompareBalanceResponse = CompareBalanceResponses[keyof CompareBalanceResponses];
 
 export type SimulateCircuitData = {
     body: CircuitQueryInput;
