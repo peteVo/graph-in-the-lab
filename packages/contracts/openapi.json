@@ -461,6 +461,109 @@
         "title": "BarabasiAlbert",
         "type": "object"
       },
+      "BiologyPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "cached": {
+            "default": false,
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "live": {
+            "title": "Live",
+            "type": "boolean"
+          },
+          "mapping": {
+            "items": {
+              "$ref": "#/components/schemas/IdentifierMatch"
+            },
+            "title": "Mapping",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "string",
+              "biogrid",
+              "uniprot",
+              "reactome"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "taxon": {
+            "enum": [
+              "9606",
+              "10090"
+            ],
+            "title": "Taxon",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "graph",
+          "source",
+          "taxon",
+          "live",
+          "cached",
+          "mapping",
+          "warnings"
+        ],
+        "title": "BiologyPreview",
+        "type": "object"
+      },
+      "BiologyQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "identifiers": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$",
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Identifiers",
+            "type": "array"
+          },
+          "live": {
+            "default": false,
+            "title": "Live",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "string",
+              "biogrid",
+              "uniprot",
+              "reactome"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "taxon": {
+            "enum": [
+              "9606",
+              "10090"
+            ],
+            "title": "Taxon",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "taxon"
+        ],
+        "title": "BiologyQuery",
+        "type": "object"
+      },
       "BundleRevision-Input": {
         "additionalProperties": false,
         "properties": {
@@ -2781,6 +2884,30 @@
           }
         },
         "title": "Health",
+        "type": "object"
+      },
+      "IdentifierMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "identifier",
+          "label"
+        ],
+        "title": "IdentifierMatch",
         "type": "object"
       },
       "ImportPreview": {
@@ -5427,6 +5554,67 @@
         "summary": "Preview",
         "tags": [
           "analytics"
+        ]
+      }
+    },
+    "/api/biology/preview": {
+      "post": {
+        "operationId": "previewBiology",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BiologyQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BiologyPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "No usable records"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Provider rate limit"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "biology"
         ]
       }
     },

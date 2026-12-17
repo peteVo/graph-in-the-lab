@@ -50,6 +50,8 @@ After an experiment finishes, choose **Compare results** to [inspect endpoint di
 
 In the comparison report, use **Export format** to [download results, figures, a standalone Python script or a Jupyter notebook](docs/RESEARCH-EXPORT.md). The ZIP also includes graph projects, dependency versions and checksums.
 
+Use **Biology** to [preview fictional records or query a public source](docs/BIOLOGY-SOURCES.md). Live lookups are opt-in. Check identifiers, organism, release and evidence before using a graph.
+
 ## Verify a checkout
 
 ```sh

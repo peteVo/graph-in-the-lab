@@ -22,6 +22,7 @@ export const workbenchText = {
   explore: "Explore graph layouts and filters",
   analytics: "Analyze the graph",
   algorithms: "Animate a graph algorithm",
+  biology: "Browse biology sources and preview public records",
   experiments: "Design experiments and manage batch runs",
   simulation: "Simulate walks, diffusion, robustness and compartment models",
   structure: "Analyze communities and structure",

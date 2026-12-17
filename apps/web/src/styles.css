@@ -1632,3 +1632,18 @@ th[aria-sort="descending"] .table-sort::after {
   flex: 1 1 14rem;
   margin: 0;
 }
+
+.biology-sources {
+  font-size: 0.8125rem;
+}
+.biology-sources .button-pair,
+.biology-sources details {
+  margin-top: 0.7rem;
+}
+.biology-sources summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.biology-sources a {
+  color: var(--accent);
+}

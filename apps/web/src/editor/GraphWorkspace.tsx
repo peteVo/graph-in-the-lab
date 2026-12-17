@@ -8,6 +8,7 @@ import {
 import CommandPalette, { type WorkbenchCommand } from "./CommandPalette";
 import GraphAlgorithms from "./GraphAlgorithms";
 import GraphAnalytics from "./GraphAnalytics";
+import BiologySources from "./BiologySources";
 import GraphCanvas from "./GraphCanvas";
 import GraphExplore, { type LayoutMethod } from "./GraphExplore";
 import GraphFiles from "./GraphFiles";
@@ -52,6 +53,7 @@ import { workbenchText as text } from "./workbenchStrings";
 
 type WorkspacePanel =
   | "generator"
+  | "biology"
   | "files"
   | "project"
   | "analytics"
@@ -80,6 +82,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const [playbackDetails, setPlaybackDetails] = useState<HTMLElement | null>(
     null,
   );
+  const biologyButton = useRef<HTMLButtonElement>(null);
   const generatorButton = useRef<HTMLButtonElement>(null);
   const filesButton = useRef<HTMLButtonElement>(null);
   const projectButton = useRef<HTMLButtonElement>(null);
@@ -89,7 +92,10 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const simulationButton = useRef<HTMLButtonElement>(null);
   const structureButton = useRef<HTMLButtonElement>(null);
   const helpButton = useRef<HTMLButtonElement>(null);
-  const tool = panel === "files" || panel === "generator" ? panel : null;
+  const tool =
+    panel === "files" || panel === "generator" || panel === "biology"
+      ? panel
+      : null;
   const animationOpen = panel === "algorithms";
   const experiments = panel === "experiments";
   const simulationOpen = panel === "simulation" || experiments;
@@ -184,7 +190,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
 
   function closeTool(restoreFocus = false) {
     if (restoreFocus)
-      (tool === "files" ? filesButton : generatorButton).current?.focus();
+      (tool === "files"
+        ? filesButton
+        : tool === "biology"
+          ? biologyButton
+          : generatorButton
+      ).current?.focus();
     setPanel(null);
     if (preview) showPreview(null);
   }
@@ -208,7 +219,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
 
   function usePreview() {
     if (preview && workspace.start(preview, true)) {
-      (tool === "files" ? filesButton : generatorButton).current?.focus();
+      (tool === "files"
+        ? filesButton
+        : tool === "biology"
+          ? biologyButton
+          : generatorButton
+      ).current?.focus();
       resetView();
     }
   }
@@ -402,6 +418,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     { id: "table", label: text.editTable, run: () => setView("table") },
     { id: "canvas", label: text.showCanvas, run: () => setView("canvas") },
     {
+      id: "biology",
+      label: text.biology,
+      run: () => togglePanel("biology"),
+      disabled: switchingUnavailable,
+    },
+    {
       id: "generate",
       label: text.generate,
       run: () => togglePanel("generator"),
@@ -581,7 +603,9 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 : preview
                   ? tool === "files"
                     ? "File preview"
-                    : "Generator preview"
+                    : tool === "biology"
+                      ? "Biology preview"
+                      : "Generator preview"
                   : opening
                     ? "Opening graph…"
                     : revision}
@@ -728,6 +752,18 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               </button>
               <button
                 type="button"
+                ref={biologyButton}
+                aria-expanded={tool === "biology"}
+                aria-controls={
+                  tool === "biology" ? "biology-sources" : undefined
+                }
+                disabled={switchingUnavailable}
+                onClick={() => togglePanel("biology")}
+              >
+                Biology
+              </button>
+              <button
+                type="button"
                 ref={projectButton}
                 aria-expanded={panel === "project"}
                 aria-controls={
@@ -790,6 +826,13 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           </div>
         </div>
 
+        {tool === "biology" && (
+          <BiologySources
+            onPreview={showPreview}
+            onUse={usePreview}
+            onClose={() => closeTool(true)}
+          />
+        )}
         {tool === "generator" && (
           <GraphGenerator
             preview={preview}

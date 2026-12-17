@@ -1,4 +1,6 @@
 import type {
+  BiologyPreview,
+  BiologyQuery,
   ExportExperimentData,
   ExperimentReport,
   ReportOptionsInput,
@@ -386,4 +388,11 @@ export async function exportExperiment(
   const file = await response.blob();
   const base = kind === "ipynb" || kind === "py" ? "reproduce" : "experiment";
   if (!signal.aborted) download(`${base}.${kind}`, file.type, file);
+}
+
+export function previewBiology(body: BiologyQuery, signal: AbortSignal) {
+  return request<BiologyPreview>("/api/biology/preview", {
+    ...jsonOptions("POST", body),
+    signal,
+  });
 }

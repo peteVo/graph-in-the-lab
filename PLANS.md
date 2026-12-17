@@ -74,13 +74,13 @@ Gate: run a 3-family robustness experiment with independent repetitions; identic
 Depends: M15. Aggregates, uncertainty intervals, effect sizes, distributions, paired vs independent designs, bootstrap options, appropriate tests and multiple-comparison warnings; compare vaccination, topology and robustness.
 Gate: validate against SciPy/reference fixtures; distinguish standard deviation/SE/CI and avoid pseudoreplication.
 
-### M17 — Research export and reproducibility (IN PROGRESS)
+### M17 — Research export and reproducibility (DONE)
 Depends: M15,M16. CSV/JSON result tables, SVG/PNG/PDF figures, publication-quality plot styling, notebook and standalone Python export, dependency/version manifest, dataset hashes, seeds, method metadata and project bundle.
 Gate: execute generated notebook/script in clean environment, compare results with original within documented tolerances; export contains provenance.
 
 ## Phase C — Computational biology
 
-### M18 — Biological data adapters and provenance (TODO)
+### M18 — Biological data adapters and provenance (IN PROGRESS)
 Depends: M04,M06. Optional STRING, BioGRID, Reactome and UniProt adapters, identifier mapping, organism selection, evidence and confidence, caching, rate limits, offline fixtures, source versions and license notices. No mandatory keys; check terms before implementing.
 Gate: mocked contract tests, opt-in live smoke where permitted, meaningful offline and API-failure behavior; no unlicensed datasets committed.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M16 are done. M17 is in progress. M18–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M17 are done. M18 is in progress. M19–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

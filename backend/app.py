@@ -11,6 +11,8 @@ from pydantic import BaseModel
 
 from backend.algorithm_api import router as algorithm_router
 from backend.analytics_api import router as analytics_router
+from backend.biology.api import router as biology_router
+from backend.biology.service import BiologyService
 from backend.experiment_api import router as experiment_router
 from backend.generator_api import router as generator_router
 from backend.graph_api import router
@@ -91,6 +93,8 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         "/api/health", health, methods=["GET"], operation_id="getHealth"
     )
     application.include_router(router)
+    application.state.biology = BiologyService()
+    application.include_router(biology_router)
     application.include_router(generator_router)
     application.include_router(graph_io_router)
     application.include_router(layout_router)

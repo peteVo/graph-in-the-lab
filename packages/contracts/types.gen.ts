@@ -220,6 +220,59 @@ export type BarabasiAlbert = {
 };
 
 /**
+ * BiologyPreview
+ */
+export type BiologyPreview = {
+    /**
+     * Cached
+     */
+    cached: boolean;
+    graph: GraphOutput;
+    /**
+     * Live
+     */
+    live: boolean;
+    /**
+     * Mapping
+     */
+    mapping: Array<IdentifierMatch>;
+    /**
+     * Source
+     */
+    source: 'string' | 'biogrid' | 'uniprot' | 'reactome';
+    /**
+     * Taxon
+     */
+    taxon: '9606' | '10090';
+    /**
+     * Warnings
+     */
+    warnings: Array<string>;
+};
+
+/**
+ * BiologyQuery
+ */
+export type BiologyQuery = {
+    /**
+     * Identifiers
+     */
+    identifiers?: Array<string>;
+    /**
+     * Live
+     */
+    live?: boolean;
+    /**
+     * Source
+     */
+    source: 'string' | 'biogrid' | 'uniprot' | 'reactome';
+    /**
+     * Taxon
+     */
+    taxon: '9606' | '10090';
+};
+
+/**
  * BundleRevision
  */
 export type BundleRevisionInput = {
@@ -1337,6 +1390,24 @@ export type Health = {
      * Status
      */
     status?: 'ok';
+};
+
+/**
+ * IdentifierMatch
+ */
+export type IdentifierMatch = {
+    /**
+     * Identifier
+     */
+    identifier: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Query
+     */
+    query: string;
 };
 
 /**
@@ -2709,6 +2780,39 @@ export type ComputeGraphAnalyticsResponses = {
 };
 
 export type ComputeGraphAnalyticsResponse = ComputeGraphAnalyticsResponses[keyof ComputeGraphAnalyticsResponses];
+
+export type PreviewBiologyData = {
+    body: BiologyQuery;
+    path?: never;
+    query?: never;
+    url: '/api/biology/preview';
+};
+
+export type PreviewBiologyErrors = {
+    /**
+     * No usable records
+     */
+    400: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Provider rate limit
+     */
+    429: ApiError;
+};
+
+export type PreviewBiologyError = PreviewBiologyErrors[keyof PreviewBiologyErrors];
+
+export type PreviewBiologyResponses = {
+    /**
+     * Successful Response
+     */
+    200: BiologyPreview;
+};
+
+export type PreviewBiologyResponse = PreviewBiologyResponses[keyof PreviewBiologyResponses];
 
 export type ListExperimentsData = {
     body?: never;
