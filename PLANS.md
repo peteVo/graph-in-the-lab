@@ -70,11 +70,11 @@ Gate: analytically checkable path/star/complete graphs and paired-seed compariso
 Depends: M11,M12,M14. Parameter grids/ranges, factorial and sampled sweeps, network families, repetitions, seed strategy, run queue, progress, cancellation, CPU/memory limits, resumable jobs, experiment templates.
 Gate: run a 3-family robustness experiment with independent repetitions; identical manifest rerun under pinned environment yields expected reproducibility.
 
-### M16 — Statistics and comparative reports (IN PROGRESS)
+### M16 — Statistics and comparative reports (DONE)
 Depends: M15. Aggregates, uncertainty intervals, effect sizes, distributions, paired vs independent designs, bootstrap options, appropriate tests and multiple-comparison warnings; compare vaccination, topology and robustness.
 Gate: validate against SciPy/reference fixtures; distinguish standard deviation/SE/CI and avoid pseudoreplication.
 
-### M17 — Research export and reproducibility (TODO)
+### M17 — Research export and reproducibility (IN PROGRESS)
 Depends: M15,M16. CSV/JSON result tables, SVG/PNG/PDF figures, publication-quality plot styling, notebook and standalone Python export, dependency/version manifest, dataset hashes, seeds, method metadata and project bundle.
 Gate: execute generated notebook/script in clean environment, compare results with original within documented tolerances; export contains provenance.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M15 are done. M16 is in progress. M17–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M16 are done. M17 is in progress. M18–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

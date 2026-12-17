@@ -1,0 +1,129 @@
+"""Recompute the saved network experiment using Python and NetworkX."""
+
+import hashlib
+import json
+import math
+import platform
+from random import Random
+from statistics import mean
+
+import networkx as nx
+
+# %% Inputs
+data = json.loads(__PAYLOAD__)
+plan = data["experiment"]["plan"]
+design = plan["design"]
+n = design["nodes"]
+version = plan["runs"][0]["manifest"]
+if (platform.python_version(), nx.__version__) != (
+    version["python_version"], version["networkx_version"]
+):
+    raise RuntimeError("Use the Python and NetworkX versions in the manifest.")
+
+
+# %% Synthetic graphs and random streams
+def network(job, expected):
+    rng = Random(job["graph_seed"])
+    family = job["cell"]["family"]
+    if family == "er":
+        graph = nx.gnm_random_graph(n, 2 * n, seed=rng)
+    elif family == "ws":
+        graph = nx.watts_strogatz_graph(n, 4, 0.2, seed=rng)
+    elif family == "ba":
+        graph = nx.barabasi_albert_graph(n, 2, seed=rng)
+    else:
+        raise ValueError("Unknown network family")
+    edges = sorted((min(a, b), max(a, b)) for a, b in graph.edges)
+    raw = json.dumps([n, edges], separators=(",", ":")).encode()
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError("Topology mismatch")
+    ordered = nx.Graph()
+    ordered.add_nodes_from(range(n))
+    ordered.add_edges_from(edges)
+    return ordered
+
+
+def step_rng(job, step):
+    scheme = job["manifest"]["rng_version"]
+    seed = job["process_seed"]
+    raw = f"graph-in-the-lab/{scheme}/{seed}/{step}".encode()
+    return Random(int.from_bytes(hashlib.sha256(raw).digest()))
+
+
+# %% Node removal
+def robustness(graph, job, process):
+    strategy = process["strategy"]
+    scores = None
+    for step in range(1, process["removals"] + 1):
+        if strategy == "random":
+            target = step_rng(job, step).choice(sorted(graph))
+        else:
+            if scores is None or process["adaptive"]:
+                if strategy == "degree":
+                    scores = dict(graph.degree())
+                else:
+                    scores = nx.betweenness_centrality(graph, normalized=False)
+            target = min(graph, key=lambda node: (-scores[node], node))
+        graph.remove_node(target)
+    return max(map(len, nx.connected_components(graph)), default=0) / n
+
+
+# %% Synthetic classroom SIR
+def classroom(graph, job, process):
+    first = Random(job["start_seed"]).choice(sorted(graph))
+    if process["infectious"] != [f"n{first+1:04d}"]:
+        raise ValueError("Initial state mismatch")
+    susceptible = set(graph) - {first}
+    rule = process["vaccination"]
+    if rule["strategy"] == "degree":
+        selected = sorted(susceptible, key=lambda x: (-graph.degree(x), x))[:rule["count"]]
+    else:
+        key = f"compartments/1/vaccination/{job['process_seed']}".encode()
+        selected = Random(hashlib.sha256(key).digest()).sample(
+            sorted(susceptible), rule["count"]
+        )
+    susceptible.difference_update(selected)
+    infectious = {first: 0}
+    ever = 1
+    p = process["probability"]
+    for step in range(1, 2 * n + 1):
+        rng = step_rng(job, step)
+        new = set()
+        for node in sorted(susceptible):
+            contacts = sum(other in infectious for other in graph[node])
+            chance = 0.0
+            if contacts:
+                chance = 1.0 if p == 1 else -math.expm1(contacts * math.log1p(-p))
+            if rng.random() < chance:
+                new.add(node)
+        infectious = {
+            node: age + 1 for node, age in infectious.items()
+            if age + 1 < process["infectious_ticks"]
+        }
+        infectious.update(dict.fromkeys(new, 0))
+        susceptible.difference_update(new)
+        ever += len(new)
+    return ever / n
+
+
+# %% Recompute each endpoint and mean
+groups = {}
+for i, (job, result, digest) in enumerate(zip(
+    plan["runs"], data["experiment"]["results"], data["topology_sha256"], strict=True
+)):
+    graph = network(job, digest)
+    process = job["manifest"]["settings"]["process"]
+    method = robustness if process["model"] == "robustness" else classroom
+    value = method(graph, job, process)
+    if not math.isclose(value, result["endpoint"], rel_tol=0, abs_tol=1e-12):
+        raise ValueError(f"Run {i + 1} differs from its saved endpoint")
+    cell = i // design["repetitions"]
+    groups.setdefault(cell, []).append(value)
+    print(f"Cell {cell + 1}, repeat {job['repetition']}, endpoint {value:.8f}")
+
+for index, summary in enumerate(data["report"]["cells"]):
+    observed = mean(groups[index])
+    if not math.isclose(observed, summary["mean"], rel_tol=0, abs_tol=1e-12):
+        raise ValueError(f"Mean mismatch in cell {index + 1}")
+    print(f"Cell {index + 1}, mean {observed:.8f}")
+print("Verified", len(plan["runs"]), "endpoints and", len(groups), "cell means")

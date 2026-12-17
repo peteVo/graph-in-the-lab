@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 
 from backend.experiment_statistics import ExperimentReport, ReportOptions, report
 from backend.experiment_store import (
@@ -14,6 +14,7 @@ from backend.experiment_store import (
 from backend.experiments import ExperimentDesign
 from backend.graph_api import APIError
 from backend.project_api import STORAGE_UNAVAILABLE
+from backend.research.export import MIME, ResearchFormat, export_results
 from backend.simulation_api import Worker
 from backend.simulation_store import SimulationAction
 
@@ -77,3 +78,44 @@ def statistics(
         return report(record, options)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@router.post(
+    "/{experiment_id}/export/{kind}",
+    operation_id="exportExperiment",
+    response_class=Response,
+    max_body_size=1024,
+    responses={
+        200: {
+            "content": {
+                mime: {"schema": {"type": "string", "format": "binary"}}
+                for mime in MIME.values()
+            }
+        },
+        400: {"model": APIError, "description": "Invalid export"},
+    },
+)
+def download(
+    experiment_id: UUID, kind: ResearchFormat, options: ReportOptions, runner: Worker
+) -> Response:
+    record = ExperimentStore(runner.store).read(experiment_id)
+    try:
+        analysis = report(record, options)
+        graphs = (
+            []
+            if kind in ("svg", "png", "pdf")
+            else [runner.store.read(r.id).graph for r in record.results]
+        )
+        body = export_results(kind, record, analysis, graphs)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    name = "reproduce" if kind in ("py", "ipynb") else "experiment"
+    return Response(
+        content=body,
+        media_type=MIME[kind],
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}.{kind}"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

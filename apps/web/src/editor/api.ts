@@ -1,4 +1,5 @@
 import type {
+  ExportExperimentData,
   ExperimentReport,
   ReportOptionsInput,
   ExperimentDesignInput,
@@ -234,7 +235,11 @@ export function writeWorkspaceDraft(
   });
 }
 
-export function download(filename: string, mediaType: string, content: string) {
+export function download(
+  filename: string,
+  mediaType: string,
+  content: string | Blob,
+) {
   const url = URL.createObjectURL(new Blob([content], { type: mediaType }));
   const link = document.createElement("a");
   link.href = url;
@@ -361,4 +366,24 @@ export function experimentReport(
       signal,
     },
   );
+}
+
+export type ResearchFormat = ExportExperimentData["path"]["kind"];
+
+export async function exportExperiment(
+  id: string,
+  kind: ResearchFormat,
+  options: ReportOptionsInput,
+  signal: AbortSignal,
+) {
+  const response = await checkedFetch(
+    `${experimentsURL}/${encodeURIComponent(id)}/export/${kind}`,
+    {
+      ...jsonOptions("POST", options),
+      signal,
+    },
+  );
+  const file = await response.blob();
+  const base = kind === "ipynb" || kind === "py" ? "reproduce" : "experiment";
+  if (!signal.aborted) download(`${base}.${kind}`, file.type, file);
 }

@@ -1,0 +1,21 @@
+# Research exports
+
+Open a completed experiment, select **Compare results**, set a reference and an interval method, then choose a format and select **Download**. No other projects, drafts or saved runs are included.
+
+- The CSV table contains one row per repetition, including cell conditions, seeds, graph and parameter SHA-256 digests, output digest and endpoint. Text columns use controlled identifiers. The free-text experiment name appears in JSON only.
+- JSON includes the immutable plan, execution records, endpoint observations, the [comparison report](EXPERIMENT-STATISTICS.md), environment versions and method identifiers. Cell indices in JSON start at zero. Display labels and CSV cell numbers start at one.
+- SVG, PDF and 300 dpi PNG show the observed endpoint fractions by cell, arithmetic means and pointwise 95% confidence intervals when estimable. A missing interval is not evidence of certainty. Graph labels identify family, strategy and levels. Plot dimensions adapt to the number of cells. The title and labels use fixed method names. The selected interval, repetition count, seed and plan digest identify the analysis.
+- The standalone Python program and [Jupyter notebook](https://nbformat.readthedocs.io/en/latest/format_description.html) use the saved generator and process settings to regenerate each synthetic topology and recompute each endpoint independently. Both embed data as JSON string literals. They require Python and NetworkX only, with the versions specified in the export. Install a matching Python kernel for interactive notebook use. Run the program with `python reproduce.py` or run all notebook cells in order. A mismatch raises an error.
+- The ZIP includes all these files, a dependency list for the program, a digest manifest and a portable project for each distinct generated graph. Extract into a fresh directory. Use **Import and backup** to open a graph project in the workbench, or choose the program or notebook to repeat the complete experiment outside the app. The workbench does not run code from the archive.
+
+## Verification scope
+
+Each topology digest covers the sorted undirected endpoint pairs on zero-based integer node labels, including the node count. The separate graph SHA-256 covers the complete canonical workbench graph and generator metadata. Generator parameters and synthetic data provenance are in the [design](EXPERIMENTS.md). The reproduction code uses the same fixed-width node order and SHA-256 per-step streams as the simulator. The [removal endpoint](ROBUSTNESS.md) uses the original denominator. The [classroom SIR endpoint](COMPARTMENT-MODELS.md) counts each ever-infectious node once. These model assumptions have no clinical interpretation.
+
+The check requires identical topology digests, endpoint fractions within absolute tolerance 1e-12 and cell means within the same tolerance. It checks the scientific outcomes rather than the serialized playback frames. The original frame-chain digests are retained for comparison to application reruns. The ZIP file list and its SHA-256 values can identify accidental changes but do not authenticate the author. Inspect downloaded code before execution.
+
+## Maintainer verification
+
+Run `uv run --locked python -m scripts.verify_exports` at the repository root. This creates two synthetic designs and passes just their locally generated files to a fresh environment with the locked `notebooks` group. The first run may need to download the notebook dependencies. The check validates notebook structure, runs each program, executes each notebook using [NBClient](https://nbclient.readthedocs.io/en/latest/client.html) and compares the output lines. It only uses trusted test fixtures.
+
+Figures use [Matplotlib savefig](https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.savefig.html) with the bundled DejaVu Sans font, an explicit light background and different shapes for means and observations. Within a row, vertical position separates repetitions. Read values on the horizontal axis. The axis expands to include confidence limits even when they extend outside the possible outcome range. Retain the [Matplotlib license and bundled notices](https://matplotlib.org/stable/project/license.html) when packaging the application.

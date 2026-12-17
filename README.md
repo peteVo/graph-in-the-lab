@@ -48,6 +48,8 @@ Open **Experiments** to [compare generated networks](docs/EXPERIMENTS.md) using 
 
 After an experiment finishes, choose **Compare results** to [inspect endpoint distributions, compare effects and estimate uncertainty](docs/EXPERIMENT-STATISTICS.md). Change the reference cell or switch from t intervals to a seeded percentile bootstrap.
 
+In the comparison report, use **Export format** to [download results, figures, a standalone Python script or a Jupyter notebook](docs/RESEARCH-EXPORT.md). The ZIP also includes graph projects, dependency versions and checksums.
+
 ## Verify a checkout
 
 ```sh
@@ -55,6 +57,7 @@ uv run --locked ruff check
 uv run --locked ruff format --check
 uv run --locked mypy
 uv run --locked pytest
+uv run --locked python -m scripts.verify_exports
 npm run lint
 npm run contracts:check
 npm run format:check

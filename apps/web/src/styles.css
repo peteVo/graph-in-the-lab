@@ -1614,3 +1614,21 @@ th[aria-sort="descending"] .table-sort::after {
   cursor: pointer;
   color: var(--accent);
 }
+
+.research-export {
+  margin-block: 0.9rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--panel);
+  border-block: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  flex-wrap: wrap;
+}
+.research-export .button-pair {
+  align-items: flex-end;
+}
+.research-export .inspector-hint {
+  flex: 1 1 14rem;
+  margin: 0;
+}

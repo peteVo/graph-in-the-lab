@@ -8,6 +8,7 @@ import type {
 } from "@graph-in-the-lab/contracts";
 import { useEffect, useState } from "react";
 import { experimentReport } from "./api";
+import ResearchExport from "./ResearchExport";
 import { families, strategies } from "./experimentDesign";
 
 export function cellLabel(cell: Cell) {
@@ -293,6 +294,7 @@ export default function ExperimentStatistics({
               unchanged.
             </p>
           )}
+          <ResearchExport id={record.id} options={report.options} />
           <SummaryTable data={report} />
           <Effects data={report} />
         </>

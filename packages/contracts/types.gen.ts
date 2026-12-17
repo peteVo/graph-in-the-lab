@@ -2920,6 +2920,56 @@ export type ControlExperimentResponses = {
 
 export type ControlExperimentResponse = ControlExperimentResponses[keyof ControlExperimentResponses];
 
+export type ExportExperimentData = {
+    body: ReportOptionsInput;
+    path: {
+        /**
+         * Experiment Id
+         */
+        experiment_id: string;
+        /**
+         * Kind
+         */
+        kind: 'csv' | 'json' | 'py' | 'ipynb' | 'svg' | 'png' | 'pdf' | 'zip';
+    };
+    query?: never;
+    url: '/api/experiments/{experiment_id}/export/{kind}';
+};
+
+export type ExportExperimentErrors = {
+    /**
+     * Invalid export
+     */
+    400: ApiError;
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type ExportExperimentError = ExportExperimentErrors[keyof ExportExperimentErrors];
+
+export type ExportExperimentResponses = {
+    /**
+     * Successful Response
+     */
+    200: Blob | File;
+};
+
+export type ExportExperimentResponse = ExportExperimentResponses[keyof ExportExperimentResponses];
+
 export type ExperimentReportData = {
     body: ReportOptionsInput;
     path: {
