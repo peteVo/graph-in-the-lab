@@ -65,6 +65,22 @@ MIGRATIONS: tuple[tuple[str, ...], ...] = (
         )""",
     ),
     SIMULATION_MIGRATION,
+    (
+        """CREATE TABLE experiments (
+            id TEXT PRIMARY KEY,
+            created_at TEXT NOT NULL,
+            name TEXT NOT NULL,
+            plan_json TEXT NOT NULL,
+            plan_sha256 TEXT NOT NULL
+        )""",
+        """CREATE TABLE experiment_runs (
+            experiment_id TEXT NOT NULL REFERENCES experiments(id),
+            ordinal INTEGER NOT NULL,
+            run_id TEXT NOT NULL UNIQUE REFERENCES simulation_runs(id),
+            PRIMARY KEY (experiment_id, ordinal)
+        )""",
+        "CREATE INDEX recent_experiments ON experiments(created_at DESC, id)",
+    ),
 )
 
 

@@ -18,7 +18,7 @@ from backend.project_store import (
 )
 
 
-@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize("version", [1, 2, 3])
 def test_migrate_project_database(tmp_path: Path, version: int) -> None:
     path = tmp_path / f"v{version}.sqlite3"
     graph_id = uuid4()
@@ -39,21 +39,22 @@ def test_migrate_project_database(tmp_path: Path, version: int) -> None:
             (str(graph_id), snapshot.model_dump_json()),
         )
 
-        if version == 2:
+        if version >= 2:
             db.execute(f"PRAGMA application_id = {APPLICATION_ID}")
-            for statement in MIGRATIONS[1]:
-                db.execute(statement)
+            for migration in MIGRATIONS[1:version]:
+                for statement in migration:
+                    db.execute(statement)
             db.execute("UPDATE projects SET description = 'Keep metadata'")
 
     store = SQLiteGraphStore(path)
-    expected = "Keep metadata" if version == 2 else ""
+    expected = "Keep metadata" if version >= 2 else ""
     assert store.details(graph_id).description == expected
     assert store.details(graph_id).created_at == created
     assert store.details(graph_id).last_opened_at is None
     assert store.read(graph_id).graph == snapshot
     assert store.details(graph_id).last_opened_at is not None
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (3,)
+        assert db.execute("PRAGMA user_version").fetchone() == (4,)
         assert db.execute("PRAGMA application_id").fetchone() == (APPLICATION_ID,)
     assert SQLiteGraphStore(path).read(graph_id, revision=1).graph == snapshot
 

@@ -511,6 +511,54 @@
         "title": "BundleRevision",
         "type": "object"
       },
+      "Cell": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "family": {
+            "enum": [
+              "er",
+              "ws",
+              "ba"
+            ],
+            "title": "Family",
+            "type": "string"
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probability"
+          },
+          "strategy": {
+            "enum": [
+              "random",
+              "degree",
+              "betweenness",
+              "adaptive_degree",
+              "adaptive_betweenness"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "family",
+          "strategy",
+          "count",
+          "probability"
+        ],
+        "title": "Cell",
+        "type": "object"
+      },
       "CommunityPartition": {
         "additionalProperties": false,
         "properties": {
@@ -1640,6 +1688,353 @@
           "p"
         ],
         "title": "ErdosRenyiProbability",
+        "type": "object"
+      },
+      "ExperimentDesign-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "families": {
+            "items": {
+              "enum": [
+                "er",
+                "ws",
+                "ba"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Families",
+            "type": "array"
+          },
+          "master_seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Master Seed",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "nodes": {
+            "maximum": 100.0,
+            "minimum": 6.0,
+            "title": "Nodes",
+            "type": "integer"
+          },
+          "pairing": {
+            "enum": [
+              "paired",
+              "independent"
+            ],
+            "title": "Pairing",
+            "type": "string"
+          },
+          "repetitions": {
+            "maximum": 32.0,
+            "minimum": 1.0,
+            "title": "Repetitions",
+            "type": "integer"
+          },
+          "sample_size": {
+            "anyOf": [
+              {
+                "maximum": 32.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Size"
+          },
+          "sweep": {
+            "discriminator": {
+              "mapping": {
+                "robustness": "#/components/schemas/RemovalSweep",
+                "sir": "#/components/schemas/VaccinationSweep"
+              },
+              "propertyName": "model"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RemovalSweep"
+              },
+              {
+                "$ref": "#/components/schemas/VaccinationSweep"
+              }
+            ],
+            "title": "Sweep"
+          }
+        },
+        "required": [
+          "name",
+          "nodes",
+          "master_seed",
+          "repetitions",
+          "pairing",
+          "families",
+          "sweep"
+        ],
+        "title": "ExperimentDesign",
+        "type": "object"
+      },
+      "ExperimentDesign-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "families": {
+            "items": {
+              "enum": [
+                "er",
+                "ws",
+                "ba"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Families",
+            "type": "array"
+          },
+          "master_seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Master Seed",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "nodes": {
+            "maximum": 100.0,
+            "minimum": 6.0,
+            "title": "Nodes",
+            "type": "integer"
+          },
+          "pairing": {
+            "enum": [
+              "paired",
+              "independent"
+            ],
+            "title": "Pairing",
+            "type": "string"
+          },
+          "repetitions": {
+            "maximum": 32.0,
+            "minimum": 1.0,
+            "title": "Repetitions",
+            "type": "integer"
+          },
+          "sample_size": {
+            "anyOf": [
+              {
+                "maximum": 32.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Size"
+          },
+          "sweep": {
+            "discriminator": {
+              "mapping": {
+                "robustness": "#/components/schemas/RemovalSweep",
+                "sir": "#/components/schemas/VaccinationSweep"
+              },
+              "propertyName": "model"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RemovalSweep"
+              },
+              {
+                "$ref": "#/components/schemas/VaccinationSweep"
+              }
+            ],
+            "title": "Sweep"
+          }
+        },
+        "required": [
+          "name",
+          "nodes",
+          "master_seed",
+          "repetitions",
+          "pairing",
+          "families",
+          "sample_size",
+          "sweep"
+        ],
+        "title": "ExperimentDesign",
+        "type": "object"
+      },
+      "ExperimentEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "total",
+          "completed",
+          "active",
+          "paused"
+        ],
+        "title": "ExperimentEntry",
+        "type": "object"
+      },
+      "ExperimentPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "design": {
+            "$ref": "#/components/schemas/ExperimentDesign-Output"
+          },
+          "design_version": {
+            "title": "Design Version",
+            "type": "string"
+          },
+          "node_snapshots": {
+            "title": "Node Snapshots",
+            "type": "integer"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedRun"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "transitions": {
+            "title": "Transitions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "design",
+          "design_version",
+          "runs",
+          "transitions",
+          "node_snapshots"
+        ],
+        "title": "ExperimentPlan",
+        "type": "object"
+      },
+      "ExperimentPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/ExperimentPlan"
+          },
+          "plan_sha256": {
+            "title": "Plan Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "plan_sha256"
+        ],
+        "title": "ExperimentPreview",
+        "type": "object"
+      },
+      "ExperimentRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/ExperimentPlan"
+          },
+          "plan_sha256": {
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/TrialResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plan",
+          "plan_sha256",
+          "id",
+          "created_at",
+          "results"
+        ],
+        "title": "ExperimentRecord",
+        "type": "object"
+      },
+      "ExperimentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "design": {
+            "$ref": "#/components/schemas/ExperimentDesign-Input"
+          },
+          "expected_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Sha256",
+            "type": "string"
+          },
+          "start_paused": {
+            "default": false,
+            "title": "Start Paused",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "design",
+          "expected_sha256"
+        ],
+        "title": "ExperimentRequest",
         "type": "object"
       },
       "ExportDocument": {
@@ -2775,6 +3170,50 @@
         "title": "PartitionComparison",
         "type": "object"
       },
+      "PlannedRun": {
+        "additionalProperties": false,
+        "properties": {
+          "cell": {
+            "$ref": "#/components/schemas/Cell"
+          },
+          "graph_seed": {
+            "title": "Graph Seed",
+            "type": "integer"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/SimulationManifest"
+          },
+          "process_seed": {
+            "title": "Process Seed",
+            "type": "integer"
+          },
+          "repetition": {
+            "title": "Repetition",
+            "type": "integer"
+          },
+          "start_seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Seed"
+          }
+        },
+        "required": [
+          "cell",
+          "repetition",
+          "graph_seed",
+          "process_seed",
+          "start_seed",
+          "manifest"
+        ],
+        "title": "PlannedRun",
+        "type": "object"
+      },
       "Position": {
         "additionalProperties": false,
         "properties": {
@@ -3002,6 +3441,50 @@
           "edges"
         ],
         "title": "ProjectedBridge",
+        "type": "object"
+      },
+      "RemovalSweep": {
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "items": {
+              "maximum": 100.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Counts",
+            "type": "array"
+          },
+          "model": {
+            "const": "robustness",
+            "title": "Model",
+            "type": "string"
+          },
+          "strategies": {
+            "items": {
+              "enum": [
+                "random",
+                "degree",
+                "betweenness",
+                "adaptive_degree",
+                "adaptive_betweenness"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Strategies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "strategies",
+          "counts"
+        ],
+        "title": "RemovalSweep",
         "type": "object"
       },
       "ReplaceGraph": {
@@ -4134,6 +4617,121 @@
         "title": "Tree",
         "type": "object"
       },
+      "TrialResult": {
+        "additionalProperties": false,
+        "properties": {
+          "completed_steps": {
+            "title": "Completed Steps",
+            "type": "integer"
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue"
+          },
+          "output_sha256": {
+            "title": "Output Sha256",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "paused",
+              "completed",
+              "cancelled",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "completed_steps",
+          "endpoint",
+          "output_sha256",
+          "issue"
+        ],
+        "title": "TrialResult",
+        "type": "object"
+      },
+      "VaccinationSweep": {
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "items": {
+              "maximum": 99.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Counts",
+            "type": "array"
+          },
+          "model": {
+            "const": "sir",
+            "title": "Model",
+            "type": "string"
+          },
+          "probabilities": {
+            "items": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Probabilities",
+            "type": "array"
+          },
+          "strategies": {
+            "items": {
+              "enum": [
+                "random",
+                "degree"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Strategies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "strategies",
+          "counts",
+          "probabilities"
+        ],
+        "title": "VaccinationSweep",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -4539,6 +5137,397 @@
         "summary": "Preview",
         "tags": [
           "analytics"
+        ]
+      }
+    },
+    "/api/experiments": {
+      "get": {
+        "operationId": "listExperiments",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExperimentEntry"
+                  },
+                  "title": "Response Listexperiments",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Experiment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or plan conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Recent",
+        "tags": [
+          "experiments"
+        ]
+      },
+      "post": {
+        "operationId": "createExperiment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Experiment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or plan conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/experiments/preview": {
+      "post": {
+        "operationId": "previewExperiment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentDesign-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Experiment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or plan conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/experiments/{experiment_id}": {
+      "get": {
+        "operationId": "getExperiment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Experiment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or plan conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Read",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/experiments/{experiment_id}/actions/{action}": {
+      "post": {
+        "operationId": "controlExperiment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "enum": [
+                "pause",
+                "resume",
+                "cancel"
+              ],
+              "title": "Action",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Experiment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or plan conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Control",
+        "tags": [
+          "experiments"
         ]
       }
     },

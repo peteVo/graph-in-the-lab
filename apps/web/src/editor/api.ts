@@ -1,4 +1,9 @@
 import type {
+  ExperimentDesignInput,
+  ExperimentEntry,
+  ExperimentRecord,
+  ExperimentPreview,
+  ExperimentRequest,
   ControlSimulationData,
   SimulationFrame,
   SimulationRequest,
@@ -290,6 +295,54 @@ export function controlSimulation(
 ) {
   return request<SimulationSummary>(
     `${runsURL}/${encodeURIComponent(id)}/actions/${action}`,
+    { method: "POST", signal },
+  );
+}
+
+const experimentsURL = "/api/experiments";
+
+export function previewExperiment(
+  design: ExperimentDesignInput,
+  signal: AbortSignal,
+) {
+  return request<ExperimentPreview>(experimentsURL + "/preview", {
+    ...jsonOptions("POST", design),
+    signal,
+  });
+}
+
+export function createExperiment(body: ExperimentRequest, signal: AbortSignal) {
+  return request<ExperimentRecord>(experimentsURL, {
+    ...jsonOptions("POST", body),
+    signal,
+  });
+}
+
+export function recentExperiments(
+  offset: number,
+  limit: number,
+  signal: AbortSignal,
+) {
+  return request<ExperimentEntry[]>(
+    `${experimentsURL}?offset=${offset}&limit=${limit}`,
+    { signal },
+  );
+}
+
+export function getExperiment(id: string, signal: AbortSignal) {
+  return request<ExperimentRecord>(
+    `${experimentsURL}/${encodeURIComponent(id)}`,
+    { signal },
+  );
+}
+
+export function controlExperiment(
+  id: string,
+  action: RunAction,
+  signal: AbortSignal,
+) {
+  return request<ExperimentRecord>(
+    `${experimentsURL}/${encodeURIComponent(id)}/actions/${action}`,
     { method: "POST", signal },
   );
 }

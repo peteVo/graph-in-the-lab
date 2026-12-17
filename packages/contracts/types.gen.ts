@@ -250,6 +250,28 @@ export type BundleRevisionOutput = {
 };
 
 /**
+ * Cell
+ */
+export type Cell = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Family
+     */
+    family: 'er' | 'ws' | 'ba';
+    /**
+     * Probability
+     */
+    probability: number | null;
+    /**
+     * Strategy
+     */
+    strategy: 'random' | 'degree' | 'betweenness' | 'adaptive_degree' | 'adaptive_betweenness';
+};
+
+/**
  * CommunityPartition
  */
 export type CommunityPartition = {
@@ -742,6 +764,196 @@ export type ErdosRenyiProbability = {
      * Seed
      */
     seed?: number;
+};
+
+/**
+ * ExperimentDesign
+ */
+export type ExperimentDesignInput = {
+    /**
+     * Families
+     */
+    families: Array<'er' | 'ws' | 'ba'>;
+    /**
+     * Master Seed
+     */
+    master_seed: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Nodes
+     */
+    nodes: number;
+    /**
+     * Pairing
+     */
+    pairing: 'paired' | 'independent';
+    /**
+     * Repetitions
+     */
+    repetitions: number;
+    /**
+     * Sample Size
+     */
+    sample_size?: number | null;
+    /**
+     * Sweep
+     */
+    sweep: ({
+        model: 'robustness';
+    } & RemovalSweep) | ({
+        model: 'sir';
+    } & VaccinationSweep);
+};
+
+/**
+ * ExperimentDesign
+ */
+export type ExperimentDesignOutput = {
+    /**
+     * Families
+     */
+    families: Array<'er' | 'ws' | 'ba'>;
+    /**
+     * Master Seed
+     */
+    master_seed: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Nodes
+     */
+    nodes: number;
+    /**
+     * Pairing
+     */
+    pairing: 'paired' | 'independent';
+    /**
+     * Repetitions
+     */
+    repetitions: number;
+    /**
+     * Sample Size
+     */
+    sample_size: number | null;
+    /**
+     * Sweep
+     */
+    sweep: ({
+        model: 'robustness';
+    } & RemovalSweep) | ({
+        model: 'sir';
+    } & VaccinationSweep);
+};
+
+/**
+ * ExperimentEntry
+ */
+export type ExperimentEntry = {
+    /**
+     * Active
+     */
+    active: number;
+    /**
+     * Completed
+     */
+    completed: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Paused
+     */
+    paused: number;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * ExperimentPlan
+ */
+export type ExperimentPlan = {
+    design: ExperimentDesignOutput;
+    /**
+     * Design Version
+     */
+    design_version: string;
+    /**
+     * Node Snapshots
+     */
+    node_snapshots: number;
+    /**
+     * Runs
+     */
+    runs: Array<PlannedRun>;
+    /**
+     * Transitions
+     */
+    transitions: number;
+};
+
+/**
+ * ExperimentPreview
+ */
+export type ExperimentPreview = {
+    plan: ExperimentPlan;
+    /**
+     * Plan Sha256
+     */
+    plan_sha256: string;
+};
+
+/**
+ * ExperimentRecord
+ */
+export type ExperimentRecord = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    plan: ExperimentPlan;
+    /**
+     * Plan Sha256
+     */
+    plan_sha256: string;
+    /**
+     * Results
+     */
+    results: Array<TrialResult>;
+};
+
+/**
+ * ExperimentRequest
+ */
+export type ExperimentRequest = {
+    design: ExperimentDesignInput;
+    /**
+     * Expected Sha256
+     */
+    expected_sha256: string;
+    /**
+     * Start Paused
+     */
+    start_paused?: boolean;
 };
 
 /**
@@ -1320,6 +1532,30 @@ export type PartitionComparison = {
 };
 
 /**
+ * PlannedRun
+ */
+export type PlannedRun = {
+    cell: Cell;
+    /**
+     * Graph Seed
+     */
+    graph_seed: number;
+    manifest: SimulationManifest;
+    /**
+     * Process Seed
+     */
+    process_seed: number;
+    /**
+     * Repetition
+     */
+    repetition: number;
+    /**
+     * Start Seed
+     */
+    start_seed: number | null;
+};
+
+/**
  * Position
  */
 export type Position = {
@@ -1454,6 +1690,24 @@ export type ProjectedBridge = {
      * Target
      */
     target: string;
+};
+
+/**
+ * RemovalSweep
+ */
+export type RemovalSweep = {
+    /**
+     * Counts
+     */
+    counts: Array<number>;
+    /**
+     * Model
+     */
+    model: 'robustness';
+    /**
+     * Strategies
+     */
+    strategies: Array<'random' | 'degree' | 'betweenness' | 'adaptive_degree' | 'adaptive_betweenness'>;
 };
 
 /**
@@ -2045,6 +2299,58 @@ export type Tree = {
 };
 
 /**
+ * TrialResult
+ */
+export type TrialResult = {
+    /**
+     * Completed Steps
+     */
+    completed_steps: number;
+    /**
+     * Endpoint
+     */
+    endpoint: number | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Issue
+     */
+    issue: string | null;
+    /**
+     * Output Sha256
+     */
+    output_sha256: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'paused' | 'completed' | 'cancelled' | 'failed';
+};
+
+/**
+ * VaccinationSweep
+ */
+export type VaccinationSweep = {
+    /**
+     * Counts
+     */
+    counts: Array<number>;
+    /**
+     * Model
+     */
+    model: 'sir';
+    /**
+     * Probabilities
+     */
+    probabilities: Array<number>;
+    /**
+     * Strategies
+     */
+    strategies: Array<'random' | 'degree'>;
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -2259,6 +2565,216 @@ export type ComputeGraphAnalyticsResponses = {
 };
 
 export type ComputeGraphAnalyticsResponse = ComputeGraphAnalyticsResponses[keyof ComputeGraphAnalyticsResponses];
+
+export type ListExperimentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/experiments';
+};
+
+export type ListExperimentsErrors = {
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type ListExperimentsError = ListExperimentsErrors[keyof ListExperimentsErrors];
+
+export type ListExperimentsResponses = {
+    /**
+     * Response Listexperiments
+     *
+     * Successful Response
+     */
+    200: Array<ExperimentEntry>;
+};
+
+export type ListExperimentsResponse = ListExperimentsResponses[keyof ListExperimentsResponses];
+
+export type CreateExperimentData = {
+    body: ExperimentRequest;
+    path?: never;
+    query?: never;
+    url: '/api/experiments';
+};
+
+export type CreateExperimentErrors = {
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type CreateExperimentError = CreateExperimentErrors[keyof CreateExperimentErrors];
+
+export type CreateExperimentResponses = {
+    /**
+     * Successful Response
+     */
+    201: ExperimentRecord;
+};
+
+export type CreateExperimentResponse = CreateExperimentResponses[keyof CreateExperimentResponses];
+
+export type PreviewExperimentData = {
+    body: ExperimentDesignInput;
+    path?: never;
+    query?: never;
+    url: '/api/experiments/preview';
+};
+
+export type PreviewExperimentErrors = {
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type PreviewExperimentError = PreviewExperimentErrors[keyof PreviewExperimentErrors];
+
+export type PreviewExperimentResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExperimentPreview;
+};
+
+export type PreviewExperimentResponse = PreviewExperimentResponses[keyof PreviewExperimentResponses];
+
+export type GetExperimentData = {
+    body?: never;
+    path: {
+        /**
+         * Experiment Id
+         */
+        experiment_id: string;
+    };
+    query?: never;
+    url: '/api/experiments/{experiment_id}';
+};
+
+export type GetExperimentErrors = {
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type GetExperimentError = GetExperimentErrors[keyof GetExperimentErrors];
+
+export type GetExperimentResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExperimentRecord;
+};
+
+export type GetExperimentResponse = GetExperimentResponses[keyof GetExperimentResponses];
+
+export type ControlExperimentData = {
+    body?: never;
+    path: {
+        /**
+         * Experiment Id
+         */
+        experiment_id: string;
+        /**
+         * Action
+         */
+        action: 'pause' | 'resume' | 'cancel';
+    };
+    query?: never;
+    url: '/api/experiments/{experiment_id}/actions/{action}';
+};
+
+export type ControlExperimentErrors = {
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type ControlExperimentError = ControlExperimentErrors[keyof ControlExperimentErrors];
+
+export type ControlExperimentResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExperimentRecord;
+};
+
+export type ControlExperimentResponse = ControlExperimentResponses[keyof ControlExperimentResponses];
 
 export type PreviewGeneratorData = {
     /**

@@ -57,6 +57,7 @@ type WorkspacePanel =
   | "analytics"
   | "algorithms"
   | "simulation"
+  | "experiments"
   | "structure"
   | "help";
 
@@ -84,12 +85,14 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const projectButton = useRef<HTMLButtonElement>(null);
   const analyticsButton = useRef<HTMLButtonElement>(null);
   const algorithmsButton = useRef<HTMLButtonElement>(null);
+  const experimentsButton = useRef<HTMLButtonElement>(null);
   const simulationButton = useRef<HTMLButtonElement>(null);
   const structureButton = useRef<HTMLButtonElement>(null);
   const helpButton = useRef<HTMLButtonElement>(null);
   const tool = panel === "files" || panel === "generator" ? panel : null;
   const animationOpen = panel === "algorithms";
-  const simulationOpen = panel === "simulation";
+  const experiments = panel === "experiments";
+  const simulationOpen = panel === "simulation" || experiments;
   const playbackOpen = animationOpen || simulationOpen;
   const snapshot = simulationOpen ? replay : null;
   const selection =
@@ -191,7 +194,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
       closeTool();
     } else {
       setPanel(next);
-      if (next === "algorithms" || next === "simulation") setView("canvas");
+      if (
+        next === "algorithms" ||
+        next === "simulation" ||
+        next === "experiments"
+      )
+        setView("canvas");
       if (preview) showPreview(null);
       setConnection(null);
       workspace.setIssue(null);
@@ -433,6 +441,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
       disabled: switchingUnavailable,
     },
     {
+      id: "experiments",
+      label: text.experiments,
+      run: () => togglePanel("experiments"),
+      disabled: switchingUnavailable,
+    },
+    {
       id: "structure",
       label: text.structure,
       run: () => togglePanel("structure"),
@@ -554,7 +568,10 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         </details>
       </aside>
 
-      <section className="graph-workarea" aria-labelledby="graph-title">
+      <section
+        className="graph-workarea"
+        aria-labelledby={experiments && !snapshot ? undefined : "graph-title"}
+      >
         <div className="workarea-header">
           <div className="document-title">
             <h2 id="graph-title">{visibleGraph.name}</h2>
@@ -690,12 +707,24 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               <button
                 type="button"
                 ref={simulationButton}
-                aria-expanded={simulationOpen}
-                aria-controls={simulationOpen ? "graph-simulation" : undefined}
+                aria-expanded={panel === "simulation"}
+                aria-controls={
+                  panel === "simulation" ? "graph-simulation" : undefined
+                }
                 disabled={switchingUnavailable}
                 onClick={() => togglePanel("simulation")}
               >
                 Simulate
+              </button>
+              <button
+                type="button"
+                ref={experimentsButton}
+                aria-expanded={experiments}
+                aria-controls={experiments ? "graph-simulation" : undefined}
+                disabled={switchingUnavailable}
+                onClick={() => togglePanel("experiments")}
+              >
+                Experiments
               </button>
               <button
                 type="button"
@@ -801,6 +830,8 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         )}
         {simulationOpen && (
           <GraphSimulation
+            key={panel}
+            experiments={experiments}
             theme={theme}
             graph={graph}
             project={workspace.dirty ? null : active}
@@ -808,7 +839,10 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             onReplay={setReplay}
             close={() => {
               setPanel(null);
-              simulationButton.current?.focus();
+              (experiments
+                ? experimentsButton
+                : simulationButton
+              ).current?.focus();
             }}
           />
         )}
@@ -893,87 +927,91 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           </p>
         )}
 
-        <div className="graph-view">
-          <div
-            className="canvas-view"
-            data-hidden={view !== "canvas"}
-            inert={view !== "canvas"}
-          >
-            <GraphCanvas
-              key={theme}
-              theme={theme}
-              graph={visibleGraph}
-              appearance={
-                animationOpen
-                  ? animatedAppearance
-                  : simulationOpen
-                    ? simulationStyle
-                    : tool
-                      ? undefined
-                      : displayedAppearance
-              }
-              emptyMessage={
-                !tool &&
-                !playbackOpen &&
-                graph.nodes.length > 0 &&
-                !visibleGraph.nodes.length
-                  ? "No nodes match these filters"
-                  : undefined
-              }
-              connecting={Boolean(connection)}
-              disabled={editingUnavailable}
-              fitToken={`${workspace.view}:${fit}:${snapshot?.id ?? ""}`}
-              selection={visibleSelection}
-              onSelect={select}
-              onCreate={createNode}
-              onMove={(id, position) => {
-                if (
-                  Number.isFinite(position.x) &&
-                  Number.isFinite(position.y)
-                ) {
-                  workspace.apply(moveNode(graph, id, position));
-                  setPicked({ kind: "node", id });
-                }
-              }}
-              onRemove={remove}
-              onShowTable={() => setView("table")}
-            />
-          </div>
-          {view === "table" && (
-            <GraphTables
-              graph={visibleGraph}
-              selection={visibleSelection}
-              onSelect={select}
-              readOnly={tool !== null || playbackOpen}
-            />
-          )}
-        </div>
+        {(!experiments || snapshot) && (
+          <>
+            <div className="graph-view">
+              <div
+                className="canvas-view"
+                data-hidden={view !== "canvas"}
+                inert={view !== "canvas"}
+              >
+                <GraphCanvas
+                  key={theme}
+                  theme={theme}
+                  graph={visibleGraph}
+                  appearance={
+                    animationOpen
+                      ? animatedAppearance
+                      : simulationOpen
+                        ? simulationStyle
+                        : tool
+                          ? undefined
+                          : displayedAppearance
+                  }
+                  emptyMessage={
+                    !tool &&
+                    !playbackOpen &&
+                    graph.nodes.length > 0 &&
+                    !visibleGraph.nodes.length
+                      ? "No nodes match these filters"
+                      : undefined
+                  }
+                  connecting={Boolean(connection)}
+                  disabled={editingUnavailable}
+                  fitToken={`${workspace.view}:${fit}:${snapshot?.id ?? ""}`}
+                  selection={visibleSelection}
+                  onSelect={select}
+                  onCreate={createNode}
+                  onMove={(id, position) => {
+                    if (
+                      Number.isFinite(position.x) &&
+                      Number.isFinite(position.y)
+                    ) {
+                      workspace.apply(moveNode(graph, id, position));
+                      setPicked({ kind: "node", id });
+                    }
+                  }}
+                  onRemove={remove}
+                  onShowTable={() => setView("table")}
+                />
+              </div>
+              {view === "table" && (
+                <GraphTables
+                  graph={visibleGraph}
+                  selection={visibleSelection}
+                  onSelect={select}
+                  readOnly={tool !== null || playbackOpen}
+                />
+              )}
+            </div>
 
-        <footer className="graph-status">
-          <span>
-            {visibleGraph.nodes.length}{" "}
-            {visibleGraph.nodes.length === 1 ? "node" : "nodes"}
-          </span>
-          <span>
-            {visibleGraph.edges.length}{" "}
-            {visibleGraph.edges.length === 1 ? "edge" : "edges"}
-          </span>
-          <span>
-            {visibleGraph.settings.directed ? "Directed" : "Undirected"}
-          </span>
-          <span>
-            {visibleGraph.settings.weighted ? "Weighted" : "Unweighted"}
-          </span>
-          {!tool &&
-            !playbackOpen &&
-            (filtered.nodes.length !== graph.nodes.length ||
-              filtered.edges.length !== graph.edges.length) && (
+            <footer className="graph-status">
               <span>
-                Filtered from {graph.nodes.length} nodes and{" "}
-                {graph.edges.length} edges
+                {visibleGraph.nodes.length}{" "}
+                {visibleGraph.nodes.length === 1 ? "node" : "nodes"}
               </span>
-            )}
-        </footer>
+              <span>
+                {visibleGraph.edges.length}{" "}
+                {visibleGraph.edges.length === 1 ? "edge" : "edges"}
+              </span>
+              <span>
+                {visibleGraph.settings.directed ? "Directed" : "Undirected"}
+              </span>
+              <span>
+                {visibleGraph.settings.weighted ? "Weighted" : "Unweighted"}
+              </span>
+              {!tool &&
+                !playbackOpen &&
+                (filtered.nodes.length !== graph.nodes.length ||
+                  filtered.edges.length !== graph.edges.length) && (
+                  <span>
+                    Filtered from {graph.nodes.length} nodes and{" "}
+                    {graph.edges.length} edges
+                  </span>
+                )}
+            </footer>
+          </>
+        )}
       </section>
 
       {playbackOpen ? (
@@ -983,7 +1021,9 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               ? "Trace details"
               : snapshot
                 ? "Frame details"
-                : "Simulation library"}
+                : experiments
+                  ? "Saved experiments"
+                  : "Simulation library"}
           </h2>
           <div ref={setPlaybackDetails} />
         </aside>

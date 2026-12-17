@@ -1518,3 +1518,68 @@ th[aria-sort="descending"] .table-sort::after {
   padding-inline: 0.15rem;
   overflow-wrap: normal;
 }
+
+.graph-workarea:has(.experiment)
+  :is(.workarea-header, .edit-tools, .view-options:first-child) {
+  display: none;
+}
+.simulation-panel:has(.experiment) {
+  flex: 1;
+  background: var(--paper);
+}
+.simulation-panel .project-header {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.experiment {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.experiment-form fieldset {
+  margin: 0 0 0.85rem;
+  padding: 0.35rem 0;
+  border: none;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.experiment-form legend {
+  color: var(--secondary);
+  font-weight: 600;
+  padding-right: 0.8rem;
+}
+.experiment-form fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  margin-right: 1rem;
+}
+.experiment-form .analytics-controls + .inspector-hint {
+  margin-top: -0.35rem;
+  margin-bottom: 1rem;
+}
+.experiment-table {
+  max-height: 35rem;
+  margin-bottom: 1rem;
+}
+.experiment-table thead th {
+  position: sticky;
+  top: 0;
+}
+.experiment-table :is(th, td) {
+  overflow-wrap: normal;
+}
+.experiment-table tbody tr:hover {
+  background: var(--accent-soft);
+}
+.experiment-table button {
+  min-height: 1.75rem;
+  padding: 0.2rem 0.55rem;
+}
+.experiment .run-details pre {
+  white-space: pre-wrap;
+}
+.run-history .library-graph[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}

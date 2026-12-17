@@ -1,0 +1,62 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Query
+
+from backend.experiment_store import (
+    ExperimentEntry,
+    ExperimentPreview,
+    ExperimentRecord,
+    ExperimentRequest,
+    ExperimentStore,
+)
+from backend.experiments import ExperimentDesign
+from backend.graph_api import APIError
+from backend.project_api import STORAGE_UNAVAILABLE
+from backend.simulation_api import Worker
+from backend.simulation_store import SimulationAction
+
+router = APIRouter(
+    prefix="/api/experiments",
+    tags=["experiments"],
+    responses={
+        **STORAGE_UNAVAILABLE,
+        404: {"model": APIError, "description": "Experiment not found"},
+        409: {"model": APIError, "description": "Queue or plan conflict"},
+    },
+)
+
+
+@router.post("/preview", operation_id="previewExperiment", max_body_size=16384)
+def preview(design: ExperimentDesign, runner: Worker) -> ExperimentPreview:
+    return ExperimentStore(runner.store).prepare(design)[0]
+
+
+@router.post("", operation_id="createExperiment", status_code=201, max_body_size=16384)
+def create(request: ExperimentRequest, runner: Worker) -> ExperimentRecord:
+    result = ExperimentStore(runner.store).create(request)
+    runner.wake()
+    return result
+
+
+@router.get("", operation_id="listExperiments")
+def recent(
+    runner: Worker,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0, le=2**31 - 1)] = 0,
+) -> list[ExperimentEntry]:
+    return ExperimentStore(runner.store).list_recent(limit, offset)
+
+
+@router.get("/{experiment_id}", operation_id="getExperiment")
+def read(experiment_id: UUID, runner: Worker) -> ExperimentRecord:
+    return ExperimentStore(runner.store).read(experiment_id)
+
+
+@router.post("/{experiment_id}/actions/{action}", operation_id="controlExperiment")
+def control(
+    experiment_id: UUID, action: SimulationAction, runner: Worker
+) -> ExperimentRecord:
+    result = ExperimentStore(runner.store).action(experiment_id, action)
+    runner.wake()
+    return result

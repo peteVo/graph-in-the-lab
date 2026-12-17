@@ -1,4 +1,5 @@
 import type {
+  ExperimentRecord,
   SimulationFrame,
   SimulationGraphRef,
   SimulationRequest,
@@ -29,6 +30,7 @@ import {
   isDiffusion,
 } from "./DiffusionControls";
 import type { CanvasTheme } from "./useWorkbenchTheme";
+import GraphExperiments from "./GraphExperiments";
 import type { Graph } from "./graph";
 import {
   RobustnessControls,
@@ -503,6 +505,7 @@ function Playback({
 }
 
 export default function GraphSimulation({
+  experiments,
   graph,
   theme,
   project,
@@ -511,9 +514,11 @@ export default function GraphSimulation({
   close,
 }: ReplayProps & {
   graph: Graph;
+  experiments: boolean;
   project: SimulationGraphRef | null;
   close: () => void;
 }) {
+  const [record, setRecord] = useState<ExperimentRecord | null>(null);
   const [run, setRun] = useState<SimulationRun | null>(null);
   const [model, setModel] = useState<Model>("token_walk");
   const [mode, setMode] = useState<"step" | "event">("step");
@@ -551,15 +556,17 @@ export default function GraphSimulation({
       aria-labelledby="simulation-title"
     >
       <header className="project-header">
-        <h3 id="simulation-title">{models[displayed]}</h3>
+        <h3 id="simulation-title">
+          {experiments && !run ? "Experiment designer" : models[displayed]}
+        </h3>
         <div className="button-pair">
           {run && (
             <button type="button" onClick={() => setRun(null)}>
-              Back to setup
+              {experiments ? "Back to experiment" : "Back to setup"}
             </button>
           )}
           <button type="button" onClick={close}>
-            Close simulation
+            {experiments ? "Close experiments" : "Close simulation"}
           </button>
         </div>
       </header>
@@ -575,6 +582,14 @@ export default function GraphSimulation({
           initial={run}
           details={details}
           onReplay={onReplay}
+        />
+      ) : experiments ? (
+        <GraphExperiments
+          record={record}
+          setRecord={setRecord}
+          details={details}
+          opening={busy}
+          open={(id) => void open(id)}
         />
       ) : (
         <>

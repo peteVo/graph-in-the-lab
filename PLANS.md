@@ -62,11 +62,11 @@ Gate: no impossible states, zero-transmission and recovery limits, mass balance,
 Depends: M11. Independent cascade, linear threshold, random walks, opinion dynamics and optional simple synchronization models; selectable seeds, thresholds, interventions and visual playback.
 Gate: hand-verifiable small networks and boundary cases; documented update semantics.
 
-### M14 — Robustness and resilience (IN PROGRESS)
+### M14 — Robustness and resilience (DONE)
 Depends: M08,M11. Random and targeted node/edge removal, static/adaptive degree or centrality ordering, largest component, connectivity, efficiency, percolation curves, recovery strategies.
 Gate: analytically checkable path/star/complete graphs and paired-seed comparisons; distinguish original vs remaining denominator.
 
-### M15 — Experiment designer and batch jobs (TODO)
+### M15 — Experiment designer and batch jobs (IN PROGRESS)
 Depends: M11,M12,M14. Parameter grids/ranges, factorial and sampled sweeps, network families, repetitions, seed strategy, run queue, progress, cancellation, CPU/memory limits, resumable jobs, experiment templates.
 Gate: run a 3-family robustness experiment with independent repetitions; identical manifest rerun under pinned environment yields expected reproducibility.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M13 are done. M14 is in progress. M15–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M14 are done. M15 is in progress. M16–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

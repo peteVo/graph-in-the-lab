@@ -44,6 +44,8 @@ For [diffusion and collective dynamics](docs/DIFFUSION.md), try an independent c
 
 Choose **Robustness** in **Simulate** to [remove and restore nodes or edges](docs/ROBUSTNESS.md). Compare random, degree and betweenness orders. Inspect connectivity, efficiency and the largest component against original or remaining node counts.
 
+Open **Experiments** to [compare generated networks](docs/EXPERIMENTS.md) using the robustness or classroom SIR template. Preview the grid and seeds, run the batch, inspect individual replays or rerun a saved plan.
+
 ## Verify a checkout
 
 ```sh

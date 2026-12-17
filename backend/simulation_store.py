@@ -62,6 +62,14 @@ class SimulationRun(SimulationSummary):
 
 
 @dataclass(frozen=True)
+class PreparedRun:
+    graph: Graph
+    manifest: SimulationManifest
+    frame: SimulationFrame
+    status: Status
+
+
+@dataclass(frozen=True)
 class Claim:
     id: UUID
     token: str
@@ -129,7 +137,7 @@ class SimulationStore:
     def __init__(self, projects: SQLiteGraphStore) -> None:
         self.projects = projects
 
-    def create(self, request: SimulationRequest) -> SimulationRun:
+    def prepare(self, request: SimulationRequest) -> PreparedRun:
         if request.project is not None:
             graph = self.projects.read(
                 request.project.id, revision=request.project.revision
@@ -140,7 +148,6 @@ class SimulationStore:
             raise StorageError("The simulation is missing its graph snapshot.")
         engine = build_simulation(graph, request.settings)
         frame = engine.initial()
-        run_id = uuid4()
         manifest = SimulationManifest(
             graph_name=graph.name,
             graph_sha256=graph_digest(graph),
@@ -154,33 +161,43 @@ class SimulationStore:
             python_version=python_version(),
             networkx_version=nx.__version__,
         )
-        status = "paused" if request.start_paused else "queued"
+        status: Status = "paused" if request.start_paused else "queued"
         if engine.complete(frame):
             status = "completed"
-        now = _now()
+        return PreparedRun(graph, manifest, frame, status)
+
+    def create(self, request: SimulationRequest) -> SimulationRun:
+        prepared = self.prepare(request)
         with self.projects._transaction(write=True) as db:
-            if status == "queued":
-                self._require_capacity(db)
-            db.execute(
-                """INSERT INTO simulation_runs
-                    (id, graph_json, manifest_json, status,
-                     created_at, updated_at, output_sha256)
-                    VALUES (?, ?, ?, ?, ?, ?, '')""",
-                (
-                    str(run_id),
-                    graph.model_dump_json(),
-                    manifest.model_dump_json(),
-                    status,
-                    now,
-                    now,
-                ),
-            )
-            digest = _save_frame(db, run_id, frame)
-            db.execute(
-                "UPDATE simulation_runs SET output_sha256 = ? WHERE id = ?",
-                (digest, str(run_id)),
-            )
-            summary = _summary(_get(db, run_id))
+            return self.insert(db, prepared)
+
+    def insert(self, db: Connection, prepared: PreparedRun) -> SimulationRun:
+        graph, manifest = prepared.graph, prepared.manifest
+        frame, status = prepared.frame, prepared.status
+        run_id = uuid4()
+        now = _now()
+        if status == "queued":
+            self._require_capacity(db)
+        db.execute(
+            """INSERT INTO simulation_runs
+                (id, graph_json, manifest_json, status,
+                 created_at, updated_at, output_sha256)
+                VALUES (?, ?, ?, ?, ?, ?, '')""",
+            (
+                str(run_id),
+                graph.model_dump_json(),
+                manifest.model_dump_json(),
+                status,
+                now,
+                now,
+            ),
+        )
+        digest = _save_frame(db, run_id, frame)
+        db.execute(
+            "UPDATE simulation_runs SET output_sha256 = ? WHERE id = ?",
+            (digest, str(run_id)),
+        )
+        summary = _summary(_get(db, run_id))
         return SimulationRun(**summary.model_dump(), graph=graph)
 
     @staticmethod
@@ -236,30 +253,31 @@ class SimulationStore:
 
     def action(self, run_id: UUID, action: SimulationAction) -> SimulationSummary:
         with self.projects._transaction(write=True) as db:
-            row = _get(db, run_id)
-            status = row["status"]
-            if action == "resume" and status in ("queued", "running"):
-                return _summary(row)
-            target = {"pause": "paused", "resume": "queued", "cancel": "cancelled"}[
-                action
-            ]
-            if status == target:
-                return _summary(row)
-            allowed = (
-                ("paused",) if action == "resume" else ("queued", "running", "paused")
+            return self.control(db, run_id, action)
+
+    def control(
+        self, db: Connection, run_id: UUID, action: SimulationAction
+    ) -> SimulationSummary:
+        row = _get(db, run_id)
+        status = row["status"]
+        if action == "resume" and status in ("queued", "running"):
+            return _summary(row)
+        target = {"pause": "paused", "resume": "queued", "cancel": "cancelled"}[action]
+        if status == target:
+            return _summary(row)
+        allowed = ("paused",) if action == "resume" else ("queued", "running", "paused")
+        if status not in allowed:
+            raise RevisionConflict(
+                f"Cannot {action} a simulation with status {status}."
             )
-            if status not in allowed:
-                raise RevisionConflict(
-                    f"Cannot {action} a simulation with status {status}."
-                )
-            if action == "resume":
-                self._require_capacity(db)
-            db.execute(
-                """UPDATE simulation_runs SET status = ?, updated_at = ?,
-                    claim_id = NULL, lease_until = NULL WHERE id = ?""",
-                (target, _now(), str(run_id)),
-            )
-            return _summary(_get(db, run_id))
+        if action == "resume":
+            self._require_capacity(db)
+        db.execute(
+            """UPDATE simulation_runs SET status = ?, updated_at = ?,
+                claim_id = NULL, lease_until = NULL WHERE id = ?""",
+            (target, _now(), str(run_id)),
+        )
+        return _summary(_get(db, run_id))
 
     def claim(self) -> Claim | None:
         with self.projects._transaction(write=True) as db:
