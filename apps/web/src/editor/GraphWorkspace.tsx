@@ -72,6 +72,17 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const [fit, setFit] = useState(0);
   const [panel, setPanel] = useState<WorkspacePanel | null>(null);
   const [preview, setPreview] = useState<Graph | null>(null);
+  const [previewGroups, setPreviewGroups] = useState<string[][] | null>(null);
+  const previewAppearance = useMemo(
+    () =>
+      preview && previewGroups
+        ? {
+            ...appearance(preview, initialExploration, theme),
+            ...communityColors(previewGroups, theme),
+          }
+        : undefined,
+    [preview, previewGroups, theme],
+  );
   const [explore, setExplore] = useState(false);
   const [filter, setFilter] = useState<Exploration>(initialExploration);
   const [layoutBusy, setLayoutBusy] = useState(false);
@@ -183,7 +194,11 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
 
-  function showPreview(graph: Graph | null) {
+  function showPreview(
+    graph: Graph | null,
+    partition: string[][] | null = null,
+  ) {
+    setPreviewGroups(partition);
     setPreview(graph);
     setFit((value) => value + 1);
   }
@@ -828,6 +843,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
 
         {tool === "biology" && (
           <BiologySources
+            graph={graph}
             onPreview={showPreview}
             onUse={usePreview}
             onClose={() => closeTool(true)}
@@ -988,7 +1004,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                       : simulationOpen
                         ? simulationStyle
                         : tool
-                          ? undefined
+                          ? previewAppearance
                           : displayedAppearance
                   }
                   emptyMessage={

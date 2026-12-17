@@ -80,11 +80,11 @@ Gate: execute generated notebook/script in clean environment, compare results wi
 
 ## Phase C — Computational biology
 
-### M18 — Biological data adapters and provenance (IN PROGRESS)
+### M18 — Biological data adapters and provenance (DONE)
 Depends: M04,M06. Optional STRING, BioGRID, Reactome and UniProt adapters, identifier mapping, organism selection, evidence and confidence, caching, rate limits, offline fixtures, source versions and license notices. No mandatory keys; check terms before implementing.
 Gate: mocked contract tests, opt-in live smoke where permitted, meaningful offline and API-failure behavior; no unlicensed datasets committed.
 
-### M19 — Protein interaction workbench (TODO)
+### M19 — Protein interaction workbench (IN PROGRESS)
 Depends: M10,M18. Search/import PPI networks, confidence/evidence filters, protein annotations, hubs, functional clusters, neighborhood exploration, enrichment where legitimate background sets and data available, export.
 Gate: documented fixture analysis; correct identifier/species handling, adjusted p-values where applicable, no causal or clinical claims from associations.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M17 are done. M18 is in progress. M19–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M18 are done. M19 is in progress. M20–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

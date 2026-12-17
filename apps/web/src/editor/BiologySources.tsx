@@ -1,6 +1,7 @@
 import type { BiologyPreview, BiologyQuery } from "@graph-in-the-lab/contracts";
 import { useEffect, useRef, useState } from "react";
 import { previewBiology } from "./api";
+import Interactions from "./Interactions";
 import type { Graph } from "./graph";
 
 const providers = {
@@ -132,14 +133,18 @@ function Provenance({ result }: { result: BiologyPreview }) {
 }
 
 export default function BiologySources({
+  graph,
   onPreview,
   onUse,
   onClose,
 }: {
-  onPreview: (graph: Graph | null) => void;
+  graph: Graph;
+  onPreview: (graph: Graph | null, groups?: string[][]) => void;
   onUse: () => void;
   onClose: () => void;
 }) {
+  const exploreButton = useRef<HTMLButtonElement>(null);
+  const [exploring, setExploring] = useState(false);
   const [source, setSource] = useState<BiologyQuery["source"]>("string");
   const [taxon, setTaxon] = useState<BiologyQuery["taxon"]>("9606");
   const [live, setLive] = useState(false);
@@ -184,6 +189,10 @@ export default function BiologySources({
       if (!controller.signal.aborted) setPending(false);
     }
   }
+  const input = result?.graph ?? graph;
+  const eligible =
+    input.attributes.source === "string" ||
+    input.attributes.source === "biogrid";
   return (
     <section
       id="biology-sources"
@@ -196,108 +205,144 @@ export default function BiologySources({
           Close biology
         </button>
       </header>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void load(new FormData(event.currentTarget));
-        }}
-        onChange={clear}
-      >
-        <div className="analytics-controls">
-          <label className="edit-field">
-            Database
-            <select
-              value={source}
-              onChange={(e) => {
-                setSource(e.target.value as BiologyQuery["source"]);
-                setLive(false);
-              }}
+      {exploring && (
+        <Interactions
+          graph={input}
+          onPreview={onPreview}
+          onUse={onUse}
+          onBack={() => {
+            setExploring(false);
+            requestAnimationFrame(() => exploreButton.current?.focus());
+            onPreview(result?.graph ?? null);
+          }}
+        />
+      )}
+      <div hidden={exploring}>
+        {eligible && !result && (
+          <div className="button-pair">
+            <button
+              type="button"
+              disabled={pending}
+              ref={exploreButton}
+              onClick={() => setExploring(true)}
             >
-              {Object.entries(providers).map(([id, item]) => (
-                <option key={id} value={id}>
-                  {item.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="edit-field">
-            Organism
-            <select
-              value={taxon}
-              onChange={(e) =>
-                setTaxon(e.target.value === "9606" ? "9606" : "10090")
-              }
-            >
-              <option value="9606">Human · 9606</option>
-              <option value="10090">Mouse · 10090</option>
-            </select>
-          </label>
-          <label className="start-paused">
-            <input
-              type="checkbox"
-              checked={live}
-              onChange={(e) => setLive(e.target.checked)}
-            />
-            Use live source
-          </label>
-        </div>
-        <p>{provider.note}</p>
-        {live ? (
-          <>
-            <p className="analytics-notice">
-              Only public identifiers and the organism selection go to{" "}
-              {provider.title} ({provider.terms}). Results are cached for 15
-              minutes. Keep private data out of this field.
-            </p>
-            <label key={source + taxon} className="edit-field">
-              {provider.input}
-              <input
-                required
-                name="ids"
-                maxLength={492}
-                autoComplete="off"
-                placeholder={
-                  taxon === "9606"
-                    ? provider.example
-                    : source === "reactome"
-                      ? "R-MMU-…"
-                      : "Comma-separated identifiers"
-                }
-              />
+              Explore current graph
+            </button>
+            <span>{graph.name}</span>
+          </div>
+        )}
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void load(new FormData(event.currentTarget));
+          }}
+          onChange={clear}
+        >
+          <div className="analytics-controls">
+            <label className="edit-field">
+              Database
+              <select
+                value={source}
+                onChange={(e) => {
+                  setSource(e.target.value as BiologyQuery["source"]);
+                  setLive(false);
+                }}
+              >
+                {Object.entries(providers).map(([id, item]) => (
+                  <option key={id} value={id}>
+                    {item.title}
+                  </option>
+                ))}
+              </select>
             </label>
-          </>
-        ) : (
-          <p className="inspector-hint">
-            The offline example uses fictional records. It makes no external
-            requests.
+            <label className="edit-field">
+              Organism
+              <select
+                value={taxon}
+                onChange={(e) =>
+                  setTaxon(e.target.value === "9606" ? "9606" : "10090")
+                }
+              >
+                <option value="9606">Human · 9606</option>
+                <option value="10090">Mouse · 10090</option>
+              </select>
+            </label>
+            <label className="start-paused">
+              <input
+                type="checkbox"
+                checked={live}
+                onChange={(e) => setLive(e.target.checked)}
+              />
+              Use live source
+            </label>
+          </div>
+          <p>{provider.note}</p>
+          {live ? (
+            <>
+              <p className="analytics-notice">
+                Only public identifiers and the organism selection go to{" "}
+                {provider.title} ({provider.terms}). Results are cached for 15
+                minutes. Keep private data out of this field.
+              </p>
+              <label key={source + taxon} className="edit-field">
+                {provider.input}
+                <input
+                  required
+                  name="ids"
+                  maxLength={492}
+                  autoComplete="off"
+                  placeholder={
+                    taxon === "9606"
+                      ? provider.example
+                      : source === "reactome"
+                        ? "R-MMU-…"
+                        : "Comma-separated identifiers"
+                  }
+                />
+              </label>
+            </>
+          ) : (
+            <p className="inspector-hint">
+              The offline example uses fictional records. It makes no external
+              requests.
+            </p>
+          )}
+          <div className="button-pair">
+            <button className="primary" type="submit" disabled={pending}>
+              {pending
+                ? "Loading…"
+                : live
+                  ? `Query ${provider.title}`
+                  : "Preview example"}
+            </button>
+            {pending && (
+              <button type="button" onClick={clear}>
+                Cancel preview
+              </button>
+            )}
+            {result && eligible && (
+              <button
+                type="button"
+                ref={exploreButton}
+                onClick={() => setExploring(true)}
+              >
+                Explore interactions
+              </button>
+            )}
+            {result && (
+              <button type="button" onClick={onUse}>
+                Use this graph
+              </button>
+            )}
+          </div>
+        </form>
+        {issue && (
+          <p className="graph-issue" role="alert">
+            {issue}
           </p>
         )}
-        <div className="button-pair">
-          <button className="primary" type="submit" disabled={pending}>
-            {pending
-              ? "Loading…"
-              : live
-                ? `Query ${provider.title}`
-                : "Preview example"}
-          </button>
-          {pending && (
-            <button type="button" onClick={clear}>
-              Cancel preview
-            </button>
-          )}
-          {result && (
-            <button type="button" onClick={onUse}>
-              Use this graph
-            </button>
-          )}
-        </div>
-      </form>
-      {issue && (
-        <p className="graph-issue" role="alert">
-          {issue}
-        </p>
-      )}
-      {result && <Provenance result={result} />}
+        {result && <Provenance result={result} />}
+      </div>
     </section>
   );
 }

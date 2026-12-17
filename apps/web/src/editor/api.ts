@@ -1,4 +1,6 @@
 import type {
+  InteractionAnalysis,
+  InteractionRequest,
   BiologyPreview,
   BiologyQuery,
   ExportExperimentData,
@@ -392,6 +394,16 @@ export async function exportExperiment(
 
 export function previewBiology(body: BiologyQuery, signal: AbortSignal) {
   return request<BiologyPreview>("/api/biology/preview", {
+    ...jsonOptions("POST", body),
+    signal,
+  });
+}
+
+export function analyzeInteractions(
+  body: InteractionRequest,
+  signal: AbortSignal,
+) {
+  return request<InteractionAnalysis>("/api/biology/interactions", {
     ...jsonOptions("POST", body),
     signal,
   });

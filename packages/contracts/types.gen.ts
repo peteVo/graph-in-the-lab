@@ -303,6 +303,44 @@ export type BundleRevisionOutput = {
 };
 
 /**
+ * CategoryTest
+ */
+export type CategoryTest = {
+    /**
+     * Adjusted P
+     */
+    adjusted_p: number;
+    /**
+     * Background Matches
+     */
+    background_matches: number;
+    /**
+     * Background Size
+     */
+    background_size: number;
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Community
+     */
+    community: number;
+    /**
+     * Overlap
+     */
+    overlap: number;
+    /**
+     * P
+     */
+    p: number;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
  * Cell
  */
 export type Cell = {
@@ -1511,6 +1549,129 @@ export type ImportRequest = {
      * Weighted
      */
     weighted?: boolean | null;
+};
+
+/**
+ * InteractionAnalysis
+ */
+export type InteractionAnalysis = {
+    /**
+     * Enrichment
+     */
+    enrichment: Array<CategoryTest>;
+    /**
+     * Excluded Nonphysical
+     */
+    excluded_nonphysical: number;
+    filters: InteractionFiltersOutput;
+    graph: GraphOutput;
+    /**
+     * Input Sha256
+     */
+    input_sha256: string;
+    /**
+     * Members
+     */
+    members: Array<InteractionMember>;
+    /**
+     * Method Version
+     */
+    method_version: string;
+    /**
+     * Networkx Version
+     */
+    networkx_version: string;
+    /**
+     * Output Sha256
+     */
+    output_sha256: string;
+    partition: CommunityPartition;
+    /**
+     * Resolution
+     */
+    resolution: number;
+    /**
+     * Scipy Version
+     */
+    scipy_version: string;
+    /**
+     * Seed
+     */
+    seed: number;
+};
+
+/**
+ * InteractionFilters
+ */
+export type InteractionFiltersInput = {
+    /**
+     * Evidence
+     */
+    evidence?: string | null;
+    /**
+     * Focus
+     */
+    focus?: string | null;
+    /**
+     * Hops
+     */
+    hops?: number;
+    /**
+     * Minimum
+     */
+    minimum?: number;
+};
+
+/**
+ * InteractionFilters
+ */
+export type InteractionFiltersOutput = {
+    /**
+     * Evidence
+     */
+    evidence: string | null;
+    /**
+     * Focus
+     */
+    focus: string | null;
+    /**
+     * Hops
+     */
+    hops: number;
+    /**
+     * Minimum
+     */
+    minimum: number;
+};
+
+/**
+ * InteractionMember
+ */
+export type InteractionMember = {
+    /**
+     * Community
+     */
+    community: number;
+    /**
+     * Distance
+     */
+    distance: number | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Neighbors
+     */
+    neighbors: number;
+};
+
+/**
+ * InteractionRequest
+ */
+export type InteractionRequest = {
+    filters: InteractionFiltersInput;
+    graph: GraphInput;
 };
 
 /**
@@ -2780,6 +2941,35 @@ export type ComputeGraphAnalyticsResponses = {
 };
 
 export type ComputeGraphAnalyticsResponse = ComputeGraphAnalyticsResponses[keyof ComputeGraphAnalyticsResponses];
+
+export type AnalyzeInteractionsData = {
+    body: InteractionRequest;
+    path?: never;
+    query?: never;
+    url: '/api/biology/interactions';
+};
+
+export type AnalyzeInteractionsErrors = {
+    /**
+     * Incompatible source or filters
+     */
+    400: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AnalyzeInteractionsError = AnalyzeInteractionsErrors[keyof AnalyzeInteractionsErrors];
+
+export type AnalyzeInteractionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: InteractionAnalysis;
+};
+
+export type AnalyzeInteractionsResponse = AnalyzeInteractionsResponses[keyof AnalyzeInteractionsResponses];
 
 export type PreviewBiologyData = {
     body: BiologyQuery;

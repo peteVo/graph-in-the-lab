@@ -614,6 +614,55 @@
         "title": "BundleRevision",
         "type": "object"
       },
+      "CategoryTest": {
+        "additionalProperties": false,
+        "properties": {
+          "adjusted_p": {
+            "title": "Adjusted P",
+            "type": "number"
+          },
+          "background_matches": {
+            "title": "Background Matches",
+            "type": "integer"
+          },
+          "background_size": {
+            "title": "Background Size",
+            "type": "integer"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "community": {
+            "title": "Community",
+            "type": "integer"
+          },
+          "overlap": {
+            "title": "Overlap",
+            "type": "integer"
+          },
+          "p": {
+            "title": "P",
+            "type": "number"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "community",
+          "category",
+          "size",
+          "overlap",
+          "background_size",
+          "background_matches",
+          "p",
+          "adjusted_p"
+        ],
+        "title": "CategoryTest",
+        "type": "object"
+      },
       "Cell": {
         "additionalProperties": false,
         "properties": {
@@ -3123,6 +3172,238 @@
         "title": "ImportRequest",
         "type": "object"
       },
+      "InteractionAnalysis": {
+        "additionalProperties": false,
+        "properties": {
+          "enrichment": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryTest"
+            },
+            "title": "Enrichment",
+            "type": "array"
+          },
+          "excluded_nonphysical": {
+            "title": "Excluded Nonphysical",
+            "type": "integer"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/InteractionFilters-Output"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "input_sha256": {
+            "title": "Input Sha256",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/InteractionMember"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "method_version": {
+            "title": "Method Version",
+            "type": "string"
+          },
+          "networkx_version": {
+            "title": "Networkx Version",
+            "type": "string"
+          },
+          "output_sha256": {
+            "title": "Output Sha256",
+            "type": "string"
+          },
+          "partition": {
+            "$ref": "#/components/schemas/CommunityPartition"
+          },
+          "resolution": {
+            "title": "Resolution",
+            "type": "number"
+          },
+          "scipy_version": {
+            "title": "Scipy Version",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "graph",
+          "filters",
+          "input_sha256",
+          "output_sha256",
+          "members",
+          "partition",
+          "enrichment",
+          "excluded_nonphysical",
+          "seed",
+          "resolution",
+          "networkx_version",
+          "scipy_version",
+          "method_version"
+        ],
+        "title": "InteractionAnalysis",
+        "type": "object"
+      },
+      "InteractionFilters-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "hops": {
+            "default": 1,
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Hops",
+            "type": "integer"
+          },
+          "minimum": {
+            "default": 0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Minimum",
+            "type": "number"
+          }
+        },
+        "title": "InteractionFilters",
+        "type": "object"
+      },
+      "InteractionFilters-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "hops": {
+            "default": 1,
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Hops",
+            "type": "integer"
+          },
+          "minimum": {
+            "default": 0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Minimum",
+            "type": "number"
+          }
+        },
+        "required": [
+          "minimum",
+          "evidence",
+          "focus",
+          "hops"
+        ],
+        "title": "InteractionFilters",
+        "type": "object"
+      },
+      "InteractionMember": {
+        "additionalProperties": false,
+        "properties": {
+          "community": {
+            "title": "Community",
+            "type": "integer"
+          },
+          "distance": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "neighbors": {
+            "title": "Neighbors",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "neighbors",
+          "distance",
+          "community"
+        ],
+        "title": "InteractionMember",
+        "type": "object"
+      },
+      "InteractionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "filters": {
+            "$ref": "#/components/schemas/InteractionFilters-Input"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Input"
+          }
+        },
+        "required": [
+          "graph",
+          "filters"
+        ],
+        "title": "InteractionRequest",
+        "type": "object"
+      },
       "Interval": {
         "additionalProperties": false,
         "properties": {
@@ -5554,6 +5835,57 @@
         "summary": "Preview",
         "tags": [
           "analytics"
+        ]
+      }
+    },
+    "/api/biology/interactions": {
+      "post": {
+        "operationId": "analyzeInteractions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InteractionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InteractionAnalysis"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Incompatible source or filters"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Interactions",
+        "tags": [
+          "biology"
         ]
       }
     },

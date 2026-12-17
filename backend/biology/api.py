@@ -1,5 +1,10 @@
 from fastapi import APIRouter, HTTPException, Request
 
+from backend.biology.interactions import (
+    InteractionAnalysis,
+    InteractionRequest,
+    analyze_interactions,
+)
 from backend.biology.models import BiologyPreview, BiologyQuery, RateLimit, SourceError
 from backend.biology.service import BiologyService
 from backend.graph_api import APIError
@@ -22,5 +27,20 @@ def preview(query: BiologyQuery, request: Request) -> BiologyPreview:
         return service.preview(query)
     except RateLimit as error:
         raise HTTPException(status_code=429, detail=str(error)) from error
+    except SourceError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@router.post(
+    "/interactions",
+    operation_id="analyzeInteractions",
+    max_body_size=4 * 1024 * 1024,
+    responses={
+        400: {"model": APIError, "description": "Incompatible source or filters"}
+    },
+)
+def interactions(request: InteractionRequest) -> InteractionAnalysis:
+    try:
+        return analyze_interactions(request)
     except SourceError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error

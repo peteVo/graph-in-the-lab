@@ -52,6 +52,8 @@ In the comparison report, use **Export format** to [download results, figures, a
 
 Use **Biology** to [preview fictional records or query a public source](docs/BIOLOGY-SOURCES.md). Live lookups are opt-in. Check identifiers, organism, release and evidence before using a graph.
 
+For STRING or BioGRID, [explore interactions](docs/PROTEIN-INTERACTIONS.md) to compare evidence, inspect neighbors and export community membership.
+
 ## Verify a checkout
 
 ```sh
