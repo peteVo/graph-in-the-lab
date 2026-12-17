@@ -8,7 +8,7 @@ import {
 import CommandPalette, { type WorkbenchCommand } from "./CommandPalette";
 import GraphAlgorithms from "./GraphAlgorithms";
 import GraphAnalytics from "./GraphAnalytics";
-import BiologySources from "./BiologySources";
+import BiologyPanel from "./BiologyPanel";
 import GraphCanvas from "./GraphCanvas";
 import GraphExplore, { type LayoutMethod } from "./GraphExplore";
 import GraphFiles from "./GraphFiles";
@@ -842,7 +842,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         </div>
 
         {tool === "biology" && (
-          <BiologySources
+          <BiologyPanel
             graph={graph}
             onPreview={showPreview}
             onUse={usePreview}

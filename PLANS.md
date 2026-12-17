@@ -88,7 +88,7 @@ Gate: mocked contract tests, opt-in live smoke where permitted, meaningful offli
 Depends: M10,M18. Search/import PPI networks, confidence/evidence filters, protein annotations, hubs, functional clusters, neighborhood exploration, enrichment where legitimate background sets and data available, export.
 Gate: documented fixture analysis; correct identifier/species handling, adjusted p-values where applicable, no causal or clinical claims from associations.
 
-### M20 — Gene regulatory networks (TODO)
+### M20 — Gene regulatory networks (IN PROGRESS)
 Depends: M11,M18. Directed signed edges, activation/inhibition, Boolean network models with synchronous/asynchronous update rules, perturbations, attractor exploration on bounded networks; visualize regulation.
 Gate: small known circuits, seed tests and explicit model assumptions; no unsupported biological inference.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M18 are done. M19 is in progress. M20–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M18 are done. M19 awaits cross-platform verification. M20 is in progress. M21–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

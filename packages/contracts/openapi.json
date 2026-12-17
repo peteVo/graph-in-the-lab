@@ -412,6 +412,28 @@
         "title": "AnalyticsRequest",
         "type": "object"
       },
+      "Attractor": {
+        "additionalProperties": false,
+        "properties": {
+          "reachable": {
+            "title": "Reachable",
+            "type": "boolean"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "title": "States",
+            "type": "array"
+          }
+        },
+        "required": [
+          "states",
+          "reachable"
+        ],
+        "title": "Attractor",
+        "type": "object"
+      },
       "BarabasiAlbert": {
         "additionalProperties": false,
         "properties": {
@@ -780,6 +802,193 @@
           "interval"
         ],
         "title": "CellSummary",
+        "type": "object"
+      },
+      "CircuitQuery-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "circuit": {
+            "enum": [
+              "mutual",
+              "feedback",
+              "inputs"
+            ],
+            "title": "Circuit",
+            "type": "string"
+          },
+          "hold": {
+            "anyOf": [
+              {
+                "pattern": "^[ABC][01]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hold"
+          },
+          "initial": {
+            "pattern": "^[01]{2,3}$",
+            "title": "Initial",
+            "type": "string"
+          },
+          "seed": {
+            "default": 1,
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "steps": {
+            "default": 8,
+            "maximum": 64.0,
+            "minimum": 1.0,
+            "title": "Steps",
+            "type": "integer"
+          },
+          "update": {
+            "enum": [
+              "synchronous",
+              "asynchronous"
+            ],
+            "title": "Update",
+            "type": "string"
+          }
+        },
+        "required": [
+          "circuit",
+          "update",
+          "initial"
+        ],
+        "title": "CircuitQuery",
+        "type": "object"
+      },
+      "CircuitQuery-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "circuit": {
+            "enum": [
+              "mutual",
+              "feedback",
+              "inputs"
+            ],
+            "title": "Circuit",
+            "type": "string"
+          },
+          "hold": {
+            "anyOf": [
+              {
+                "pattern": "^[ABC][01]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hold"
+          },
+          "initial": {
+            "pattern": "^[01]{2,3}$",
+            "title": "Initial",
+            "type": "string"
+          },
+          "seed": {
+            "default": 1,
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "steps": {
+            "default": 8,
+            "maximum": 64.0,
+            "minimum": 1.0,
+            "title": "Steps",
+            "type": "integer"
+          },
+          "update": {
+            "enum": [
+              "synchronous",
+              "asynchronous"
+            ],
+            "title": "Update",
+            "type": "string"
+          }
+        },
+        "required": [
+          "circuit",
+          "update",
+          "initial",
+          "hold",
+          "steps",
+          "seed"
+        ],
+        "title": "CircuitQuery",
+        "type": "object"
+      },
+      "CircuitReport": {
+        "additionalProperties": false,
+        "properties": {
+          "attractors": {
+            "items": {
+              "$ref": "#/components/schemas/Attractor"
+            },
+            "title": "Attractors",
+            "type": "array"
+          },
+          "generator": {
+            "title": "Generator",
+            "type": "string"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "graph_sha256": {
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "networkx_version": {
+            "title": "Networkx Version",
+            "type": "string"
+          },
+          "python_version": {
+            "title": "Python Version",
+            "type": "string"
+          },
+          "query": {
+            "$ref": "#/components/schemas/CircuitQuery-Output"
+          },
+          "successors": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Successors",
+            "type": "object"
+          },
+          "trajectory": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Trajectory",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "graph",
+          "graph_sha256",
+          "trajectory",
+          "successors",
+          "attractors",
+          "python_version",
+          "networkx_version",
+          "generator"
+        ],
+        "title": "CircuitReport",
         "type": "object"
       },
       "CommunityPartition": {
@@ -5835,6 +6044,47 @@
         "summary": "Preview",
         "tags": [
           "analytics"
+        ]
+      }
+    },
+    "/api/biology/circuits": {
+      "post": {
+        "operationId": "simulateCircuit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CircuitQuery-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircuitReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Circuits",
+        "tags": [
+          "biology"
         ]
       }
     },

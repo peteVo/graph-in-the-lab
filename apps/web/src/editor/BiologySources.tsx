@@ -136,12 +136,10 @@ export default function BiologySources({
   graph,
   onPreview,
   onUse,
-  onClose,
 }: {
   graph: Graph;
   onPreview: (graph: Graph | null, groups?: string[][]) => void;
   onUse: () => void;
-  onClose: () => void;
 }) {
   const exploreButton = useRef<HTMLButtonElement>(null);
   const [exploring, setExploring] = useState(false);
@@ -194,17 +192,7 @@ export default function BiologySources({
     input.attributes.source === "string" ||
     input.attributes.source === "biogrid";
   return (
-    <section
-      id="biology-sources"
-      className="generator-panel biology-sources"
-      aria-labelledby="biology-title"
-    >
-      <header className="project-header">
-        <h3 id="biology-title">Biology sources</h3>
-        <button type="button" onClick={onClose}>
-          Close biology
-        </button>
-      </header>
+    <>
       {exploring && (
         <Interactions
           graph={input}
@@ -343,6 +331,6 @@ export default function BiologySources({
         )}
         {result && <Provenance result={result} />}
       </div>
-    </section>
+    </>
   );
 }

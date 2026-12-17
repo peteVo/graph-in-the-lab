@@ -194,6 +194,20 @@ export type AnalyticsRequest = {
 };
 
 /**
+ * Attractor
+ */
+export type Attractor = {
+    /**
+     * Reachable
+     */
+    reachable: boolean;
+    /**
+     * States
+     */
+    states: Array<string>;
+};
+
+/**
  * BarabasiAlbert
  */
 export type BarabasiAlbert = {
@@ -392,6 +406,104 @@ export type CellSummary = {
      * Values
      */
     values: Array<number>;
+};
+
+/**
+ * CircuitQuery
+ */
+export type CircuitQueryInput = {
+    /**
+     * Circuit
+     */
+    circuit: 'mutual' | 'feedback' | 'inputs';
+    /**
+     * Hold
+     */
+    hold?: string | null;
+    /**
+     * Initial
+     */
+    initial: string;
+    /**
+     * Seed
+     */
+    seed?: number;
+    /**
+     * Steps
+     */
+    steps?: number;
+    /**
+     * Update
+     */
+    update: 'synchronous' | 'asynchronous';
+};
+
+/**
+ * CircuitQuery
+ */
+export type CircuitQueryOutput = {
+    /**
+     * Circuit
+     */
+    circuit: 'mutual' | 'feedback' | 'inputs';
+    /**
+     * Hold
+     */
+    hold: string | null;
+    /**
+     * Initial
+     */
+    initial: string;
+    /**
+     * Seed
+     */
+    seed: number;
+    /**
+     * Steps
+     */
+    steps: number;
+    /**
+     * Update
+     */
+    update: 'synchronous' | 'asynchronous';
+};
+
+/**
+ * CircuitReport
+ */
+export type CircuitReport = {
+    /**
+     * Attractors
+     */
+    attractors: Array<Attractor>;
+    /**
+     * Generator
+     */
+    generator: string;
+    graph: GraphOutput;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Networkx Version
+     */
+    networkx_version: string;
+    /**
+     * Python Version
+     */
+    python_version: string;
+    query: CircuitQueryOutput;
+    /**
+     * Successors
+     */
+    successors: {
+        [key: string]: Array<string>;
+    };
+    /**
+     * Trajectory
+     */
+    trajectory: Array<string>;
 };
 
 /**
@@ -2941,6 +3053,31 @@ export type ComputeGraphAnalyticsResponses = {
 };
 
 export type ComputeGraphAnalyticsResponse = ComputeGraphAnalyticsResponses[keyof ComputeGraphAnalyticsResponses];
+
+export type SimulateCircuitData = {
+    body: CircuitQueryInput;
+    path?: never;
+    query?: never;
+    url: '/api/biology/circuits';
+};
+
+export type SimulateCircuitErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SimulateCircuitError = SimulateCircuitErrors[keyof SimulateCircuitErrors];
+
+export type SimulateCircuitResponses = {
+    /**
+     * Successful Response
+     */
+    200: CircuitReport;
+};
+
+export type SimulateCircuitResponse = SimulateCircuitResponses[keyof SimulateCircuitResponses];
 
 export type AnalyzeInteractionsData = {
     body: InteractionRequest;

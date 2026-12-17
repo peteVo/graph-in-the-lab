@@ -54,6 +54,8 @@ Use **Biology** to [preview fictional records or query a public source](docs/BIO
 
 For STRING or BioGRID, [explore interactions](docs/PROTEIN-INTERACTIONS.md) to compare evidence, inspect neighbors and export community membership.
 
+Use **Biology → Boolean circuits** to [compare update rules and explore attractors](docs/BOOLEAN-CIRCUITS.md) with two or three fictional switches.
+
 ## Verify a checkout
 
 ```sh

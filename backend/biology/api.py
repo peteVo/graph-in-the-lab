@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Request
 
+from backend.biology.circuits import CircuitQuery, CircuitReport, simulate_circuit
 from backend.biology.interactions import (
     InteractionAnalysis,
     InteractionRequest,
@@ -44,3 +45,8 @@ def interactions(request: InteractionRequest) -> InteractionAnalysis:
         return analyze_interactions(request)
     except SourceError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@router.post("/circuits", operation_id="simulateCircuit", max_body_size=2048)
+def circuits(query: CircuitQuery) -> CircuitReport:
+    return simulate_circuit(query)

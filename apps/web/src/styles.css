@@ -1647,3 +1647,59 @@ th[aria-sort="descending"] .table-sort::after {
 .biology-sources a {
   color: var(--accent);
 }
+
+.biology-sources > .project-header {
+  margin-bottom: 0.8rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.biology-sources .edit-field {
+  max-width: 100%;
+}
+.biology-sources input[type="number"] {
+  width: 8rem;
+}
+.boolean-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.25rem;
+  border-block: 1px solid var(--line);
+  padding-block: 0.85rem;
+  margin-top: 0.75rem;
+}
+.boolean-results > div {
+  min-width: 0;
+}
+.boolean-results > div:first-child {
+  text-align: center;
+}
+.boolean-results .button-pair {
+  justify-content: center;
+  gap: 0.8rem;
+}
+.boolean-results input[type="range"] {
+  width: 90%;
+  margin: 0.65rem auto 0;
+}
+.boolean-wiring {
+  width: 100%;
+  max-width: 21rem;
+  font-weight: 650;
+  text-anchor: middle;
+}
+.boolean-path {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  font-family: monospace;
+}
+.boolean-path span {
+  padding: 0.18rem 0.3rem;
+  border-radius: 0.2rem;
+  border: 1px solid var(--line);
+}
+.boolean-path [aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}

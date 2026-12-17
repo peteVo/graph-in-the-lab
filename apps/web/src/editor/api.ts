@@ -1,4 +1,6 @@
 import type {
+  CircuitQueryInput,
+  CircuitReport,
   InteractionAnalysis,
   InteractionRequest,
   BiologyPreview,
@@ -404,6 +406,13 @@ export function analyzeInteractions(
   signal: AbortSignal,
 ) {
   return request<InteractionAnalysis>("/api/biology/interactions", {
+    ...jsonOptions("POST", body),
+    signal,
+  });
+}
+
+export function simulateCircuit(body: CircuitQueryInput, signal: AbortSignal) {
+  return request<CircuitReport>("/api/biology/circuits", {
     ...jsonOptions("POST", body),
     signal,
   });
