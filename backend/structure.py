@@ -137,14 +137,27 @@ def _partition(
 def compare_partitions(
     first: CommunityPartition, second: CommunityPartition
 ) -> PartitionComparison:
-    left = {node: i for i, group in enumerate(first.groups) for node in group}
-    right = {node: i for i, group in enumerate(second.groups) for node in group}
+    adjusted, normalized = partition_scores(first.groups, second.groups)
+    return PartitionComparison(
+        first=first.method,
+        second=second.method,
+        adjusted_rand=adjusted,
+        normalized_mutual_information=normalized,
+    )
+
+
+def partition_scores(
+    first: list[list[str]], second: list[list[str]]
+) -> tuple[float, float]:
+    """Adjusted Rand index and arithmetic NMI on the same node universe."""
+    left = {node: i for i, group in enumerate(first) for node in group}
+    right = {node: i for i, group in enumerate(second) for node in group}
     if left.keys() != right.keys():
         raise StructureError("Both partitions must cover the same nodes.")
     count = len(left)
     cells = Counter((i, right[node]) for node, i in left.items())
-    row_sizes = [len(group) for group in first.groups]
-    column_sizes = [len(group) for group in second.groups]
+    row_sizes = [len(group) for group in first]
+    column_sizes = [len(group) for group in second]
     all_pairs = comb(count, 2)
     left_pairs = sum(comb(size, 2) for size in row_sizes)
     right_pairs = sum(comb(size, 2) for size in column_sizes)
@@ -165,12 +178,7 @@ def compare_partitions(
     normalized = (
         min(1.0, max(0.0, 2 * mutual_information / entropy)) if entropy else 1.0
     )
-    return PartitionComparison(
-        first=first.method,
-        second=second.method,
-        adjusted_rand=adjusted,
-        normalized_mutual_information=normalized,
-    )
+    return adjusted, normalized
 
 
 def _leiden(

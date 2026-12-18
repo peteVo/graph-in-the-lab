@@ -2542,6 +2542,144 @@
         "title": "Edge",
         "type": "object"
       },
+      "Embedding": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "graph_sha256": {
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "inertia": {
+            "title": "Inertia",
+            "type": "number"
+          },
+          "retained": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retained"
+          }
+        },
+        "required": [
+          "graph",
+          "graph_sha256",
+          "inertia",
+          "retained",
+          "groups"
+        ],
+        "title": "Embedding",
+        "type": "object"
+      },
+      "EmbeddingReport": {
+        "additionalProperties": false,
+        "properties": {
+          "adjusted_rand": {
+            "title": "Adjusted Rand",
+            "type": "number"
+          },
+          "input_sha256": {
+            "title": "Input Sha256",
+            "type": "string"
+          },
+          "isolates": {
+            "title": "Isolates",
+            "type": "integer"
+          },
+          "normalized_mutual_information": {
+            "title": "Normalized Mutual Information",
+            "type": "number"
+          },
+          "numpy_version": {
+            "title": "Numpy Version",
+            "type": "string"
+          },
+          "python_version": {
+            "title": "Python Version",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/EmbeddingRequest"
+          },
+          "spectral": {
+            "$ref": "#/components/schemas/Embedding"
+          },
+          "walk": {
+            "$ref": "#/components/schemas/Embedding"
+          }
+        },
+        "required": [
+          "request",
+          "input_sha256",
+          "spectral",
+          "walk",
+          "adjusted_rand",
+          "normalized_mutual_information",
+          "isolates",
+          "python_version",
+          "numpy_version"
+        ],
+        "title": "EmbeddingReport",
+        "type": "object"
+      },
+      "EmbeddingRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "clusters": {
+            "maximum": 8.0,
+            "minimum": 2.0,
+            "title": "Clusters",
+            "type": "integer"
+          },
+          "dimensions": {
+            "maximum": 8.0,
+            "minimum": 2.0,
+            "title": "Dimensions",
+            "type": "integer"
+          },
+          "p": {
+            "maximum": 4.0,
+            "minimum": 0.25,
+            "title": "P",
+            "type": "number"
+          },
+          "q": {
+            "maximum": 4.0,
+            "minimum": 0.25,
+            "title": "Q",
+            "type": "number"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DatasetRequest"
+          }
+        },
+        "required": [
+          "source",
+          "dimensions",
+          "clusters",
+          "p",
+          "q"
+        ],
+        "title": "EmbeddingRequest",
+        "type": "object"
+      },
       "ErdosRenyiEdges": {
         "additionalProperties": false,
         "properties": {
@@ -8234,6 +8372,47 @@
           }
         },
         "summary": "Compare",
+        "tags": [
+          "graph learning"
+        ]
+      }
+    },
+    "/api/ml/embeddings": {
+      "post": {
+        "operationId": "compareEmbeddings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmbeddingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Embeddings",
         "tags": [
           "graph learning"
         ]

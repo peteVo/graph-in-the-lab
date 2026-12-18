@@ -1,5 +1,7 @@
 import type {
   BaselineReport,
+  EmbeddingReport,
+  EmbeddingRequest,
   DatasetRequest,
   MlPackages,
   FoodWebReport,
@@ -454,6 +456,13 @@ export function graphLearningPackages(signal: AbortSignal) {
 
 export function runBaselines(body: DatasetRequest, signal: AbortSignal) {
   return request<BaselineReport>("/api/ml/baselines", {
+    ...jsonOptions("POST", body),
+    signal,
+  });
+}
+
+export function compareEmbeddings(body: EmbeddingRequest, signal: AbortSignal) {
+  return request<EmbeddingReport>("/api/ml/embeddings", {
     ...jsonOptions("POST", body),
     signal,
   });

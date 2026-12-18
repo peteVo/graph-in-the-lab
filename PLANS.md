@@ -102,11 +102,11 @@ Gate: conservation/positivity where applicable, reference predator-prey behavior
 
 ## Phase D — Graph machine learning
 
-### M23 — Graph datasets, splits and baselines (IN PROGRESS)
+### M23 — Graph datasets, splits and baselines (DONE)
 Depends: M04,M15. Optional PyTorch/PyG environment, feature/label schemas, synthetic datasets and appropriately licensed public examples, transductive/inductive split choices, leakage-safe preprocessing; heuristic and classical baselines.
 Gate: CPU smoke tests, deterministic splits, no train/test leakage, graceful missing-ML dependency path.
 
-### M24 — Embeddings and graph clustering (TODO)
+### M24 — Embeddings and graph clustering (IN PROGRESS)
 Depends: M23. Spectral embeddings, random-walk embeddings (e.g. node2vec), dimensionality reduction, embedding visualization, clustering comparison and export.
 Gate: known structural fixture, reproducibility, honest metrics and out-of-sample limitations.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M22 are done. M23 is in progress. M24–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M23 are done. M24 is in progress. M25–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

@@ -3,9 +3,17 @@ import type {
   Baseline,
   BaselineReport,
   DatasetRequest,
+  EmbeddingRequest,
   MlPackages,
 } from "@graph-in-the-lab/contracts";
-import { download, graphLearningPackages, runBaselines } from "./api";
+import EmbeddingResults, { EmbeddingFields } from "./EmbeddingResults";
+import type { CanvasTheme } from "./useWorkbenchTheme";
+import {
+  compareEmbeddings,
+  download,
+  graphLearningPackages,
+  runBaselines,
+} from "./api";
 import { type ModelPanelProps, useModelPreview } from "./useModelPreview";
 
 const sources = {
@@ -210,19 +218,25 @@ function BaselineResults({
   );
 }
 
+async function embeddingPreview(body: EmbeddingRequest, signal: AbortSignal) {
+  const comparison = await compareEmbeddings(body, signal);
+  return { graph: comparison.spectral.graph, comparison };
+}
+
 export default function GraphLearning({
+  theme,
   onPreview,
   onUse,
   onClose,
-}: ModelPanelProps & { onClose: () => void }) {
+}: ModelPanelProps & { theme: CanvasTheme; onClose: () => void }) {
   const [dataset, setDataset] =
     useState<DatasetRequest["dataset"]>("clustered");
   const [protocol, setProtocol] =
     useState<DatasetRequest["protocol"]>("inductive");
-  const { report, issue, pending, clear, run } = useModelPreview(
-    runBaselines,
-    onPreview,
-  );
+  const [embedding, setEmbedding] = useState(false);
+  const vectors = useModelPreview(embeddingPreview, onPreview);
+  const scores = useModelPreview(runBaselines, onPreview);
+  const { issue, pending, clear } = embedding ? vectors : scores;
   return (
     <section
       className="generator-panel graph-learning"
@@ -235,12 +249,55 @@ export default function GraphLearning({
           Close graph learning
         </button>
       </header>
+      <div
+        className="button-pair learning-modes"
+        role="group"
+        aria-label="Learning task"
+      >
+        <button
+          type="button"
+          aria-pressed={!embedding}
+          onClick={() => {
+            if (embedding) {
+              clear();
+              setEmbedding(false);
+            }
+          }}
+        >
+          Baselines
+        </button>
+        <button
+          type="button"
+          aria-pressed={embedding}
+          onClick={() => {
+            if (!embedding) {
+              clear();
+              setEmbedding(true);
+            }
+          }}
+        >
+          Embeddings
+        </button>
+      </div>
       <form
         onChange={clear}
         onSubmit={(event) => {
           event.preventDefault();
-          const seed = Number(new FormData(event.currentTarget).get("seed"));
-          void run({ dataset, protocol, seed });
+          const fields = new FormData(event.currentTarget);
+          const source = {
+            dataset,
+            protocol,
+            seed: Number(fields.get("seed")),
+          };
+          if (embedding)
+            void vectors.run({
+              source,
+              dimensions: Number(fields.get("dimensions")),
+              clusters: Number(fields.get("clusters")),
+              p: Number(fields.get("p")),
+              q: Number(fields.get("q")),
+            });
+          else void scores.run(source);
         }}
       >
         <div className="analytics-controls">
@@ -282,31 +339,53 @@ export default function GraphLearning({
               required
             />
           </label>
+          {embedding && <EmbeddingFields />}
           <button type="submit" className="primary" disabled={pending}>
-            Compare baselines
+            {embedding ? "Compare embeddings" : "Compare baselines"}
           </button>
         </div>
-        <p>
-          {dataset === "iris" || dataset === "wine"
-            ? "Predict the " +
-              (dataset === "iris" ? "species" : "cultivar") +
-              " on a graph built from five nearest neighbors. Edges encode feature similarity."
-            : "Predict synthetic group labels. Links are more likely " +
-              (dataset === "clustered"
-                ? "within groups."
-                : "between groups.")}{" "}
-          {protocol === "inductive"
-            ? "Unseen nodes join training neighbors only at prediction time."
-            : "All nodes and links are visible during training. Held-out labels stay hidden from the models."}
-        </p>
+        {embedding ? (
+          <p>
+            {protocol === "inductive"
+              ? "Only training nodes are embedded."
+              : "All nodes are embedded."}{" "}
+            Neither method assigns coordinates to new nodes. Walks start eight
+            times per node. Lower p favors returns and lower q favors
+            exploration. The seed controls splitting, walks and clustering.
+          </p>
+        ) : (
+          <p>
+            {dataset === "iris" || dataset === "wine"
+              ? "Predict the " +
+                (dataset === "iris" ? "species" : "cultivar") +
+                " on a graph built from five nearest neighbors. Edges encode feature similarity."
+              : "Predict synthetic group labels. Links are more likely " +
+                (dataset === "clustered"
+                  ? "within groups."
+                  : "between groups.")}{" "}
+            {protocol === "inductive"
+              ? "Unseen nodes join training neighbors only at prediction time."
+              : "All nodes and links are visible during training. Held-out labels stay hidden from the models."}
+          </p>
+        )}
       </form>
-      <PackageStatus />
+      {!embedding && <PackageStatus />}
       {issue && (
         <p role="alert" className="graph-issue">
           {issue}
         </p>
       )}
-      {report && <BaselineResults report={report} onUse={onUse} />}
+      {scores.report && (
+        <BaselineResults report={scores.report} onUse={onUse} />
+      )}
+      {vectors.report && (
+        <EmbeddingResults
+          report={vectors.report.comparison}
+          theme={theme}
+          onUse={onUse}
+          onPreview={onPreview}
+        />
+      )}
     </section>
   );
 }

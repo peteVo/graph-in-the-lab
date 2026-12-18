@@ -86,7 +86,10 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     if (preview && panel === "ml")
       return appearance(
         preview,
-        { ...initialExploration, color: "split" },
+        {
+          ...initialExploration,
+          color: preview.attributes.embedding ? "cluster" : "split",
+        },
         theme,
       );
     if (!preview || panel !== "biology") return undefined;
@@ -884,6 +887,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
 
         {tool === "ml" && (
           <GraphLearning
+            theme={theme}
             onPreview={showPreview}
             onUse={usePreview}
             onClose={() => closeTool(true)}

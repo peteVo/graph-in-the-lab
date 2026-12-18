@@ -1218,6 +1218,85 @@ export type EdgeOutput = {
 };
 
 /**
+ * Embedding
+ */
+export type Embedding = {
+    graph: GraphOutput;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Groups
+     */
+    groups: Array<Array<string>>;
+    /**
+     * Inertia
+     */
+    inertia: number;
+    /**
+     * Retained
+     */
+    retained: number | null;
+};
+
+/**
+ * EmbeddingReport
+ */
+export type EmbeddingReport = {
+    /**
+     * Adjusted Rand
+     */
+    adjusted_rand: number;
+    /**
+     * Input Sha256
+     */
+    input_sha256: string;
+    /**
+     * Isolates
+     */
+    isolates: number;
+    /**
+     * Normalized Mutual Information
+     */
+    normalized_mutual_information: number;
+    /**
+     * Numpy Version
+     */
+    numpy_version: string;
+    /**
+     * Python Version
+     */
+    python_version: string;
+    request: EmbeddingRequest;
+    spectral: Embedding;
+    walk: Embedding;
+};
+
+/**
+ * EmbeddingRequest
+ */
+export type EmbeddingRequest = {
+    /**
+     * Clusters
+     */
+    clusters: number;
+    /**
+     * Dimensions
+     */
+    dimensions: number;
+    /**
+     * P
+     */
+    p: number;
+    /**
+     * Q
+     */
+    q: number;
+    source: DatasetRequest;
+};
+
+/**
  * ErdosRenyiEdges
  */
 export type ErdosRenyiEdges = {
@@ -4258,6 +4337,31 @@ export type RunBaselinesResponses = {
 };
 
 export type RunBaselinesResponse = RunBaselinesResponses[keyof RunBaselinesResponses];
+
+export type CompareEmbeddingsData = {
+    body: EmbeddingRequest;
+    path?: never;
+    query?: never;
+    url: '/api/ml/embeddings';
+};
+
+export type CompareEmbeddingsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CompareEmbeddingsError = CompareEmbeddingsErrors[keyof CompareEmbeddingsErrors];
+
+export type CompareEmbeddingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmbeddingReport;
+};
+
+export type CompareEmbeddingsResponse = CompareEmbeddingsResponses[keyof CompareEmbeddingsResponses];
 
 export type GetMlPackagesData = {
     body?: never;
