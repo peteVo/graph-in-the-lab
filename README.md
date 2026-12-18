@@ -58,6 +58,8 @@ Use **Biology → Boolean circuits** to [compare update rules and explore attrac
 
 Open **Biology → Pathway balance** to [compare capacity limits in a fictional pathway](docs/TOY-FLUX.md) and see why a connected route can still be infeasible.
 
+In **Biology → Food webs**, [follow removal cascades or compare predator and prey trajectories](docs/FOOD-WEBS.md) with a fixed reference.
+
 ## Verify a checkout
 
 ```sh

@@ -1,4 +1,8 @@
 import type {
+  FoodWebReport,
+  RemovalQuery,
+  PredatorQuery,
+  PredatorReport,
   BalanceQuery,
   BalanceReport,
   CircuitQueryInput,
@@ -422,6 +426,20 @@ export function simulateCircuit(body: CircuitQueryInput, signal: AbortSignal) {
 
 export function compareBalance(body: BalanceQuery, signal: AbortSignal) {
   return request<BalanceReport>("/api/biology/balance", {
+    ...jsonOptions("POST", body),
+    signal,
+  });
+}
+
+export function compareRemovals(body: RemovalQuery, signal: AbortSignal) {
+  return request<FoodWebReport>("/api/biology/food-web", {
+    ...jsonOptions("POST", body),
+    signal,
+  });
+}
+
+export function comparePopulations(body: PredatorQuery, signal: AbortSignal) {
+  return request<PredatorReport>("/api/biology/predator-prey", {
     ...jsonOptions("POST", body),
     signal,
   });

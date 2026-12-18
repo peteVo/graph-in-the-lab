@@ -2022,6 +2022,53 @@
         "title": "Distances",
         "type": "object"
       },
+      "Diversity": {
+        "additionalProperties": false,
+        "properties": {
+          "persistence": {
+            "title": "Persistence",
+            "type": "number"
+          },
+          "richness": {
+            "title": "Richness",
+            "type": "integer"
+          },
+          "shannon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shannon"
+          },
+          "survivors": {
+            "items": {
+              "enum": [
+                "Reed",
+                "Moss",
+                "Snail",
+                "Mite",
+                "Darter",
+                "Skimmer"
+              ],
+              "type": "string"
+            },
+            "title": "Survivors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "survivors",
+          "richness",
+          "persistence",
+          "shannon"
+        ],
+        "title": "Diversity",
+        "type": "object"
+      },
       "DraftData-Input": {
         "additionalProperties": false,
         "properties": {
@@ -2910,6 +2957,55 @@
           }
         },
         "title": "ExportOptions",
+        "type": "object"
+      },
+      "FoodWebReport": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison": {
+            "$ref": "#/components/schemas/Diversity"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "graph_sha256": {
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "losses": {
+            "items": {
+              "items": {
+                "enum": [
+                  "Reed",
+                  "Moss",
+                  "Snail",
+                  "Mite",
+                  "Darter",
+                  "Skimmer"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Losses",
+            "type": "array"
+          },
+          "query": {
+            "$ref": "#/components/schemas/RemovalQuery"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/Diversity"
+          }
+        },
+        "required": [
+          "query",
+          "graph",
+          "graph_sha256",
+          "reference",
+          "comparison",
+          "losses"
+        ],
+        "title": "FoodWebReport",
         "type": "object"
       },
       "Graph-Input": {
@@ -4238,6 +4334,30 @@
         "title": "PlannedRun",
         "type": "object"
       },
+      "PopulationSample": {
+        "additionalProperties": false,
+        "properties": {
+          "predator": {
+            "title": "Predator",
+            "type": "number"
+          },
+          "prey": {
+            "title": "Prey",
+            "type": "number"
+          },
+          "time": {
+            "title": "Time",
+            "type": "number"
+          }
+        },
+        "required": [
+          "time",
+          "prey",
+          "predator"
+        ],
+        "title": "PopulationSample",
+        "type": "object"
+      },
       "Position": {
         "additionalProperties": false,
         "properties": {
@@ -4255,6 +4375,84 @@
           "y"
         ],
         "title": "Position",
+        "type": "object"
+      },
+      "PredatorQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "predator": {
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "title": "Predator",
+            "type": "number"
+          },
+          "prey": {
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "title": "Prey",
+            "type": "number"
+          }
+        },
+        "required": [
+          "prey",
+          "predator"
+        ],
+        "title": "PredatorQuery",
+        "type": "object"
+      },
+      "PredatorReport": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "graph_sha256": {
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "invariant_drift": {
+            "title": "Invariant Drift",
+            "type": "number"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "predator_deviation": {
+            "title": "Predator Deviation",
+            "type": "number"
+          },
+          "prey_deviation": {
+            "title": "Prey Deviation",
+            "type": "number"
+          },
+          "query": {
+            "$ref": "#/components/schemas/PredatorQuery"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "number"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/PopulationSample"
+            },
+            "title": "Samples",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "graph",
+          "graph_sha256",
+          "samples",
+          "reference",
+          "prey_deviation",
+          "predator_deviation",
+          "invariant_drift",
+          "method"
+        ],
+        "title": "PredatorReport",
         "type": "object"
       },
       "PreviewGraphFile": {
@@ -4465,6 +4663,32 @@
           "edges"
         ],
         "title": "ProjectedBridge",
+        "type": "object"
+      },
+      "RemovalQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "removed": {
+            "items": {
+              "enum": [
+                "Reed",
+                "Moss",
+                "Snail",
+                "Mite",
+                "Darter",
+                "Skimmer"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Removed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "removed"
+        ],
+        "title": "RemovalQuery",
         "type": "object"
       },
       "RemovalSweep": {
@@ -6298,6 +6522,47 @@
         ]
       }
     },
+    "/api/biology/food-web": {
+      "post": {
+        "operationId": "compareRemovals",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemovalQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodWebReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cascade",
+        "tags": [
+          "biology"
+        ]
+      }
+    },
     "/api/biology/interactions": {
       "post": {
         "operationId": "analyzeInteractions",
@@ -6344,6 +6609,47 @@
           }
         },
         "summary": "Interactions",
+        "tags": [
+          "biology"
+        ]
+      }
+    },
+    "/api/biology/predator-prey": {
+      "post": {
+        "operationId": "comparePopulations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredatorQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredatorReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Populations",
         "tags": [
           "biology"
         ]

@@ -80,6 +80,13 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         ...appearance(preview, initialExploration, theme),
         ...communityColors(previewGroups, theme),
       };
+    if (preview.attributes.model === "food-web-1") {
+      return appearance(
+        preview,
+        { ...initialExploration, color: "outcome" },
+        theme,
+      );
+    }
     if (preview.attributes.model === "token-balance-1") {
       return appearance(
         preview,

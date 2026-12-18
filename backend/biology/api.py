@@ -2,6 +2,14 @@ from fastapi import APIRouter, HTTPException, Request
 
 from backend.biology.balance import BalanceQuery, BalanceReport, compare_balance
 from backend.biology.circuits import CircuitQuery, CircuitReport, simulate_circuit
+from backend.biology.ecology import (
+    FoodWebReport,
+    PredatorQuery,
+    PredatorReport,
+    RemovalQuery,
+    predator_prey,
+    removal_cascade,
+)
 from backend.biology.interactions import (
     InteractionAnalysis,
     InteractionRequest,
@@ -56,3 +64,13 @@ def circuits(query: CircuitQuery) -> CircuitReport:
 @router.post("/balance", operation_id="compareBalance", max_body_size=2048)
 def balance(query: BalanceQuery) -> BalanceReport:
     return compare_balance(query)
+
+
+@router.post("/food-web", operation_id="compareRemovals", max_body_size=2048)
+def cascade(query: RemovalQuery) -> FoodWebReport:
+    return removal_cascade(query)
+
+
+@router.post("/predator-prey", operation_id="comparePopulations", max_body_size=2048)
+def populations(query: PredatorQuery) -> PredatorReport:
+    return predator_prey(query)

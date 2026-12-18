@@ -1,5 +1,6 @@
 import { useState } from "react";
 import BiologySources from "./BiologySources";
+import FoodWebs from "./FoodWebs";
 import PathwayBalance from "./PathwayBalance";
 import BooleanCircuits from "./BooleanCircuits";
 import type { Graph } from "./graph";
@@ -8,6 +9,7 @@ const titles = {
   sources: "Biology sources",
   circuits: "Boolean circuits",
   balance: "Pathway balance",
+  ecology: "Food webs",
 };
 
 export default function BiologyPanel({
@@ -59,6 +61,7 @@ export default function BiologyPanel({
       {mode === "balance" && (
         <PathwayBalance onPreview={onPreview} onUse={onUse} />
       )}
+      {mode === "ecology" && <FoodWebs onPreview={onPreview} onUse={onUse} />}
     </section>
   );
 }

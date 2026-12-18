@@ -1720,3 +1720,34 @@ th[aria-sort="descending"] .table-sort::after {
 .biology-sources .run-details thead th:not(:first-child) {
   text-align: right;
 }
+.ecology-selection {
+  border: 1px solid var(--line);
+  padding: 0.6rem 0.8rem;
+  margin: 0;
+  min-width: 0;
+}
+.ecology-selection .button-pair {
+  gap: 0.75rem;
+  margin-top: 0;
+}
+.population-plot {
+  max-width: 42rem;
+  margin: 1rem auto;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.population-plot :is(svg, input) {
+  display: block;
+  width: 100%;
+}
+.population-plot svg {
+  background: var(--paper);
+  margin: 0.5rem 0;
+}
+.population-plot text {
+  fill: var(--ink);
+  font-size: 15px;
+}
+.population-plot input {
+  margin: 0.75rem 0;
+}

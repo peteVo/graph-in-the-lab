@@ -92,11 +92,11 @@ Gate: documented fixture analysis; correct identifier/species handling, adjusted
 Depends: M11,M18. Directed signed edges, activation/inhibition, Boolean network models with synchronous/asynchronous update rules, perturbations, attractor exploration on bounded networks; visualize regulation.
 Gate: small known circuits, seed tests and explicit model assumptions; no unsupported biological inference.
 
-### M21 — Metabolic network exploration (IN PROGRESS)
+### M21 — Metabolic network exploration (DONE)
 Depends: M11,M18. Metabolite/reaction bipartite graphs, stoichiometric representation, directionality and pathway exploration, constrained toy flux analysis (optional COBRApy), perturbation comparison; distinguish topology from chemistry.
 Gate: balanced toy pathway, feasible/infeasible flux fixtures, explain limits and no claim that removing a graph node predicts real physiology.
 
-### M22 — Ecological and food-web dynamics (TODO)
+### M22 — Ecological and food-web dynamics (IN PROGRESS)
 Depends: M11,M14. Trophic direction, species attributes, predator-prey toy dynamics, extinction/removal cascades, biodiversity and stability indicators, scenario comparison.
 Gate: conservation/positivity where applicable, reference predator-prey behavior, stated parameter assumptions.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M20 are done. M21 is in progress. M22–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M21 are done. M22 is in progress. M23–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

@@ -976,6 +976,28 @@ export type Distances = {
 };
 
 /**
+ * Diversity
+ */
+export type Diversity = {
+    /**
+     * Persistence
+     */
+    persistence: number;
+    /**
+     * Richness
+     */
+    richness: number;
+    /**
+     * Shannon
+     */
+    shannon: number | null;
+    /**
+     * Survivors
+     */
+    survivors: Array<'Reed' | 'Moss' | 'Snail' | 'Mite' | 'Darter' | 'Skimmer'>;
+};
+
+/**
  * DraftData
  */
 export type DraftDataInput = {
@@ -1416,6 +1438,24 @@ export type ExportOptions = {
      * Delimiter
      */
     delimiter?: ',' | '\t' | ';' | '|';
+};
+
+/**
+ * FoodWebReport
+ */
+export type FoodWebReport = {
+    comparison: Diversity;
+    graph: GraphOutput;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Losses
+     */
+    losses: Array<Array<'Reed' | 'Moss' | 'Snail' | 'Mite' | 'Darter' | 'Skimmer'>>;
+    query: RemovalQuery;
+    reference: Diversity;
 };
 
 /**
@@ -2111,6 +2151,24 @@ export type PlannedRun = {
 };
 
 /**
+ * PopulationSample
+ */
+export type PopulationSample = {
+    /**
+     * Predator
+     */
+    predator: number;
+    /**
+     * Prey
+     */
+    prey: number;
+    /**
+     * Time
+     */
+    time: number;
+};
+
+/**
  * Position
  */
 export type Position = {
@@ -2122,6 +2180,56 @@ export type Position = {
      * Y
      */
     y: number;
+};
+
+/**
+ * PredatorQuery
+ */
+export type PredatorQuery = {
+    /**
+     * Predator
+     */
+    predator: number;
+    /**
+     * Prey
+     */
+    prey: number;
+};
+
+/**
+ * PredatorReport
+ */
+export type PredatorReport = {
+    graph: GraphOutput;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Invariant Drift
+     */
+    invariant_drift: number;
+    /**
+     * Method
+     */
+    method: string;
+    /**
+     * Predator Deviation
+     */
+    predator_deviation: number;
+    /**
+     * Prey Deviation
+     */
+    prey_deviation: number;
+    query: PredatorQuery;
+    /**
+     * Reference
+     */
+    reference: number;
+    /**
+     * Samples
+     */
+    samples: Array<PopulationSample>;
 };
 
 /**
@@ -2245,6 +2353,16 @@ export type ProjectedBridge = {
      * Target
      */
     target: string;
+};
+
+/**
+ * RemovalQuery
+ */
+export type RemovalQuery = {
+    /**
+     * Removed
+     */
+    removed: Array<'Reed' | 'Moss' | 'Snail' | 'Mite' | 'Darter' | 'Skimmer'>;
 };
 
 /**
@@ -3199,6 +3317,31 @@ export type SimulateCircuitResponses = {
 
 export type SimulateCircuitResponse = SimulateCircuitResponses[keyof SimulateCircuitResponses];
 
+export type CompareRemovalsData = {
+    body: RemovalQuery;
+    path?: never;
+    query?: never;
+    url: '/api/biology/food-web';
+};
+
+export type CompareRemovalsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CompareRemovalsError = CompareRemovalsErrors[keyof CompareRemovalsErrors];
+
+export type CompareRemovalsResponses = {
+    /**
+     * Successful Response
+     */
+    200: FoodWebReport;
+};
+
+export type CompareRemovalsResponse = CompareRemovalsResponses[keyof CompareRemovalsResponses];
+
 export type AnalyzeInteractionsData = {
     body: InteractionRequest;
     path?: never;
@@ -3227,6 +3370,31 @@ export type AnalyzeInteractionsResponses = {
 };
 
 export type AnalyzeInteractionsResponse = AnalyzeInteractionsResponses[keyof AnalyzeInteractionsResponses];
+
+export type ComparePopulationsData = {
+    body: PredatorQuery;
+    path?: never;
+    query?: never;
+    url: '/api/biology/predator-prey';
+};
+
+export type ComparePopulationsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ComparePopulationsError = ComparePopulationsErrors[keyof ComparePopulationsErrors];
+
+export type ComparePopulationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PredatorReport;
+};
+
+export type ComparePopulationsResponse = ComparePopulationsResponses[keyof ComparePopulationsResponses];
 
 export type PreviewBiologyData = {
     body: BiologyQuery;
