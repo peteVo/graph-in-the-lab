@@ -1751,3 +1751,19 @@ th[aria-sort="descending"] .table-sort::after {
 .population-plot input {
   margin: 0.75rem 0;
 }
+
+.graph-learning {
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.graph-learning .button-pair,
+.graph-learning details {
+  margin-top: 0.75rem;
+}
+.graph-learning summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.graph-learning .structure-scroll th {
+  white-space: nowrap;
+}

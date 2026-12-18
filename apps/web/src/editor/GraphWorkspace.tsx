@@ -9,6 +9,7 @@ import CommandPalette, { type WorkbenchCommand } from "./CommandPalette";
 import GraphAlgorithms from "./GraphAlgorithms";
 import GraphAnalytics from "./GraphAnalytics";
 import BiologyPanel from "./BiologyPanel";
+import GraphLearning from "./GraphLearning";
 import GraphCanvas from "./GraphCanvas";
 import GraphExplore, { type LayoutMethod } from "./GraphExplore";
 import GraphFiles from "./GraphFiles";
@@ -53,6 +54,7 @@ import { workbenchText as text } from "./workbenchStrings";
 
 type WorkspacePanel =
   | "generator"
+  | "ml"
   | "biology"
   | "files"
   | "project"
@@ -62,6 +64,13 @@ type WorkspacePanel =
   | "experiments"
   | "structure"
   | "help";
+
+const previewTitles = {
+  files: "File preview",
+  generator: "Generator preview",
+  biology: "Biology preview",
+  ml: "Graph ML preview",
+};
 
 export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const workspace = useGraphWorkspace();
@@ -74,6 +83,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const [preview, setPreview] = useState<Graph | null>(null);
   const [previewGroups, setPreviewGroups] = useState<string[][] | null>(null);
   const previewAppearance = useMemo(() => {
+    if (preview && panel === "ml")
+      return appearance(
+        preview,
+        { ...initialExploration, color: "split" },
+        theme,
+      );
     if (!preview || panel !== "biology") return undefined;
     if (previewGroups)
       return {
@@ -106,6 +121,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const [playbackDetails, setPlaybackDetails] = useState<HTMLElement | null>(
     null,
   );
+  const mlButton = useRef<HTMLButtonElement>(null);
   const biologyButton = useRef<HTMLButtonElement>(null);
   const generatorButton = useRef<HTMLButtonElement>(null);
   const filesButton = useRef<HTMLButtonElement>(null);
@@ -116,8 +132,17 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const simulationButton = useRef<HTMLButtonElement>(null);
   const structureButton = useRef<HTMLButtonElement>(null);
   const helpButton = useRef<HTMLButtonElement>(null);
+  const toolButtons = {
+    files: filesButton,
+    generator: generatorButton,
+    biology: biologyButton,
+    ml: mlButton,
+  };
   const tool =
-    panel === "files" || panel === "generator" || panel === "biology"
+    panel === "files" ||
+    panel === "generator" ||
+    panel === "biology" ||
+    panel === "ml"
       ? panel
       : null;
   const animationOpen = panel === "algorithms";
@@ -217,13 +242,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   }
 
   function closeTool(restoreFocus = false) {
-    if (restoreFocus)
-      (tool === "files"
-        ? filesButton
-        : tool === "biology"
-          ? biologyButton
-          : generatorButton
-      ).current?.focus();
+    if (restoreFocus && tool) toolButtons[tool].current?.focus();
     setPanel(null);
     if (preview) showPreview(null);
   }
@@ -247,12 +266,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
 
   function usePreview() {
     if (preview && workspace.start(preview, true)) {
-      (tool === "files"
-        ? filesButton
-        : tool === "biology"
-          ? biologyButton
-          : generatorButton
-      ).current?.focus();
+      if (tool) toolButtons[tool].current?.focus();
       resetView();
     }
   }
@@ -446,6 +460,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     { id: "table", label: text.editTable, run: () => setView("table") },
     { id: "canvas", label: text.showCanvas, run: () => setView("canvas") },
     {
+      id: "ml",
+      label: text.ml,
+      run: () => togglePanel("ml"),
+      disabled: switchingUnavailable,
+    },
+    {
       id: "biology",
       label: text.biology,
       run: () => togglePanel("biology"),
@@ -629,11 +649,9 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               {snapshot
                 ? "Simulation snapshot · Read only"
                 : preview
-                  ? tool === "files"
-                    ? "File preview"
-                    : tool === "biology"
-                      ? "Biology preview"
-                      : "Generator preview"
+                  ? tool
+                    ? previewTitles[tool]
+                    : "Preview"
                   : opening
                     ? "Opening graph…"
                     : revision}
@@ -792,6 +810,16 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               </button>
               <button
                 type="button"
+                ref={mlButton}
+                aria-expanded={tool === "ml"}
+                aria-controls={tool === "ml" ? "graph-learning" : undefined}
+                disabled={switchingUnavailable}
+                onClick={() => togglePanel("ml")}
+              >
+                Graph ML
+              </button>
+              <button
+                type="button"
                 ref={projectButton}
                 aria-expanded={panel === "project"}
                 aria-controls={
@@ -854,6 +882,13 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           </div>
         </div>
 
+        {tool === "ml" && (
+          <GraphLearning
+            onPreview={showPreview}
+            onUse={usePreview}
+            onClose={() => closeTool(true)}
+          />
+        )}
         {tool === "biology" && (
           <BiologyPanel
             graph={graph}

@@ -619,6 +619,138 @@
         "title": "BarabasiAlbert",
         "type": "object"
       },
+      "Baseline": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "majority",
+              "neighbor_vote",
+              "centroid"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "predictions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Predictions",
+            "type": "object"
+          },
+          "test": {
+            "$ref": "#/components/schemas/ClassificationScore"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/ClassificationScore"
+          }
+        },
+        "required": [
+          "method",
+          "validation",
+          "test",
+          "predictions"
+        ],
+        "title": "Baseline",
+        "type": "object"
+      },
+      "BaselineReport": {
+        "additionalProperties": false,
+        "properties": {
+          "baselines": {
+            "items": {
+              "$ref": "#/components/schemas/Baseline"
+            },
+            "title": "Baselines",
+            "type": "array"
+          },
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "train",
+                "validation",
+                "test"
+              ]
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "fit_edges": {
+            "title": "Fit Edges",
+            "type": "integer"
+          },
+          "fit_nodes": {
+            "title": "Fit Nodes",
+            "type": "integer"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "graph_sha256": {
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "mean": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Mean",
+            "type": "array"
+          },
+          "measurements": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Measurements",
+            "type": "array"
+          },
+          "numpy_version": {
+            "title": "Numpy Version",
+            "type": "string"
+          },
+          "python_version": {
+            "title": "Python Version",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/DatasetRequest"
+          },
+          "scale": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Scale",
+            "type": "array"
+          }
+        },
+        "required": [
+          "graph",
+          "graph_sha256",
+          "request",
+          "classes",
+          "counts",
+          "fit_nodes",
+          "fit_edges",
+          "measurements",
+          "mean",
+          "scale",
+          "baselines",
+          "python_version",
+          "numpy_version"
+        ],
+        "title": "BaselineReport",
+        "type": "object"
+      },
       "BiologyPreview": {
         "additionalProperties": false,
         "properties": {
@@ -1160,6 +1292,41 @@
         "title": "CircuitReport",
         "type": "object"
       },
+      "ClassificationScore": {
+        "additionalProperties": false,
+        "properties": {
+          "accuracy": {
+            "title": "Accuracy",
+            "type": "number"
+          },
+          "confusion": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Confusion",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "macro_f1": {
+            "title": "Macro F1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "count",
+          "accuracy",
+          "macro_f1",
+          "confusion"
+        ],
+        "title": "ClassificationScore",
+        "type": "object"
+      },
       "CommunityPartition": {
         "additionalProperties": false,
         "properties": {
@@ -1691,6 +1858,42 @@
           "graph"
         ],
         "title": "Custom",
+        "type": "object"
+      },
+      "DatasetRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset": {
+            "enum": [
+              "clustered",
+              "cross_group",
+              "iris",
+              "wine"
+            ],
+            "title": "Dataset",
+            "type": "string"
+          },
+          "protocol": {
+            "enum": [
+              "transductive",
+              "inductive"
+            ],
+            "title": "Protocol",
+            "type": "string"
+          },
+          "seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dataset",
+          "protocol",
+          "seed"
+        ],
+        "title": "DatasetRequest",
         "type": "object"
       },
       "DegreeBin": {
@@ -4016,6 +4219,39 @@
           "positions"
         ],
         "title": "LayoutPreviewResponse",
+        "type": "object"
+      },
+      "MLPackages": {
+        "additionalProperties": false,
+        "properties": {
+          "pyg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pyg"
+          },
+          "torch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Torch"
+          }
+        },
+        "required": [
+          "torch",
+          "pyg"
+        ],
+        "title": "MLPackages",
         "type": "object"
       },
       "Node-Input": {
@@ -7959,6 +8195,68 @@
         "summary": "Layout Preview",
         "tags": [
           "layouts"
+        ]
+      }
+    },
+    "/api/ml/baselines": {
+      "post": {
+        "operationId": "runBaselines",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatasetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaselineReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare",
+        "tags": [
+          "graph learning"
+        ]
+      }
+    },
+    "/api/ml/packages": {
+      "get": {
+        "operationId": "getMLPackages",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MLPackages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Installed",
+        "tags": [
+          "graph learning"
         ]
       }
     },

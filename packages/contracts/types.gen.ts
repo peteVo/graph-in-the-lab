@@ -312,6 +312,78 @@ export type BarabasiAlbert = {
 };
 
 /**
+ * Baseline
+ */
+export type Baseline = {
+    /**
+     * Method
+     */
+    method: 'majority' | 'neighbor_vote' | 'centroid';
+    /**
+     * Predictions
+     */
+    predictions: {
+        [key: string]: string;
+    };
+    test: ClassificationScore;
+    validation: ClassificationScore;
+};
+
+/**
+ * BaselineReport
+ */
+export type BaselineReport = {
+    /**
+     * Baselines
+     */
+    baselines: Array<Baseline>;
+    /**
+     * Classes
+     */
+    classes: Array<string>;
+    /**
+     * Counts
+     */
+    counts: {
+        [key: string]: number;
+    };
+    /**
+     * Fit Edges
+     */
+    fit_edges: number;
+    /**
+     * Fit Nodes
+     */
+    fit_nodes: number;
+    graph: GraphOutput;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Mean
+     */
+    mean: Array<number>;
+    /**
+     * Measurements
+     */
+    measurements: Array<string>;
+    /**
+     * Numpy Version
+     */
+    numpy_version: string;
+    /**
+     * Python Version
+     */
+    python_version: string;
+    request: DatasetRequest;
+    /**
+     * Scale
+     */
+    scale: Array<number>;
+};
+
+/**
  * BiologyPreview
  */
 export type BiologyPreview = {
@@ -602,6 +674,28 @@ export type CircuitReport = {
 };
 
 /**
+ * ClassificationScore
+ */
+export type ClassificationScore = {
+    /**
+     * Accuracy
+     */
+    accuracy: number;
+    /**
+     * Confusion
+     */
+    confusion: Array<Array<number>>;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Macro F1
+     */
+    macro_f1: number;
+};
+
+/**
  * CommunityPartition
  */
 export type CommunityPartition = {
@@ -821,6 +915,24 @@ export type Custom = {
      * Kind
      */
     kind: 'custom';
+};
+
+/**
+ * DatasetRequest
+ */
+export type DatasetRequest = {
+    /**
+     * Dataset
+     */
+    dataset: 'clustered' | 'cross_group' | 'iris' | 'wine';
+    /**
+     * Protocol
+     */
+    protocol: 'transductive' | 'inductive';
+    /**
+     * Seed
+     */
+    seed: number;
 };
 
 /**
@@ -2000,6 +2112,20 @@ export type LayoutPreviewResponse = {
      * Seed
      */
     seed: number;
+};
+
+/**
+ * MLPackages
+ */
+export type MlPackages = {
+    /**
+     * Pyg
+     */
+    pyg: string | null;
+    /**
+     * Torch
+     */
+    torch: string | null;
 };
 
 /**
@@ -4107,6 +4233,47 @@ export type PreviewLayoutResponses = {
 };
 
 export type PreviewLayoutResponse = PreviewLayoutResponses[keyof PreviewLayoutResponses];
+
+export type RunBaselinesData = {
+    body: DatasetRequest;
+    path?: never;
+    query?: never;
+    url: '/api/ml/baselines';
+};
+
+export type RunBaselinesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RunBaselinesError = RunBaselinesErrors[keyof RunBaselinesErrors];
+
+export type RunBaselinesResponses = {
+    /**
+     * Successful Response
+     */
+    200: BaselineReport;
+};
+
+export type RunBaselinesResponse = RunBaselinesResponses[keyof RunBaselinesResponses];
+
+export type GetMlPackagesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ml/packages';
+};
+
+export type GetMlPackagesResponses = {
+    /**
+     * Successful Response
+     */
+    200: MlPackages;
+};
+
+export type GetMlPackagesResponse = GetMlPackagesResponses[keyof GetMlPackagesResponses];
 
 export type ListProjectsData = {
     body?: never;

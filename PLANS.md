@@ -96,13 +96,13 @@ Gate: small known circuits, seed tests and explicit model assumptions; no unsupp
 Depends: M11,M18. Metabolite/reaction bipartite graphs, stoichiometric representation, directionality and pathway exploration, constrained toy flux analysis (optional COBRApy), perturbation comparison; distinguish topology from chemistry.
 Gate: balanced toy pathway, feasible/infeasible flux fixtures, explain limits and no claim that removing a graph node predicts real physiology.
 
-### M22 — Ecological and food-web dynamics (IN PROGRESS)
+### M22 — Ecological and food-web dynamics (DONE)
 Depends: M11,M14. Trophic direction, species attributes, predator-prey toy dynamics, extinction/removal cascades, biodiversity and stability indicators, scenario comparison.
 Gate: conservation/positivity where applicable, reference predator-prey behavior, stated parameter assumptions.
 
 ## Phase D — Graph machine learning
 
-### M23 — Graph datasets, splits and baselines (TODO)
+### M23 — Graph datasets, splits and baselines (IN PROGRESS)
 Depends: M04,M15. Optional PyTorch/PyG environment, feature/label schemas, synthetic datasets and appropriately licensed public examples, transductive/inductive split choices, leakage-safe preprocessing; heuristic and classical baselines.
 Gate: CPU smoke tests, deterministic splits, no train/test leakage, graceful missing-ML dependency path.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M21 are done. M22 is in progress. M23–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M22 are done. M23 is in progress. M24–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

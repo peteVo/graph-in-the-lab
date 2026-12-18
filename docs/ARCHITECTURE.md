@@ -22,3 +22,7 @@ CPU-first baseline: ordinary laptop, benchmark hardware disclosed. GPU optional,
 ## Statistical calculations
 
 The API computes experiment summaries from saved endpoints. [NumPy 2.4.3](https://pypi.org/project/numpy/2.4.3/) supplies bounded resampling and quantiles. [SciPy 1.17.1](https://pypi.org/project/scipy/1.17.1/) supplies the Student t distribution and inverse CDF. The lockfile includes CPython 3.14 wheels for x86-64 Linux and Windows. Both projects publish permissive licenses. Distribution builds must retain bundled dependency notices, including the native numerical libraries shipped in their wheels.
+
+## Optional graph learning
+
+The base install uses NumPy for dataset processing and fixed baselines. The `ml` extra pins [PyTorch 2.12.1](https://pypi.org/project/torch/2.12.1/) (BSD-3-Clause and bundled notices) from the [explicit CPU index](https://docs.astral.sh/uv/guides/integration/pytorch/) and [PyG 2.8.1](https://pypi.org/project/torch-geometric/2.8.1/) (MIT) from PyPI. The lock includes CPython 3.14 builds for x86-64 Linux and Windows. Keep third-party notices when distributing builds. PyG uses its [minimal installation](https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html). The optional environment has separate CI on each supported OS. The core imports neither package at startup and performs no dataset downloads.

@@ -60,6 +60,8 @@ Open **Biology → Pathway balance** to [compare capacity limits in a fictional 
 
 In **Biology → Food webs**, [follow removal cascades or compare predator and prey trajectories](docs/FOOD-WEBS.md) with a fixed reference.
 
+Use **Graph ML** to [compare three baselines with reproducible inductive or transductive splits](docs/GRAPH-LEARNING.md). The two synthetic networks and [licensed Iris and Wine tables](backend/ml/data/README.md) run offline. PyTorch and PyG are optional.
+
 ## Verify a checkout
 
 ```sh

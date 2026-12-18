@@ -19,6 +19,7 @@ from backend.graph_api import router
 from backend.graph_io_api import router as graph_io_router
 from backend.graph_store import GraphNotFound, GraphStore, RevisionConflict
 from backend.layout_api import router as layout_router
+from backend.ml.api import router as ml_router
 from backend.project_api import router as project_router
 from backend.project_store import SQLiteGraphStore, StorageError, default_database_path
 from backend.simulation_api import router as simulation_router
@@ -98,6 +99,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     application.include_router(generator_router)
     application.include_router(graph_io_router)
     application.include_router(layout_router)
+    application.include_router(ml_router)
     application.include_router(project_router)
     application.include_router(analytics_router)
     application.include_router(algorithm_router)

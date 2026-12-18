@@ -1,4 +1,7 @@
 import type {
+  BaselineReport,
+  DatasetRequest,
+  MlPackages,
   FoodWebReport,
   RemovalQuery,
   PredatorQuery,
@@ -440,6 +443,17 @@ export function compareRemovals(body: RemovalQuery, signal: AbortSignal) {
 
 export function comparePopulations(body: PredatorQuery, signal: AbortSignal) {
   return request<PredatorReport>("/api/biology/predator-prey", {
+    ...jsonOptions("POST", body),
+    signal,
+  });
+}
+
+export function graphLearningPackages(signal: AbortSignal) {
+  return request<MlPackages>("/api/ml/packages", { signal });
+}
+
+export function runBaselines(body: DatasetRequest, signal: AbortSignal) {
+  return request<BaselineReport>("/api/ml/baselines", {
     ...jsonOptions("POST", body),
     signal,
   });
