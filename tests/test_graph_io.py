@@ -453,3 +453,19 @@ def test_external_xml_rejects_mixed_weights_and_dynamic_gexf() -> None:
 
     assert incomplete.diagnostics[0].code == "graphml.incomplete_weights"
     assert dynamic.diagnostics[0].code == "gexf.dynamic_unsupported"
+
+
+@pytest.mark.parametrize("label", ["=1+1", " +2", "-1", "@label", "'=original", "＝1"])
+def test_csv_neutralizes_formula_labels_and_round_trips(label: str) -> None:
+    import csv
+    import io
+
+    graph = Graph(name="Example", nodes=[Node(id="a", label=label)])
+    document = export_graph(graph, "csv")
+    assert document.companion_text is not None
+    row = next(csv.DictReader(io.StringIO(document.companion_text)))
+    assert row["label"].startswith("'")
+    loaded = parse_graph(
+        document.text, ImportRequest(format="csv"), node_data=document.companion_text
+    )
+    assert loaded.graph is not None and loaded.graph.nodes == graph.nodes

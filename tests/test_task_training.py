@@ -2,7 +2,6 @@ from typing import Literal
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.ml.datasets import load_dataset
@@ -11,6 +10,7 @@ from backend.ml.links import fit_links
 from backend.ml.pooled import fit_graphs
 from backend.ml.task_types import LinkReport, PooledReport, TaskRequest
 from backend.ml.tensors import packages
+from tests.loopback import TestClient
 
 optional = pytest.mark.skipif(
     not (packages().torch and packages().pyg), reason="Optional ML environment required"

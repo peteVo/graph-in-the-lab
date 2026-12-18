@@ -6,6 +6,7 @@ import type {
 import { useEffect, useMemo, useState } from "react";
 import {
   getGraph,
+  hideGraph,
   importProjectBundle,
   listProjects,
   readWorkspaceDraft,
@@ -141,7 +142,33 @@ export function useGraphWorkspace() {
     }
   }
 
+  async function hideProject() {
+    if (!active || busy || dirty) return false;
+    if (
+      !window.confirm(
+        `Hide “${history.present.name}” from Projects? It cannot be reopened here. Revisions and simulation records remain in the local database and backups.`,
+      )
+    )
+      return false;
+    setBusy("opening");
+    try {
+      await hideGraph(active.id, active.revision);
+      reset(exampleGraph());
+      await refreshProjects();
+      return true;
+    } catch (error) {
+      setIssue(`Could not hide this project. ${message(error)}`);
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function importBundle(file: File) {
+    if (file.size > 32 * 1024 * 1024) {
+      setIssue("Choose a JSON project bundle up to 32 MiB.");
+      return false;
+    }
     if (!canSwitch()) return false;
     setBusy("opening");
     setIssue(null);
@@ -211,6 +238,7 @@ export function useGraphWorkspace() {
     open,
     save,
     importBundle,
+    hideProject,
     updateProject: (project: ProjectDetails) =>
       setList((projects) =>
         projects.map((entry) => (entry.id === project.id ? project : entry)),

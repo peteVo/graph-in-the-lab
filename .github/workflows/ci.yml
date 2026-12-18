@@ -38,6 +38,11 @@ jobs:
         run: |
           uv sync --locked
           npm ci
+      - name: Check tracked credentials and dependency advisories
+        run: |
+          python -m scripts.check_secrets
+          npm audit --audit-level=high
+          uv audit --locked
       - name: Verify the API
         run: |
           uv run --locked ruff check

@@ -4,7 +4,6 @@ from uuid import uuid4
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 from scipy.stats import bootstrap  # type: ignore[import-untyped]
 
 from backend.app import create_app
@@ -13,6 +12,7 @@ from backend.experiment_store import ExperimentRecord, ExperimentStore, TrialRes
 from backend.experiments import ExperimentDesign
 from backend.project_store import SQLiteGraphStore
 from backend.simulation_store import SimulationStore
+from tests.loopback import TestClient
 
 
 def fixture(

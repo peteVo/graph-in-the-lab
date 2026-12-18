@@ -1,11 +1,11 @@
 from statistics import mean
 
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.ml.navigation import NavigationRequest, navigate, transition
 from backend.project_models import graph_digest
+from tests.loopback import TestClient
 
 
 def settings(failure: float = 0.6) -> NavigationRequest:

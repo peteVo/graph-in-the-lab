@@ -20,6 +20,7 @@
     "sigma": "4.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@graph-in-the-lab/contracts": "0.1.0",
     "@playwright/test": "1.66.0",

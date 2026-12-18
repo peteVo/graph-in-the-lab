@@ -14,7 +14,7 @@ dependencies = [
 
 [project.optional-dependencies]
 ml = [
-    "torch==2.12.1+cpu",
+    "torch==2.13.0+cpu",
     "torch-geometric==2.8.1",
 ]
 leiden = ["igraph==1.0.0", "leidenalg==0.12.0"]

@@ -294,7 +294,7 @@ def _gexf_attributes(parent: ET.Element, attributes: dict[str, Any]) -> None:
 
 def _csv_text(graph: Graph, delimiter: str) -> tuple[str, str]:
     edge_buffer = io.StringIO(newline="")
-    edge_writer = csv.writer(edge_buffer, delimiter=delimiter, lineterminator="\n")
+    edge_writer = csv.writer(edge_buffer, delimiter=delimiter, lineterminator="\r\n")
     edge_writer.writerow(["edge_id", "source", "target", "weight", "attributes"])
     for edge in graph.edges:
         edge_writer.writerow(
@@ -308,18 +308,25 @@ def _csv_text(graph: Graph, delimiter: str) -> tuple[str, str]:
         )
 
     node_buffer = io.StringIO(newline="")
-    node_writer = csv.writer(node_buffer, delimiter=delimiter, lineterminator="\n")
-    node_writer.writerow(["id", "label", "label_present", "attributes", "x", "y"])
+    node_writer = csv.writer(node_buffer, delimiter=delimiter, lineterminator="\r\n")
+    node_writer.writerow(
+        ["id", "label", "label_present", "attributes", "x", "y", "gitl_label_escaped"]
+    )
     for node in graph.nodes:
         position = graph.positions.get(node.id)
+        label = node.label or ""
+        escape = label.lstrip().startswith(
+            ("=", "+", "-", "@", "＝", "＋", "－", "＠")
+        ) or label.startswith(("\t", "\r", "\n"))
         node_writer.writerow(
             [
                 node.id,
-                "" if node.label is None else node.label,
+                "'" + label if escape else label,
                 "false" if node.label is None else "true",
                 _json_text(node.attributes),
                 "" if position is None else repr(position.x),
                 "" if position is None else repr(position.y),
+                "true" if escape else "false",
             ]
         )
     return edge_buffer.getvalue(), node_buffer.getvalue()

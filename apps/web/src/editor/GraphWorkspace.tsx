@@ -646,6 +646,10 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               }}
             />
           </label>
+          <p>
+            Backups include drafts, hidden projects, and saved results. Keep the
+            file private.
+          </p>
           <a href={projectBackupURL} download>
             Download library backup
           </a>
@@ -1036,6 +1040,14 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               setPanel(null);
               projectButton.current?.focus();
             }}
+            onHide={() =>
+              void workspace.hideProject().then((hidden) => {
+                if (hidden) {
+                  setPanel(null);
+                  resetView();
+                }
+              })
+            }
             onSaveCopy={() => void workspace.save(true)}
             onClose={() => {
               setPanel(null);

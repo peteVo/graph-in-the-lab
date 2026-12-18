@@ -3,12 +3,12 @@ from math import factorial
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.ml.causal import CausalRequest, analyze, simulate
 from backend.ml.discovery import equivalence, skeleton
 from backend.project_models import graph_digest
+from tests.loopback import TestClient
 
 
 def spec(edges: str = "AB BC", **changes: object) -> CausalRequest:

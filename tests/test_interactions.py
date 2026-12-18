@@ -1,7 +1,6 @@
 from typing import Any
 
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.app import create_app
@@ -15,6 +14,7 @@ from backend.biology.models import BiologyQuery, Source, SourceError
 from backend.biology.service import BiologyService
 from backend.graph import Edge, Graph, Position
 from backend.project_models import graph_digest
+from tests.loopback import TestClient
 
 
 def fixture(source: Source = "string") -> Graph:

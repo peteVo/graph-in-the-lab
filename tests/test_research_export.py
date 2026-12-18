@@ -9,12 +9,12 @@ from time import monotonic, sleep
 from zipfile import ZipFile
 
 import pytest
-from fastapi.testclient import TestClient
 from PIL import Image
 
 from backend.app import create_app
 from backend.project_models import ProjectBundle
 from backend.research.export import MIME, ResearchData
+from tests.loopback import TestClient
 
 # Includes quotes, code-like syntax and a notebook delimiter as inert data.
 NAME = """=SUM(1,2)');raise RuntimeError('unexpected')

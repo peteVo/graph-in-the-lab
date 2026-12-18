@@ -7,7 +7,6 @@ from time import monotonic, sleep
 from uuid import uuid4
 
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.app import create_app
@@ -32,6 +31,7 @@ from backend.simulation_types import (
     SimulationFrame,
     SimulationMode,
 )
+from tests.loopback import TestClient
 
 
 def path_graph(*, directed: bool = True) -> Graph:

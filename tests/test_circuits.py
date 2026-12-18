@@ -1,11 +1,11 @@
 from itertools import pairwise
 
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.biology.circuits import Circuit, CircuitQuery, Update, simulate_circuit
 from backend.project_models import graph_digest
+from tests.loopback import TestClient
 
 
 def test_mutual_inhibition_and_seeded_branch() -> None:

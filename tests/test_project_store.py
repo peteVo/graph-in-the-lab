@@ -5,7 +5,6 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.graph import Graph, Node
@@ -16,6 +15,7 @@ from backend.project_store import (
     SQLiteGraphStore,
     StorageError,
 )
+from tests.loopback import TestClient
 
 
 @pytest.mark.parametrize("version", [1, 2, 3, 4])

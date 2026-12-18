@@ -4,9 +4,8 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from fastapi.testclient import TestClient
-
 from backend.app import create_app
+from tests.loopback import TestClient
 from tests.test_research_export import complete
 
 

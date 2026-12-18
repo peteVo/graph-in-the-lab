@@ -3,7 +3,6 @@ from typing import get_args
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.app import create_app
@@ -20,6 +19,7 @@ from backend.ml.datasets import (
 )
 from backend.ml.tensors import MLUnavailable, packages, training_tensors
 from backend.project_models import graph_digest
+from tests.loopback import TestClient
 
 
 def spec(

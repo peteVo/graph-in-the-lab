@@ -2,7 +2,6 @@ from typing import get_args
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.graph import Graph
@@ -16,6 +15,7 @@ from backend.ml.embedding_math import (
 )
 from backend.ml.embeddings import EmbeddingRequest, embed
 from backend.project_models import graph_digest
+from tests.loopback import TestClient
 
 
 def test_disjoint_cliques_and_isolate() -> None:

@@ -20,6 +20,7 @@ type Props = {
   disabled: boolean;
   onProject: (project: ProjectDetails) => void;
   onView: (view: ViewStateOutput) => void;
+  onHide: () => void;
   onSaveCopy: () => void;
   onClose: () => void;
 };
@@ -31,6 +32,7 @@ export default function ProjectPanel({
   disabled,
   onProject,
   onView,
+  onHide,
   onSaveCopy,
   onClose,
 }: Props) {
@@ -152,6 +154,13 @@ export default function ProjectPanel({
               }
             >
               Export saved project
+            </button>
+            <button
+              type="button"
+              disabled={disabled || dirty || working}
+              onClick={onHide}
+            >
+              Hide project
             </button>
             {dirty && (
               <button

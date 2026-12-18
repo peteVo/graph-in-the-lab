@@ -47,7 +47,10 @@ export default defineConfig({
       url: `${api}/api/health`,
     },
     {
-      command: "npm exec -- vite preview --port 5174",
+      command:
+        process.env.GRAPH_IN_THE_LAB_TEST_DEV === "1"
+          ? "npm exec -- vite --port 5174"
+          : "npm exec -- vite preview --port 5174",
       env: { GRAPH_IN_THE_LAB_API_PORT: "8001" },
       url: web,
     },

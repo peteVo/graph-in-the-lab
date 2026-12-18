@@ -7,7 +7,6 @@ from uuid import uuid4
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.ml.baselines import baselines
@@ -16,6 +15,7 @@ from backend.ml.tensors import MLPackages, packages
 from backend.ml.training import messages, train
 from backend.ml.training_types import Epoch, TrainingReport, TrainingRequest
 from backend.project_models import graph_digest
+from tests.loopback import TestClient
 
 optional = pytest.mark.skipif(
     not (packages().torch and packages().pyg), reason="Optional ML environment required"

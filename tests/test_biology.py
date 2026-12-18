@@ -2,12 +2,12 @@ import json
 from typing import Any
 
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.biology.models import BiologyQuery, RateLimit, Source, SourceError
 from backend.biology.service import BiologyService
 from backend.biology.transport import LIMIT, Reply, Transport
+from tests.loopback import TestClient
 
 API = "/api/biology/preview"
 

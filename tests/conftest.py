@@ -14,5 +14,5 @@ def anyio_backend() -> str:
 @pytest.fixture
 async def api_client() -> AsyncIterator[AsyncClient]:
     transport = ASGITransport(app=create_app())
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
+    async with AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
         yield client

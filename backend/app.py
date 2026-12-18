@@ -20,6 +20,7 @@ from backend.graph_io_api import router as graph_io_router
 from backend.graph_store import GraphNotFound, GraphStore, RevisionConflict
 from backend.layout_api import LayoutWorker
 from backend.layout_api import router as layout_router
+from backend.local_security import LocalSecurity
 from backend.ml.api import router as ml_router
 from backend.ml.worker import TrainingWorker
 from backend.project_api import router as project_router
@@ -86,6 +87,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     application = FastAPI(
         title="graph-in-the-lab",
         version="1.0.0",
+        max_body_size=32 * 1024 * 1024,
         docs_url=None,
         redoc_url=None,
         lifespan=lifespan,
@@ -96,6 +98,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
             "auto_configure": False,
         },
     )
+    application.add_middleware(LocalSecurity)
     if database_path is None:
         application.state.graph_store = GraphStore()
     application.add_api_route(

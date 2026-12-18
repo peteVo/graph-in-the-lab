@@ -191,6 +191,13 @@ export function getGraph(id: string): Promise<GetGraphResponse> {
   return request(`${graphsURL}/${encodeURIComponent(id)}`);
 }
 
+export async function hideGraph(id: string, revision: number) {
+  await checkedFetch(
+    `${graphsURL}/${encodeURIComponent(id)}?expected_revision=${revision}`,
+    { method: "DELETE" },
+  );
+}
+
 export function saveGraph(
   graph: Graph,
   current: { id: string; revision: number } | null,

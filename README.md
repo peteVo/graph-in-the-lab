@@ -16,7 +16,7 @@ npm ci
 
 Start the API with `npm run dev:api` in one terminal and the web app with `npm run dev` in another. Open <http://127.0.0.1:5173/>. The screen should report **Local API connected**. The API also serves its JSON health response at <http://127.0.0.1:8000/api/health>.
 
-Dependency installation requires internet access. Both servers listen on loopback and the running application works offline.
+Dependency installation requires internet access. Both servers listen on loopback and the running application works offline. Review [security, privacy and accessibility](docs/SECURITY.md) before sharing data or backups.
 
 Open the synthetic **Two communities** example or start a **New graph**. Add nodes and use **Connect** to draw an edge. On the canvas, drag a node to move it. **Data table** lets you select nodes or edges and change their properties with the keyboard. In the canvas, use the arrow keys to pan, plus and minus to zoom, and zero to fit the graph.
 

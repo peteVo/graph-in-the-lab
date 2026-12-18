@@ -50,7 +50,7 @@ async def test_cancel_only_matching_layout_reaps_child_and_allows_retry() -> Non
         "method": "force_directed",
     }
     async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
+        transport=ASGITransport(app=app), base_url="http://127.0.0.1"
     ) as api:
         running = asyncio.create_task(api.post(f"{path}?job={job}", json=spec))
         async with asyncio.timeout(5):

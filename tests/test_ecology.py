@@ -3,7 +3,6 @@ from math import log
 
 import networkx as nx
 import pytest
-from fastapi.testclient import TestClient
 from scipy.integrate import solve_ivp  # type: ignore[import-untyped]
 
 from backend.app import create_app
@@ -14,6 +13,7 @@ from backend.biology.ecology import (
     predator_prey,
     removal_cascade,
 )
+from tests.loopback import TestClient
 
 
 def test_trophic_direction_and_synchronous_losses() -> None:

@@ -128,11 +128,11 @@ Gate: known DAG independence/intervention fixtures, report equivalence classes/l
 
 ## Phase E — Productization
 
-### M29 — Performance and scaling (IN PROGRESS)
+### M29 — Performance and scaling (DONE)
 Depends: M05,M15,M25. Profiling on declared hardware, WebGL level-of-detail, batching, cancellable layout workers, memory bounds, backend job isolation and optional igraph acceleration. Benchmark small/medium/large sparse graphs, publish actual numbers.
 Gate: no UI lockup on declared baseline fixture; documented limitations, regression budget and memory/cancellation tests.
 
-### M30 — Security, privacy and accessibility (TODO)
+### M30 — Security, privacy and accessibility (IN PROGRESS)
 Depends: M06,M18,M23. Threat model; loopback-only service by default, origin/token protections as needed, safe archive/XML parsing, no untrusted pickle or arbitrary notebook execution, dependency scans, offline defaults, accessible keyboard/table alternatives, data controls.
 Gate: adversarial import fixtures, security and accessibility regression, no critical known unresolved release-blocking findings.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M28 are done. M29 awaits cross-platform verification. M30–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M29 are done. M30 awaits cross-platform verification. M31–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

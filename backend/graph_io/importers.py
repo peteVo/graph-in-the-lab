@@ -552,7 +552,14 @@ def _parse_csv(
                     record=row_number,
                 )
             attrs = _row_attributes(row, node_attr_json, node_attr_columns, row_number)
-            label_value = _cell(row, label_column)
+            label_value = row.get(label_column) if label_column else None
+            if (
+                label_column == "label"
+                and row.get("gitl_label_escaped") == "true"
+                and label_value
+                and label_value.startswith("'")
+            ):
+                label_value = label_value[1:]
             label_present = _cell(row, label_present_column)
             if label_present is not None:
                 if label_present.lower() not in ("true", "false"):

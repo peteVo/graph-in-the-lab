@@ -1,11 +1,11 @@
 from itertools import product
 
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.biology.balance import BalanceQuery, compare_balance
 from backend.project_models import graph_digest
+from tests.loopback import TestClient
 
 
 def test_graph_and_stoichiometry_agree() -> None:

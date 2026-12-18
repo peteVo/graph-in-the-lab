@@ -3,7 +3,6 @@ from time import monotonic, sleep
 from typing import Any
 
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.app import create_app
@@ -17,6 +16,7 @@ from backend.graph_store import RevisionConflict
 from backend.project_store import SQLiteGraphStore, StorageError
 from backend.simulation import build_simulation
 from backend.simulation_store import SimulationStore
+from tests.loopback import TestClient
 
 BASE = "/api/experiments"
 
