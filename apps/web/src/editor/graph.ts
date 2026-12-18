@@ -21,6 +21,17 @@ export type History = {
 };
 
 const HISTORY_LIMIT = 40;
+const HISTORY_ENTRIES = 250_000;
+
+function appendSnapshot(past: Graph[], graph: Graph) {
+  const snapshots = [...past.slice(1 - HISTORY_LIMIT), graph];
+  let budget = HISTORY_ENTRIES;
+  for (let i = snapshots.length - 1; i >= 0; i--) {
+    budget -= snapshots[i].nodes.length + snapshots[i].edges.length;
+    if (budget < 0) return snapshots.slice(i + 1);
+  }
+  return snapshots;
+}
 const DEFAULT_NODE_GAP = 2;
 
 export function newHistory(graph: Graph): History {
@@ -30,7 +41,7 @@ export function newHistory(graph: Graph): History {
 export function commit(history: History, graph: Graph): History {
   if (graph === history.present) return history;
   return {
-    past: [...history.past.slice(1 - HISTORY_LIMIT), history.present],
+    past: appendSnapshot(history.past, history.present),
     present: graph,
     future: [],
   };

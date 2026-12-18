@@ -78,8 +78,15 @@ function description(response: Response, body: unknown): string {
   return `The local API returned HTTP ${response.status}.`;
 }
 
-export function requestLayout(model: PreviewLayoutData["body"]) {
-  return request<PreviewLayoutResponse>("/api/layouts/preview", {
+export function cancelLayout(job: string) {
+  return request<boolean>(`/api/layouts/preview/${job}`, {
+    method: "DELETE",
+    signal: AbortSignal.timeout(3000),
+  });
+}
+
+export function requestLayout(model: PreviewLayoutData["body"], job: string) {
+  return request<PreviewLayoutResponse>(`/api/layouts/preview?job=${job}`, {
     ...jsonOptions("POST", model),
     signal: AbortSignal.timeout(20_000),
   });

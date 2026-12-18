@@ -78,11 +78,13 @@ the pinned NetworkX version and sorted node insertion order. Reproducibility is
 within the pinned runtime and implementation, not a promise that layouts stay
 pixel-identical across algorithm or dependency changes.
 
-This module uses no NumPy or SciPy dependency. Its force routine implements the
-Fruchterman–Reingold spring/repulsion model in pure Python, with a deliberately
-small node cap. It is not a scalable force solver. The method is suitable for a
-preview and should move to a cancellable worker or an optimized backend before
-the application raises that cap.
+The API runs the layout in a separate process. Include a fresh UUID as the
+`job` query parameter to enable `DELETE /api/layouts/preview/{job}`.
+**Cancel layout** discards the result even if the operation finishes while
+the cancellation request is in flight. A second request while the worker is
+busy or a cancelled preview returns HTTP 409. A timeout returns HTTP 504.
+Force-directed work remains quadratic per iteration. See the [request budgets
+and measured performance](PERFORMANCE.md).
 
 ## Filters and styling
 

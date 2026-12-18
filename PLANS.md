@@ -122,13 +122,13 @@ Gate: held-out edges excluded from training message passing when protocol requir
 Depends: M11,M23. Small graph-based environments for navigation, resource allocation or network intervention; explicit state/action/reward, random/heuristic baselines, bounded training, reward and evaluation visualization.
 Gate: validated toy environment transitions/rewards, seed-separated evaluation, no claims beyond simulation.
 
-### M28 — Causal graph learning (IN PROGRESS)
+### M28 — Causal graph learning (DONE)
 Depends: M08,M23. DAG editor, d-separation, synthetic structural causal models, observational/interventional simulation, basic discovery methods (PC on suitable data), uncertainty and assumptions, compare learned vs known synthetic graphs.
 Gate: known DAG independence/intervention fixtures, report equivalence classes/latent-confounding limitations; never interpret ordinary graph associations as causality.
 
 ## Phase E — Productization
 
-### M29 — Performance and scaling (TODO)
+### M29 — Performance and scaling (IN PROGRESS)
 Depends: M05,M15,M25. Profiling on declared hardware, WebGL level-of-detail, batching, cancellable layout workers, memory bounds, backend job isolation and optional igraph acceleration. Benchmark small/medium/large sparse graphs, publish actual numbers.
 Gate: no UI lockup on declared baseline fixture; documented limitations, regression budget and memory/cancellation tests.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M27 are done. M28 awaits cross-platform verification. M29–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M28 are done. M29 awaits cross-platform verification. M30–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

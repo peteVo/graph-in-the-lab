@@ -18,6 +18,7 @@ from backend.generator_api import router as generator_router
 from backend.graph_api import router
 from backend.graph_io_api import router as graph_io_router
 from backend.graph_store import GraphNotFound, GraphStore, RevisionConflict
+from backend.layout_api import LayoutWorker
 from backend.layout_api import router as layout_router
 from backend.ml.api import router as ml_router
 from backend.ml.worker import TrainingWorker
@@ -105,6 +106,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     application.include_router(biology_router)
     application.include_router(generator_router)
     application.include_router(graph_io_router)
+    application.state.layouts = LayoutWorker()
     application.include_router(layout_router)
     application.include_router(ml_router)
     application.include_router(project_router)

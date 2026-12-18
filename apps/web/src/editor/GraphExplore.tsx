@@ -19,6 +19,7 @@ type Props = {
   settings: Exploration;
   busy: boolean;
   onChange: (settings: Exploration) => void;
+  onCancel: (() => void) | undefined;
   onLayout: (method: LayoutMethod, seed: number) => void;
 };
 
@@ -29,6 +30,7 @@ export default function GraphExplore({
   busy,
   onChange,
   onLayout,
+  onCancel,
 }: Props) {
   const [method, setMethod] = useState<LayoutMethod>("circular");
   const [seed, setSeed] = useState("42");
@@ -66,6 +68,7 @@ export default function GraphExplore({
           <label className="edit-field">
             <span>Layout method</span>
             <select
+              disabled={busy}
               value={method}
               onChange={(event) =>
                 setMethod(event.currentTarget.value as LayoutMethod)
@@ -86,6 +89,7 @@ export default function GraphExplore({
                 min={0}
                 max={4294967295}
                 required
+                disabled={busy}
                 value={seed}
                 onChange={(event) => setSeed(event.currentTarget.value)}
               />
@@ -98,6 +102,11 @@ export default function GraphExplore({
           >
             {busy ? "Applying…" : "Apply layout"}
           </button>
+          {onCancel && (
+            <button type="button" onClick={onCancel}>
+              Cancel layout
+            </button>
+          )}
         </form>
       </details>
 

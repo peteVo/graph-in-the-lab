@@ -47,7 +47,7 @@ jobs:
       - name: Execute exported scripts and notebooks in isolation
         run: uv run --locked python -m scripts.verify_exports
       - name: Verify the optional Leiden community method
-        run: uv run --locked --extra leiden pytest tests/test_structure.py -k optional_leiden
+        run: uv run --locked --extra leiden pytest tests/test_structure.py tests/test_layouts.py -k 'optional_leiden or optional_igraph'
       - name: Verify and build the web application
         run: |
           npm run contracts:check

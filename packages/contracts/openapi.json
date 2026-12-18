@@ -9551,6 +9551,25 @@
     "/api/layouts/preview": {
       "post": {
         "operationId": "previewLayout",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "job",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Job"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -9582,6 +9601,70 @@
             },
             "description": "Layout capacity exceeded"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Busy or cancelled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Layout timed out"
+          }
+        },
+        "summary": "Layout Preview",
+        "tags": [
+          "layouts"
+        ]
+      }
+    },
+    "/api/layouts/preview/{job}": {
+      "delete": {
+        "operationId": "cancelLayout",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Cancellayout",
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9593,7 +9676,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Layout Preview",
+        "summary": "Cancel Layout",
         "tags": [
           "layouts"
         ]

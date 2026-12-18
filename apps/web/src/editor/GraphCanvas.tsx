@@ -90,18 +90,22 @@ function drawOverview(
   ctx.clearRect(0, 0, overviewWidth, overviewHeight);
   ctx.strokeStyle = palette.overviewEdge;
   ctx.beginPath();
-  graph.forEachEdge((_id, _attributes, _source, _target, source, target) => {
-    const a = map(source);
-    const b = map(target);
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-  });
+  if (graph.size <= 4000)
+    graph.forEachEdge((_id, _attributes, _source, _target, source, target) => {
+      const a = map(source);
+      const b = map(target);
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+    });
   ctx.stroke();
+  const stride = Math.ceil(graph.order / 2000);
+  let index = 0;
   graph.forEachNode((_id, node) => {
+    if (index++ % stride) return;
     const point = map(node);
     ctx.fillStyle = node.color;
     ctx.beginPath();
-    ctx.arc(point.x, point.y, 3, 0, 2 * Math.PI);
+    ctx.arc(point.x, point.y, graph.order > 200 ? 1 : 3, 0, 2 * Math.PI);
     ctx.fill();
   });
 
@@ -120,6 +124,20 @@ function drawOverview(
     ctx.strokeRect(left, top, right - left, bottom - top);
   }
   ctx.setLineDash([]);
+}
+
+function highlight(
+  renderer: Renderer,
+  selection: Selection,
+  isHighlighted: boolean,
+) {
+  const visual = renderer.getGraph();
+  if (selection?.kind === "node" && visual.hasNode(selection.id)) {
+    renderer.setNodeState(selection.id, { isHighlighted });
+  }
+  if (selection?.kind === "edge" && visual.hasEdge(selection.id)) {
+    renderer.setEdgeState(selection.id, { isHighlighted });
+  }
 }
 
 function zoom(renderer: Renderer, direction: "in" | "out") {
@@ -191,7 +209,8 @@ export default function GraphCanvas(props: Props) {
               maxCameraRatio: 12,
               renderEdgeLabels: true,
               edgeLabelAnchors: "allNodes",
-              labelRenderedSizeThreshold: 0,
+              hideLabelsOnMove: true,
+              labelRenderedSizeThreshold: 5,
             },
             styles: {
               nodes: [
@@ -262,7 +281,7 @@ export default function GraphCanvas(props: Props) {
             if (!canDrag()) preventSigmaDefault();
           });
           stage.on("nodeDragEnd", ({ node }) => {
-            const { x, y } = visual.getNodeAttributes(node);
+            const { x, y } = stage.getGraph().getNodeAttributes(node);
             const scale = displayScale.current;
             move(node, { x: x * scale, y: y * scale });
           });
@@ -285,10 +304,24 @@ export default function GraphCanvas(props: Props) {
     };
   }, [palette]);
 
+  const highlightCurrent = useEffectEvent((stage: Renderer) =>
+    highlight(stage, selection, true),
+  );
+
   useEffect(() => {
     if (!renderer) return;
-    const visual = renderer.getGraph();
+    const stage = renderer;
+    const container = host.current;
+    // Sigma's drag manager holds the graph passed to its constructor.
+    const visual = stage.getGraph();
     visual.clear();
+    const density =
+      graph.nodes.length > 2000
+        ? 0.18
+        : graph.nodes.length > 200 || graph.edges.length > 2000
+          ? 0.4
+          : 1;
+    const total = graph.nodes.length + graph.edges.length;
     const positions = graph.nodes.map((node, index) =>
       nodePosition(graph, node, index),
     );
@@ -298,72 +331,89 @@ export default function GraphCanvas(props: Props) {
     );
     const scale = max > 0 && (max > 10_000 || max < 0.01) ? max : 1;
     const fit = fitted.current !== fitToken || scale !== displayScale.current;
-    displayScale.current = scale;
-    graph.nodes.forEach((node, index) => {
-      const position = positions[index];
-      const baseLabel = node.label || node.id;
-      const mark = appearance?.colorLabels?.get(node.id);
-      visual.addNode(node.id, {
-        x: position.x / scale,
-        y: position.y / scale,
-        label:
-          appearance?.labels === false
-            ? ""
-            : mark
-              ? `${baseLabel} · ${mark}`
-              : baseLabel,
-        size: appearance?.sizes.get(node.id) ?? 10,
-        color:
-          appearance?.colors.get(node.id) ??
-          (graph.attributes.example === "synthetic"
-            ? sampleColors[sampleGroup(node.attributes.group)]
-            : sampleColors.west),
-      });
-    });
-    for (const edge of graph.edges) {
-      const data: VisualEdge = {
-        label:
-          appearance?.weights === false ? "" : (edge.weight?.toString() ?? ""),
-        head: graph.settings.directed ? "arrow" : "none",
-        color: appearance?.edgeColors?.get(edge.id) ?? palette.edge,
-        size: appearance?.edgeSizes?.get(edge.id) ?? 2,
-      };
-      if (graph.settings.directed)
-        visual.addDirectedEdgeWithKey(edge.id, edge.source, edge.target, data);
-      else
-        visual.addUndirectedEdgeWithKey(
-          edge.id,
-          edge.source,
-          edge.target,
-          data,
-        );
+    let index = 0;
+    let frame = 0;
+    function populate() {
+      const end = Math.min(index + 3000, total);
+      for (; index < end; index++) {
+        if (index < graph.nodes.length) {
+          const node = graph.nodes[index];
+          const position = positions[index];
+          const baseLabel = node.label || node.id;
+          const mark = appearance?.colorLabels?.get(node.id);
+          visual.addNode(node.id, {
+            x: position.x / scale,
+            y: position.y / scale,
+            label:
+              appearance?.labels === false
+                ? ""
+                : mark
+                  ? `${baseLabel} · ${mark}`
+                  : baseLabel,
+            size: (appearance?.sizes.get(node.id) ?? 10) * density,
+            color:
+              appearance?.colors.get(node.id) ??
+              (graph.attributes.example === "synthetic"
+                ? sampleColors[sampleGroup(node.attributes.group)]
+                : sampleColors.west),
+          });
+          continue;
+        }
+        const edge = graph.edges[index - graph.nodes.length];
+        const data: VisualEdge = {
+          label:
+            appearance?.weights === false
+              ? ""
+              : (edge.weight?.toString() ?? ""),
+          head: graph.settings.directed ? "arrow" : "none",
+          color: appearance?.edgeColors?.get(edge.id) ?? palette.edge,
+          size: (appearance?.edgeSizes?.get(edge.id) ?? 2) * density,
+        };
+        if (graph.settings.directed)
+          visual.addDirectedEdgeWithKey(
+            edge.id,
+            edge.source,
+            edge.target,
+            data,
+          );
+        else
+          visual.addUndirectedEdgeWithKey(
+            edge.id,
+            edge.source,
+            edge.target,
+            data,
+          );
+      }
+      if (index < total) {
+        frame = requestAnimationFrame(populate);
+        return;
+      }
+      displayScale.current = scale;
+      if (fit) {
+        fitGraph(stage);
+        fitted.current = fitToken;
+      } else {
+        stage.refresh();
+      }
+      highlightCurrent(stage);
+      if (container) {
+        container.inert = false;
+        container.setAttribute("aria-busy", "false");
+      }
     }
-    if (fit) {
-      fitGraph(renderer);
-      fitted.current = fitToken;
-    } else {
-      renderer.refresh();
+    if (total > 3000 && container) {
+      container.inert = true;
+      container.setAttribute("aria-busy", "true");
     }
+    populate();
+    return () => cancelAnimationFrame(frame);
   }, [renderer, graph, fitToken, appearance, sampleColors, palette.edge]);
 
   useEffect(() => {
     if (!renderer) return;
-    const visual = renderer.getGraph();
-    if (selection?.kind === "node" && visual.hasNode(selection.id)) {
-      renderer.setNodeState(selection.id, { isHighlighted: true });
-    }
-    if (selection?.kind === "edge" && visual.hasEdge(selection.id)) {
-      renderer.setEdgeState(selection.id, { isHighlighted: true });
-    }
-    return () => {
-      if (selection?.kind === "node" && visual.hasNode(selection.id)) {
-        renderer.setNodeState(selection.id, { isHighlighted: false });
-      }
-      if (selection?.kind === "edge" && visual.hasEdge(selection.id)) {
-        renderer.setEdgeState(selection.id, { isHighlighted: false });
-      }
-    };
-  }, [renderer, selection, graph]);
+    highlight(renderer, selection, true);
+    return () => highlight(renderer, selection, false);
+  }, [renderer, selection]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || !renderer) return;
@@ -508,7 +558,13 @@ export default function GraphCanvas(props: Props) {
       </div>
       {renderer && (
         <figure className="canvas-overview">
-          <figcaption>Overview</figcaption>
+          <figcaption>
+            {graph.nodes.length > 2000
+              ? "Node sample"
+              : graph.edges.length > 4000
+                ? "Nodes"
+                : "Overview"}
+          </figcaption>
           <canvas
             ref={overview}
             width={overviewWidth}

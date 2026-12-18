@@ -4982,7 +4982,12 @@ export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
 export type PreviewLayoutData = {
     body: LayoutPreviewRequest;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Job
+         */
+        job?: string | null;
+    };
     url: '/api/layouts/preview';
 };
 
@@ -4992,9 +4997,17 @@ export type PreviewLayoutErrors = {
      */
     400: ApiError;
     /**
+     * Busy or cancelled
+     */
+    409: ApiError;
+    /**
      * Validation Error
      */
     422: HttpValidationError;
+    /**
+     * Layout timed out
+     */
+    504: ApiError;
 };
 
 export type PreviewLayoutError = PreviewLayoutErrors[keyof PreviewLayoutErrors];
@@ -5007,6 +5020,38 @@ export type PreviewLayoutResponses = {
 };
 
 export type PreviewLayoutResponse = PreviewLayoutResponses[keyof PreviewLayoutResponses];
+
+export type CancelLayoutData = {
+    body?: never;
+    path: {
+        /**
+         * Job
+         */
+        job: string;
+    };
+    query?: never;
+    url: '/api/layouts/preview/{job}';
+};
+
+export type CancelLayoutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CancelLayoutError = CancelLayoutErrors[keyof CancelLayoutErrors];
+
+export type CancelLayoutResponses = {
+    /**
+     * Response Cancellayout
+     *
+     * Successful Response
+     */
+    200: boolean;
+};
+
+export type CancelLayoutResponse = CancelLayoutResponses[keyof CancelLayoutResponses];
 
 export type RunBaselinesData = {
     body: DatasetRequest;

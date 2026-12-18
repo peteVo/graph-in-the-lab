@@ -79,3 +79,20 @@ test("graph settings validate loops and parallel edges and explicitly convert we
   expect(unweighted.edges.map(({ weight }) => weight)).toEqual([null, null]);
   expect(unweighted.settings.weight_unit).toBeNull();
 });
+
+test("history drops the oldest large snapshots while preserving redo", () => {
+  const graph = blankGraph();
+  graph.nodes = Array.from({ length: 50_000 }, (_, i) => ({
+    id: String(i),
+    label: null,
+    attributes: {},
+  }));
+  let state = newHistory(graph);
+  for (let i = 1; i <= 8; i++)
+    state = commit(state, { ...graph, name: String(i) });
+  expect(state.past.map(({ name }) => name)).toEqual(["3", "4", "5", "6", "7"]);
+  expect(redo(undo(state))).toEqual(state);
+  let small = newHistory(blankGraph());
+  for (let i = 1; i <= 50; i++) small = commit(small, blankGraph(String(i)));
+  expect(small.past).toHaveLength(40);
+});

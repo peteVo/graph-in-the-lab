@@ -280,3 +280,42 @@ def test_request_validation_rejects_unknown_methods_and_invalid_seeds(
         LayoutPreviewRequest.model_validate(
             {"graph": make_graph([], []).model_dump(), **payload}
         )
+
+
+def test_optional_igraph_hierarchy_matches_networkx(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from backend import layouts
+
+    pytest.importorskip("igraph")
+    graph = make_graph(
+        [f"n{i}" for i in range(1000)],
+        [("n1", "n2"), ("n2", "n1"), ("n1", "n3"), ("n1", "n3"), ("n4", "n4")],
+        directed=True,
+        multigraph=True,
+        self_loops=True,
+    )
+    native = run(graph, "hierarchical")
+
+    def unavailable(name: str) -> None:
+        raise ImportError(name)
+
+    monkeypatch.setattr(layouts, "import_module", unavailable)
+    assert native == run(graph, "hierarchical")
+
+
+def test_sparse_layout_allocation_budget() -> None:
+    import tracemalloc
+
+    from scripts.benchmark_layouts import grid
+
+    graph = grid(100, 100)
+    assert len(graph.edges) == 19_800
+    tracemalloc.start()
+    try:
+        result = run(graph, "hierarchical")
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert len(result.positions) == 10_000
+    assert peak < 128 * 1024**2

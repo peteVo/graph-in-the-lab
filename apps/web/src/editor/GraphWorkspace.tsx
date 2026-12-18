@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -9,7 +11,7 @@ import CommandPalette, { type WorkbenchCommand } from "./CommandPalette";
 import GraphAlgorithms from "./GraphAlgorithms";
 import GraphAnalytics from "./GraphAnalytics";
 import BiologyPanel from "./BiologyPanel";
-import GraphLearning from "./GraphLearning";
+
 import GraphCanvas from "./GraphCanvas";
 import GraphExplore, { type LayoutMethod } from "./GraphExplore";
 import GraphFiles from "./GraphFiles";
@@ -26,7 +28,7 @@ import ProjectPanel from "./ProjectPanel";
 import WorkbenchHelp from "./WorkbenchHelp";
 import { examples } from "./exampleGallery";
 import { algorithmAppearance, type AlgorithmFrame } from "./algorithmReplay";
-import { projectBackupURL, requestLayout } from "./api";
+import { cancelLayout, projectBackupURL, requestLayout } from "./api";
 import { communityColors } from "./communityColors";
 import {
   appearance,
@@ -71,6 +73,8 @@ const previewTitles = {
   biology: "Biology preview",
   ml: "Graph ML preview",
 };
+
+const GraphLearning = lazy(() => import("./GraphLearning"));
 
 export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const workspace = useGraphWorkspace();
@@ -124,7 +128,19 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   }, [panel, preview, previewGroups, theme]);
   const [explore, setExplore] = useState(false);
   const [filter, setFilter] = useState<Exploration>(initialExploration);
-  const [layoutBusy, setLayoutBusy] = useState(false);
+  const [layoutJob, setLayoutJob] = useState<string | null>(null);
+  const layoutBusy = layoutJob !== null;
+  const activeLayout = useRef<string | null>(null);
+  useEffect(
+    () => () => {
+      const job = activeLayout.current;
+      if (job) {
+        activeLayout.current = null;
+        void cancelLayout(job).catch(() => undefined);
+      }
+    },
+    [],
+  );
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [replay, setReplay] = useState<SimulationReplay | null>(null);
   const [animation, setAnimation] = useState<AlgorithmFrame | null>(null);
@@ -292,20 +308,25 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
 
   async function applyLayout(method: LayoutMethod, seed: number) {
     if (editingUnavailable || busy) return;
-    setLayoutBusy(true);
+    const job = crypto.randomUUID();
+    activeLayout.current = job;
+    setLayoutJob(job);
     workspace.setIssue(null);
     try {
-      const { positions } = await requestLayout({ graph, method, seed });
+      const { positions } = await requestLayout({ graph, method, seed }, job);
+      if (activeLayout.current !== job) return;
       workspace.apply({ ...graph, positions });
       setFit((value) => value + 1);
     } catch (error) {
+      if (activeLayout.current !== job) return;
       workspace.setIssue(
         error instanceof Error
           ? error.message
           : "The layout could not be calculated.",
       );
     } finally {
-      setLayoutBusy(false);
+      activeLayout.current = null;
+      setLayoutJob(null);
     }
   }
 
@@ -894,12 +915,14 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         </div>
 
         {tool === "ml" && (
-          <GraphLearning
-            theme={theme}
-            onPreview={showPreview}
-            onUse={usePreview}
-            onClose={() => closeTool(true)}
-          />
+          <Suspense fallback={<p role="status">Loading graph learning…</p>}>
+            <GraphLearning
+              theme={theme}
+              onPreview={showPreview}
+              onUse={usePreview}
+              onClose={() => closeTool(true)}
+            />
+          </Suspense>
         )}
         {tool === "biology" && (
           <BiologyPanel
@@ -1154,6 +1177,18 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           busy={layoutBusy || Boolean(busy)}
           onChange={setFilter}
           onLayout={(method, seed) => void applyLayout(method, seed)}
+          onCancel={
+            layoutJob
+              ? () => {
+                  activeLayout.current = null;
+                  void cancelLayout(layoutJob).catch(() =>
+                    workspace.setIssue(
+                      "Could not reach the worker. The result will be discarded.",
+                    ),
+                  );
+                }
+              : undefined
+          }
         />
       ) : (
         <GraphInspector

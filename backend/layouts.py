@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from heapq import heappop, heappush
+from importlib import import_module
 from math import cos, isfinite, pi, sin, sqrt
 from random import Random
 from typing import Annotated, Literal
@@ -71,7 +72,7 @@ Coordinate = tuple[float, float]
 def preview_layout(request: LayoutPreviewRequest) -> LayoutPreviewResponse:
     """Return finite positions for every node without changing ``request.graph``."""
     graph = request.graph
-    _check_limits(request.method, len(graph.nodes), len(graph.edges))
+    check_limits(request.method, len(graph.nodes), len(graph.edges))
     node_ids = sorted(node.id for node in graph.nodes)
 
     match request.method:
@@ -108,7 +109,7 @@ def preview_layout(request: LayoutPreviewRequest) -> LayoutPreviewResponse:
     )
 
 
-def _check_limits(method: LayoutMethod, nodes: int, edges: int) -> None:
+def check_limits(method: LayoutMethod, nodes: int, edges: int) -> None:
     if nodes > MAX_LAYOUT_NODES:
         raise LayoutLimitError(method, "nodes", nodes, MAX_LAYOUT_NODES)
     if edges > MAX_LAYOUT_EDGES:
@@ -242,18 +243,39 @@ def _hierarchical(graph: Graph, node_ids: list[str]) -> dict[str, Coordinate]:
     return _place_components(components)
 
 
-def _directed_components(
-    graph: Graph, node_ids: list[str]
-) -> list[tuple[int, tuple[str, ...]]]:
+def _strong_components(graph: Graph, node_ids: list[str]) -> list[tuple[str, ...]]:
+    if len(node_ids) >= 1_000:
+        try:
+            igraph = import_module("igraph")
+        except ImportError, OSError:
+            pass
+        else:
+            indices = {node: i for i, node in enumerate(node_ids)}
+            edges = [
+                (indices[e.source], indices[e.target])
+                for e in graph.edges
+                if e.source != e.target
+            ]
+            native = igraph.Graph(n=len(node_ids), edges=edges, directed=True)
+            return [
+                tuple(sorted(node_ids[i] for i in component))
+                for component in native.connected_components(mode="strong")
+            ]
     topology: nx.DiGraph[str] = nx.DiGraph()
     topology.add_nodes_from(node_ids)
     topology.add_edges_from(
         (edge.source, edge.target) for edge in graph.edges if edge.source != edge.target
     )
-    components = [
+    return [
         tuple(sorted(component))
         for component in nx.strongly_connected_components(topology)
     ]
+
+
+def _directed_components(
+    graph: Graph, node_ids: list[str]
+) -> list[tuple[int, tuple[str, ...]]]:
+    components = _strong_components(graph, node_ids)
     components.sort(key=lambda component: component[0])
     component_index = {
         node_id: component_id
