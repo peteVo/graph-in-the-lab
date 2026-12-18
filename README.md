@@ -60,7 +60,7 @@ Open **Biology → Pathway balance** to [compare capacity limits in a fictional 
 
 In **Biology → Food webs**, [follow removal cascades or compare predator and prey trajectories](docs/FOOD-WEBS.md) with a fixed reference.
 
-Use **Graph ML** to [compare three baselines with reproducible inductive or transductive splits](docs/GRAPH-LEARNING.md). The two synthetic networks and [licensed Iris and Wine tables](backend/ml/data/README.md) run offline. In **Embeddings**, [compare spectral and walk-based clusters](docs/EMBEDDINGS.md), inspect the two principal components and export the full vectors. PyTorch and PyG are optional.
+Use **Graph ML** to [compare three baselines with reproducible inductive or transductive splits](docs/GRAPH-LEARNING.md). The two synthetic networks and [licensed Iris and Wine tables](backend/ml/data/README.md) run offline. In **Embeddings**, [compare spectral and walk-based clusters](docs/EMBEDDINGS.md), inspect the two principal components and export the full vectors. With the optional PyTorch and PyG environment, [train a GCN or GraphSAGE classifier](docs/NODE-CLASSIFICATION.md), compare validation scores and export the selected checkpoint.
 
 ## Verify a checkout
 

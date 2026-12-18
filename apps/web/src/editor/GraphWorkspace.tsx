@@ -88,7 +88,11 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         preview,
         {
           ...initialExploration,
-          color: preview.attributes.embedding ? "cluster" : "split",
+          color: preview.attributes.embedding
+            ? "cluster"
+            : preview.attributes.classifier
+              ? "prediction"
+              : "split",
         },
         theme,
       );

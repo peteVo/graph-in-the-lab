@@ -1812,3 +1812,53 @@ th[aria-sort="descending"] .table-sort::after {
 .graph-learning input[name="q"] {
   width: 5.5rem;
 }
+
+.training-controls {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.training-controls legend {
+  font-weight: 650;
+  padding: 0;
+  margin-bottom: 0.6rem;
+}
+.training-controls input {
+  max-width: 9rem;
+}
+.training-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(23rem, 100%), 1fr));
+  gap: 1.25rem;
+  background: var(--paper);
+  padding: 1rem;
+  margin-bottom: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.training-summary > div {
+  min-width: 0;
+}
+.training-summary .button-pair {
+  margin-top: 0;
+}
+.loss-curve svg {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  fill: var(--secondary);
+  font-size: 11px;
+}
+.loss-curve p {
+  margin: 0.3rem 0 0;
+}
+.graph-learning caption {
+  text-align: left;
+  margin-bottom: 0.45rem;
+}
+.correct-count {
+  background: var(--accent-soft);
+  font-weight: 650;
+}

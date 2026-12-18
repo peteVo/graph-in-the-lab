@@ -91,3 +91,27 @@ jobs:
         run: |
           python -m pip install uv==0.13.12
           uv run --locked --extra ml python -m scripts.verify_ml
+          uv run --locked --extra ml pytest tests/test_training.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install browser and build the training panel
+        run: |
+          npm ci
+          npm run build
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            npm exec -- playwright install --with-deps chromium
+          else
+            npm exec -- playwright install chromium
+          fi
+      - name: Smoke-test CPU training with Chromium
+        env:
+          GRAPH_IN_THE_LAB_TEST_ML: "1"
+        run: npm run test:e2e -- training.spec.ts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: training-${{ matrix.os }}
+          path: apps/web/test-results/
+          retention-days: 7

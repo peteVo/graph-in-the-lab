@@ -16,6 +16,10 @@ test("compare validation baselines and inspect held-out Iris records without opt
   await expect(
     panel.getByText(/All three baselines remain available/),
   ).toBeVisible();
+  await button("Neural networks").click();
+  await expect(panel.getByText(/Neural networks need PyTorch/)).toBeVisible();
+  await expect(button("Train classifier")).toHaveCount(0);
+  await button("Baselines").click();
   await panel.getByLabel("Dataset").selectOption("iris");
   await button("Compare baselines").click();
   await expect(panel.getByRole("status")).toContainText(

@@ -53,16 +53,17 @@ function sampleGroup(group: unknown): keyof GraphPalette["sample"] {
 
 function fitGraph(renderer: Renderer) {
   const graph = renderer.getGraph();
-  renderer.setCustomBBox(null).refresh();
+  renderer.setCustomBBox(null);
   if (graph.order <= 1) {
     const node = graph.nodes()[0];
     const { x, y } = node ? graph.getNodeAttributes(node) : { x: 0, y: 0 };
     renderer.setCustomBBox({ x: [x - 3, x + 3], y: [y - 3, y + 3] });
-  } else {
-    renderer.setCustomBBox(renderer.getBBox());
   }
   renderer.getCamera().setState({ x: 0.5, y: 0.5, ratio: 1, angle: 0 });
+  // Compute the fitted extent once. Lock that same box for subsequent edits
+  // without synchronously indexing and rendering the entire graph twice.
   renderer.refresh();
+  if (graph.order > 1) renderer.setCustomBBox(renderer.getBBox());
 }
 
 function drawOverview(

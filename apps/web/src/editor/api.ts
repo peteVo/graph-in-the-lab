@@ -1,5 +1,7 @@
 import type {
   BaselineReport,
+  TrainingJob,
+  TrainingRequestInput,
   EmbeddingReport,
   EmbeddingRequest,
   DatasetRequest,
@@ -465,5 +467,18 @@ export function compareEmbeddings(body: EmbeddingRequest, signal: AbortSignal) {
   return request<EmbeddingReport>("/api/ml/embeddings", {
     ...jsonOptions("POST", body),
     signal,
+  });
+}
+
+const trainingURL = "/api/ml/training";
+export function currentTraining(signal: AbortSignal) {
+  return request<TrainingJob | null>(trainingURL, { signal });
+}
+export function startTraining(body: TrainingRequestInput) {
+  return request<TrainingJob>(trainingURL, jsonOptions("POST", body));
+}
+export function cancelTraining(id: string) {
+  return request<TrainingJob>(trainingURL + "/" + encodeURIComponent(id), {
+    method: "DELETE",
   });
 }

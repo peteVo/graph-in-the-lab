@@ -1297,6 +1297,24 @@ export type EmbeddingRequest = {
 };
 
 /**
+ * Epoch
+ */
+export type Epoch = {
+    /**
+     * Epoch
+     */
+    epoch: number;
+    /**
+     * Train
+     */
+    train: number;
+    /**
+     * Validation
+     */
+    validation: number;
+};
+
+/**
  * ErdosRenyiEdges
  */
 export type ErdosRenyiEdges = {
@@ -3183,6 +3201,150 @@ export type TraceStep = {
 };
 
 /**
+ * TrainingJob
+ */
+export type TrainingJob = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Issue
+     */
+    issue: string | null;
+    latest: Epoch | null;
+    report: TrainingReport | null;
+    request: TrainingRequestOutput;
+    /**
+     * Status
+     */
+    status: 'running' | 'completed' | 'cancelled' | 'failed';
+};
+
+/**
+ * TrainingReport
+ */
+export type TrainingReport = {
+    /**
+     * Baselines
+     */
+    baselines: Array<Baseline>;
+    /**
+     * Best Epoch
+     */
+    best_epoch: number;
+    /**
+     * Checkpoint
+     */
+    checkpoint: {
+        [key: string]: Weight;
+    };
+    /**
+     * Classes
+     */
+    classes: Array<string>;
+    graph: GraphOutput;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * History
+     */
+    history: Array<Epoch>;
+    /**
+     * Input Sha256
+     */
+    input_sha256: string;
+    /**
+     * Mean
+     */
+    mean: Array<number>;
+    /**
+     * Measurements
+     */
+    measurements: Array<string>;
+    /**
+     * Numpy Version
+     */
+    numpy_version: string;
+    packages: MlPackages;
+    /**
+     * Python Version
+     */
+    python_version: string;
+    request: TrainingRequestOutput;
+    /**
+     * Scale
+     */
+    scale: Array<number>;
+    test: ClassificationScore;
+    validation: ClassificationScore;
+};
+
+/**
+ * TrainingRequest
+ */
+export type TrainingRequestInput = {
+    /**
+     * Device
+     */
+    device?: 'cpu' | 'cuda';
+    /**
+     * Epochs
+     */
+    epochs: number;
+    /**
+     * Hidden
+     */
+    hidden: number;
+    /**
+     * Learning Rate
+     */
+    learning_rate: number;
+    /**
+     * Model
+     */
+    model: 'gcn' | 'sage';
+    /**
+     * Seed
+     */
+    seed: number;
+    source: DatasetRequest;
+};
+
+/**
+ * TrainingRequest
+ */
+export type TrainingRequestOutput = {
+    /**
+     * Device
+     */
+    device: 'cpu' | 'cuda';
+    /**
+     * Epochs
+     */
+    epochs: number;
+    /**
+     * Hidden
+     */
+    hidden: number;
+    /**
+     * Learning Rate
+     */
+    learning_rate: number;
+    /**
+     * Model
+     */
+    model: 'gcn' | 'sage';
+    /**
+     * Seed
+     */
+    seed: number;
+    source: DatasetRequest;
+};
+
+/**
  * Tree
  */
 export type Tree = {
@@ -3412,6 +3574,20 @@ export type WattsStrogatz = {
      * Seed
      */
     seed?: number;
+};
+
+/**
+ * Weight
+ */
+export type Weight = {
+    /**
+     * Shape
+     */
+    shape: Array<number>;
+    /**
+     * Values
+     */
+    values: Array<number>;
 };
 
 export type ComputeAlgorithmTraceData = {
@@ -4378,6 +4554,79 @@ export type GetMlPackagesResponses = {
 };
 
 export type GetMlPackagesResponse = GetMlPackagesResponses[keyof GetMlPackagesResponses];
+
+export type GetTrainingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ml/training';
+};
+
+export type GetTrainingResponses = {
+    /**
+     * Response Gettraining
+     *
+     * Successful Response
+     */
+    200: TrainingJob | null;
+};
+
+export type GetTrainingResponse = GetTrainingResponses[keyof GetTrainingResponses];
+
+export type StartTrainingData = {
+    body: TrainingRequestInput;
+    path?: never;
+    query?: never;
+    url: '/api/ml/training';
+};
+
+export type StartTrainingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartTrainingError = StartTrainingErrors[keyof StartTrainingErrors];
+
+export type StartTrainingResponses = {
+    /**
+     * Successful Response
+     */
+    202: TrainingJob;
+};
+
+export type StartTrainingResponse = StartTrainingResponses[keyof StartTrainingResponses];
+
+export type CancelTrainingData = {
+    body?: never;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/ml/training/{job_id}';
+};
+
+export type CancelTrainingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CancelTrainingError = CancelTrainingErrors[keyof CancelTrainingErrors];
+
+export type CancelTrainingResponses = {
+    /**
+     * Successful Response
+     */
+    200: TrainingJob;
+};
+
+export type CancelTrainingResponse = CancelTrainingResponses[keyof CancelTrainingResponses];
 
 export type ListProjectsData = {
     body?: never;

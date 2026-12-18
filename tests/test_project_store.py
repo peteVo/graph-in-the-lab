@@ -18,7 +18,7 @@ from backend.project_store import (
 )
 
 
-@pytest.mark.parametrize("version", [1, 2, 3])
+@pytest.mark.parametrize("version", [1, 2, 3, 4])
 def test_migrate_project_database(tmp_path: Path, version: int) -> None:
     path = tmp_path / f"v{version}.sqlite3"
     graph_id = uuid4()
@@ -54,7 +54,7 @@ def test_migrate_project_database(tmp_path: Path, version: int) -> None:
     assert store.read(graph_id).graph == snapshot
     assert store.details(graph_id).last_opened_at is not None
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (4,)
+        assert db.execute("PRAGMA user_version").fetchone() == (5,)
         assert db.execute("PRAGMA application_id").fetchone() == (APPLICATION_ID,)
     assert SQLiteGraphStore(path).read(graph_id, revision=1).graph == snapshot
 

@@ -1,9 +1,14 @@
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from backend.ml.baselines import BaselineReport, baselines
 from backend.ml.datasets import DatasetRequest
 from backend.ml.embeddings import EmbeddingReport, EmbeddingRequest, embed
 from backend.ml.tensors import MLPackages, packages
+from backend.ml.training_types import TrainingJob, TrainingRequest
+from backend.ml.worker import Busy, TrainingWorker
 
 router = APIRouter(prefix="/api/ml", tags=["graph learning"])
 
@@ -31,3 +36,41 @@ def embeddings(request: EmbeddingRequest) -> EmbeddingReport:
         raise HTTPException(
             400, "Check the dataset, cluster count and seed."
         ) from error
+
+
+def training_worker(request: Request) -> TrainingWorker:
+    worker: TrainingWorker = request.app.state.training
+    return worker
+
+
+Worker = Annotated[TrainingWorker, Depends(training_worker)]
+
+
+@router.get("/training", operation_id="getTraining")
+def current(worker: Worker) -> TrainingJob | None:
+    return worker.current()
+
+
+@router.post(
+    "/training", operation_id="startTraining", status_code=202, max_body_size=2048
+)
+def start(body: TrainingRequest, worker: Worker) -> TrainingJob:
+    installed = packages()
+    if not installed.torch or not installed.pyg:
+        raise HTTPException(
+            503, "Install the optional ML packages to train a classifier."
+        )
+    try:
+        return worker.start(body)
+    except Busy as error:
+        raise HTTPException(409, str(error)) from error
+    except OSError as error:
+        raise HTTPException(503, "Could not start the training process.") from error
+
+
+@router.delete("/training/{job_id}", operation_id="cancelTraining")
+def cancel(job_id: UUID, worker: Worker) -> TrainingJob:
+    try:
+        return worker.cancel(str(job_id))
+    except Busy as error:
+        raise HTTPException(409, str(error)) from error

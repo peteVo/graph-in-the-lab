@@ -81,6 +81,13 @@ MIGRATIONS: tuple[tuple[str, ...], ...] = (
         )""",
         "CREATE INDEX recent_experiments ON experiments(created_at DESC, id)",
     ),
+    (
+        """CREATE TABLE latest_training (
+            slot INTEGER PRIMARY KEY CHECK (slot = 1),
+            payload TEXT NOT NULL,
+            digest TEXT NOT NULL
+        )""",
+    ),
 )
 
 

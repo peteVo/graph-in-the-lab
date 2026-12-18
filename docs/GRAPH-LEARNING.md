@@ -1,6 +1,6 @@
 # Graph learning on a CPU
 
-Use **Graph ML** to choose a dataset, split protocol and integer seed from 0 to 2147483647. Compare baselines, inspect held-out predictions, download the analysis and open the annotated graph in the editor. The built-in calculations use NumPy and work offline. Optional PyTorch and PyG add a separate CPU verification path.
+Use **Graph ML** to choose a dataset, split protocol and integer seed from 0 to 2147483647. Compare baselines, inspect held-out predictions, download the analysis and open the annotated graph in the editor. The built-in calculations use NumPy and work offline. Optional PyTorch and PyG add [node classification](NODE-CLASSIFICATION.md) and a separate CPU verification path.
 
 ## Inputs and provenance
 

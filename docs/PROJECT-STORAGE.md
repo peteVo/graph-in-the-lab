@@ -19,3 +19,7 @@ In **Project**, select **Export saved project** to download a `.graphproject.jso
 To open a backup, stop the API, make a copy of the downloaded file and set `GRAPH_IN_THE_LAB_DATABASE` to the copy's absolute path. Start the API and check the Projects list. This preserves the previous library and the backup file. To reopen the previous library, stop the API and restore its previous database setting.
 
 SQLite applies schema migrations in a transaction. If a database fails the startup integrity check, the API reports the affected file and stops. Start with a known-good backup copy to recover access to the library.
+
+## Node classification
+
+Database migration 5 adds one slot for the latest completed [training report](NODE-CLASSIFICATION.md). The API replaces it in a transaction after the classifier exits successfully. It verifies the SHA-256 digest and validates the JSON on reload. The full database backup includes this slot. Saving a prediction graph separately preserves its attributes in the normal graph revision history.

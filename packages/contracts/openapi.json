@@ -2680,6 +2680,30 @@
         "title": "EmbeddingRequest",
         "type": "object"
       },
+      "Epoch": {
+        "additionalProperties": false,
+        "properties": {
+          "epoch": {
+            "title": "Epoch",
+            "type": "integer"
+          },
+          "train": {
+            "title": "Train",
+            "type": "number"
+          },
+          "validation": {
+            "title": "Validation",
+            "type": "number"
+          }
+        },
+        "required": [
+          "epoch",
+          "train",
+          "validation"
+        ],
+        "title": "Epoch",
+        "type": "object"
+      },
       "ErdosRenyiEdges": {
         "additionalProperties": false,
         "properties": {
@@ -6249,6 +6273,298 @@
         "title": "TraceStep",
         "type": "object"
       },
+      "TrainingJob": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Epoch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrainingReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/TrainingRequest-Output"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "completed",
+              "cancelled",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "request",
+          "status",
+          "latest",
+          "issue",
+          "report"
+        ],
+        "title": "TrainingJob",
+        "type": "object"
+      },
+      "TrainingReport": {
+        "additionalProperties": false,
+        "properties": {
+          "baselines": {
+            "items": {
+              "$ref": "#/components/schemas/Baseline"
+            },
+            "title": "Baselines",
+            "type": "array"
+          },
+          "best_epoch": {
+            "title": "Best Epoch",
+            "type": "integer"
+          },
+          "checkpoint": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Weight"
+            },
+            "title": "Checkpoint",
+            "type": "object"
+          },
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "graph_sha256": {
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/Epoch"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "input_sha256": {
+            "title": "Input Sha256",
+            "type": "string"
+          },
+          "mean": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Mean",
+            "type": "array"
+          },
+          "measurements": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Measurements",
+            "type": "array"
+          },
+          "numpy_version": {
+            "title": "Numpy Version",
+            "type": "string"
+          },
+          "packages": {
+            "$ref": "#/components/schemas/MLPackages"
+          },
+          "python_version": {
+            "title": "Python Version",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/TrainingRequest-Output"
+          },
+          "scale": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Scale",
+            "type": "array"
+          },
+          "test": {
+            "$ref": "#/components/schemas/ClassificationScore"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/ClassificationScore"
+          }
+        },
+        "required": [
+          "request",
+          "graph",
+          "input_sha256",
+          "graph_sha256",
+          "classes",
+          "measurements",
+          "mean",
+          "scale",
+          "baselines",
+          "history",
+          "best_epoch",
+          "checkpoint",
+          "validation",
+          "test",
+          "packages",
+          "python_version",
+          "numpy_version"
+        ],
+        "title": "TrainingReport",
+        "type": "object"
+      },
+      "TrainingRequest-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "device": {
+            "default": "cpu",
+            "enum": [
+              "cpu",
+              "cuda"
+            ],
+            "title": "Device",
+            "type": "string"
+          },
+          "epochs": {
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Epochs",
+            "type": "integer"
+          },
+          "hidden": {
+            "maximum": 64.0,
+            "minimum": 4.0,
+            "title": "Hidden",
+            "type": "integer"
+          },
+          "learning_rate": {
+            "maximum": 0.1,
+            "minimum": 0.0001,
+            "title": "Learning Rate",
+            "type": "number"
+          },
+          "model": {
+            "enum": [
+              "gcn",
+              "sage"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DatasetRequest"
+          }
+        },
+        "required": [
+          "source",
+          "model",
+          "seed",
+          "epochs",
+          "hidden",
+          "learning_rate"
+        ],
+        "title": "TrainingRequest",
+        "type": "object"
+      },
+      "TrainingRequest-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "device": {
+            "default": "cpu",
+            "enum": [
+              "cpu",
+              "cuda"
+            ],
+            "title": "Device",
+            "type": "string"
+          },
+          "epochs": {
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Epochs",
+            "type": "integer"
+          },
+          "hidden": {
+            "maximum": 64.0,
+            "minimum": 4.0,
+            "title": "Hidden",
+            "type": "integer"
+          },
+          "learning_rate": {
+            "maximum": 0.1,
+            "minimum": 0.0001,
+            "title": "Learning Rate",
+            "type": "number"
+          },
+          "model": {
+            "enum": [
+              "gcn",
+              "sage"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DatasetRequest"
+          }
+        },
+        "required": [
+          "source",
+          "model",
+          "device",
+          "seed",
+          "epochs",
+          "hidden",
+          "learning_rate"
+        ],
+        "title": "TrainingRequest",
+        "type": "object"
+      },
       "Tree": {
         "additionalProperties": false,
         "properties": {
@@ -6702,6 +7018,31 @@
           "p"
         ],
         "title": "WattsStrogatz",
+        "type": "object"
+      },
+      "Weight": {
+        "additionalProperties": false,
+        "properties": {
+          "shape": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Shape",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "shape",
+          "values"
+        ],
+        "title": "Weight",
         "type": "object"
       }
     }
@@ -8434,6 +8775,117 @@
           }
         },
         "summary": "Installed",
+        "tags": [
+          "graph learning"
+        ]
+      }
+    },
+    "/api/ml/training": {
+      "get": {
+        "operationId": "getTraining",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TrainingJob"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Gettraining"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Current",
+        "tags": [
+          "graph learning"
+        ]
+      },
+      "post": {
+        "operationId": "startTraining",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingRequest-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "graph learning"
+        ]
+      }
+    },
+    "/api/ml/training/{job_id}": {
+      "delete": {
+        "operationId": "cancelTraining",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel",
         "tags": [
           "graph learning"
         ]

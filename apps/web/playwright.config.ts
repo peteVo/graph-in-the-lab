@@ -41,8 +41,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command:
-        "uv run --locked uvicorn backend.app:app --host 127.0.0.1 --port 8001",
+      command: `uv run --locked ${process.env.GRAPH_IN_THE_LAB_TEST_ML === "1" ? "--extra ml " : ""}uvicorn backend.app:app --host 127.0.0.1 --port 8001`,
       cwd: root,
       env: { GRAPH_IN_THE_LAB_DATABASE: database },
       url: `${api}/api/health`,

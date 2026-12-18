@@ -1,8 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type {
-  Baseline,
   BaselineReport,
-  DatasetRequest,
   EmbeddingRequest,
   MlPackages,
 } from "@graph-in-the-lab/contracts";
@@ -16,17 +14,9 @@ import {
 } from "./api";
 import { type ModelPanelProps, useModelPreview } from "./useModelPreview";
 
-const sources = {
-  clustered: "Clustered blocks",
-  cross_group: "Cross-group blocks",
-  iris: "Iris · UCI",
-  wine: "Wine · UCI",
-};
-const names: Record<Baseline["method"], string> = {
-  majority: "Training majority",
-  neighbor_vote: "Neighbor vote",
-  centroid: "Nearest centroid",
-};
+import DatasetFields, { names, initialSource } from "./DatasetFields";
+const TrainingPanel = lazy(() => import("./TrainingPanel"));
+const tasks = ["Baselines", "Embeddings", "Neural networks"] as const;
 function PackageStatus() {
   const [info, setInfo] = useState<MlPackages | null>(null);
   const [failed, setFailed] = useState(false);
@@ -229,11 +219,10 @@ export default function GraphLearning({
   onUse,
   onClose,
 }: ModelPanelProps & { theme: CanvasTheme; onClose: () => void }) {
-  const [dataset, setDataset] =
-    useState<DatasetRequest["dataset"]>("clustered");
-  const [protocol, setProtocol] =
-    useState<DatasetRequest["protocol"]>("inductive");
-  const [embedding, setEmbedding] = useState(false);
+  const [source, setSource] = useState(initialSource);
+  const { dataset, protocol } = source;
+  const [task, setTask] = useState<(typeof tasks)[number]>("Baselines");
+  const embedding = task === "Embeddings";
   const vectors = useModelPreview(embeddingPreview, onPreview);
   const scores = useModelPreview(runBaselines, onPreview);
   const { issue, pending, clear } = embedding ? vectors : scores;
@@ -254,137 +243,105 @@ export default function GraphLearning({
         role="group"
         aria-label="Learning task"
       >
-        <button
-          type="button"
-          aria-pressed={!embedding}
-          onClick={() => {
-            if (embedding) {
-              clear();
-              setEmbedding(false);
-            }
-          }}
-        >
-          Baselines
-        </button>
-        <button
-          type="button"
-          aria-pressed={embedding}
-          onClick={() => {
-            if (!embedding) {
-              clear();
-              setEmbedding(true);
-            }
-          }}
-        >
-          Embeddings
-        </button>
-      </div>
-      <form
-        onChange={clear}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const fields = new FormData(event.currentTarget);
-          const source = {
-            dataset,
-            protocol,
-            seed: Number(fields.get("seed")),
-          };
-          if (embedding)
-            void vectors.run({
-              source,
-              dimensions: Number(fields.get("dimensions")),
-              clusters: Number(fields.get("clusters")),
-              p: Number(fields.get("p")),
-              q: Number(fields.get("q")),
-            });
-          else void scores.run(source);
-        }}
-      >
-        <div className="analytics-controls">
-          <label className="edit-field">
-            Dataset
-            <select
-              value={dataset}
-              onChange={(event) =>
-                setDataset(event.target.value as DatasetRequest["dataset"])
+        {tasks.map((item) => (
+          <button
+            type="button"
+            key={item}
+            aria-pressed={task === item}
+            onClick={() => {
+              if (task !== item) {
+                clear();
+                if (task === "Neural networks") onPreview(null);
+                setTask(item);
               }
-            >
-              {Object.entries(sources).map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="edit-field">
-            Split protocol
-            <select
-              value={protocol}
-              onChange={(event) =>
-                setProtocol(event.target.value as DatasetRequest["protocol"])
-              }
-            >
-              <option value="inductive">Inductive</option>
-              <option value="transductive">Transductive</option>
-            </select>
-          </label>
-          <label className="edit-field">
-            Split seed
-            <input
-              name="seed"
-              type="number"
-              min={0}
-              max={2147483647}
-              defaultValue={7}
-              required
-            />
-          </label>
-          {embedding && <EmbeddingFields />}
-          <button type="submit" className="primary" disabled={pending}>
-            {embedding ? "Compare embeddings" : "Compare baselines"}
+            }}
+          >
+            {item}
           </button>
-        </div>
-        {embedding ? (
-          <p>
-            {protocol === "inductive"
-              ? "Only training nodes are embedded."
-              : "All nodes are embedded."}{" "}
-            Neither method assigns coordinates to new nodes. Walks start eight
-            times per node. Lower p favors returns and lower q favors
-            exploration. The seed controls splitting, walks and clustering.
-          </p>
-        ) : (
-          <p>
-            {dataset === "iris" || dataset === "wine"
-              ? "Predict the " +
-                (dataset === "iris" ? "species" : "cultivar") +
-                " on a graph built from five nearest neighbors. Edges encode feature similarity."
-              : "Predict synthetic group labels. Links are more likely " +
-                (dataset === "clustered"
-                  ? "within groups."
-                  : "between groups.")}{" "}
-            {protocol === "inductive"
-              ? "Unseen nodes join training neighbors only at prediction time."
-              : "All nodes and links are visible during training. Held-out labels stay hidden from the models."}
-          </p>
-        )}
-      </form>
-      {!embedding && <PackageStatus />}
-      {issue && (
-        <p role="alert" className="graph-issue">
-          {issue}
-        </p>
-      )}
-      {scores.report && (
-        <BaselineResults report={scores.report} onUse={onUse} />
-      )}
-      {vectors.report && (
-        <EmbeddingResults
-          report={vectors.report.comparison}
-          theme={theme}
-          onUse={onUse}
-          onPreview={onPreview}
-        />
+        ))}
+      </div>
+      {task === "Neural networks" ? (
+        <Suspense fallback={<p role="status">Loading training tools…</p>}>
+          <TrainingPanel
+            onPreview={onPreview}
+            onUse={onUse}
+            source={source}
+            onChange={setSource}
+          />
+        </Suspense>
+      ) : (
+        <>
+          <form
+            onChange={clear}
+            onSubmit={(event) => {
+              event.preventDefault();
+              const fields = new FormData(event.currentTarget);
+              const source = {
+                dataset,
+                protocol,
+                seed: Number(fields.get("seed")),
+              };
+              if (embedding)
+                void vectors.run({
+                  source,
+                  dimensions: Number(fields.get("dimensions")),
+                  clusters: Number(fields.get("clusters")),
+                  p: Number(fields.get("p")),
+                  q: Number(fields.get("q")),
+                });
+              else void scores.run(source);
+            }}
+          >
+            <div className="analytics-controls">
+              <DatasetFields source={source} onChange={setSource} />
+              {embedding && <EmbeddingFields />}
+              <button type="submit" className="primary" disabled={pending}>
+                {embedding ? "Compare embeddings" : "Compare baselines"}
+              </button>
+            </div>
+            {embedding ? (
+              <p>
+                {protocol === "inductive"
+                  ? "Only training nodes are embedded."
+                  : "All nodes are embedded."}{" "}
+                Neither method assigns coordinates to new nodes. Walks start
+                eight times per node. Lower p favors returns and lower q favors
+                exploration. The seed controls splitting, walks and clustering.
+              </p>
+            ) : (
+              <p>
+                {dataset === "iris" || dataset === "wine"
+                  ? "Predict the " +
+                    (dataset === "iris" ? "species" : "cultivar") +
+                    " on a graph built from five nearest neighbors. Edges encode feature similarity."
+                  : "Predict synthetic group labels. Links are more likely " +
+                    (dataset === "clustered"
+                      ? "within groups."
+                      : "between groups.")}{" "}
+                {protocol === "inductive"
+                  ? "Unseen nodes join training neighbors only at prediction time."
+                  : "All nodes and links are visible during training. Held-out labels stay hidden from the models."}
+              </p>
+            )}
+          </form>
+          {!embedding && <PackageStatus />}
+          {issue && (
+            <p role="alert" className="graph-issue">
+              {issue}
+            </p>
+          )}
+          {scores.report && (
+            <BaselineResults report={scores.report} onUse={onUse} />
+          )}
+          {vectors.report && (
+            <EmbeddingResults
+              report={vectors.report.comparison}
+              theme={theme}
+              onUse={onUse}
+              onPreview={onPreview}
+            />
+          )}
+        </>
       )}
     </section>
   );

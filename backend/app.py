@@ -20,6 +20,7 @@ from backend.graph_io_api import router as graph_io_router
 from backend.graph_store import GraphNotFound, GraphStore, RevisionConflict
 from backend.layout_api import router as layout_router
 from backend.ml.api import router as ml_router
+from backend.ml.worker import TrainingWorker
 from backend.project_api import router as project_router
 from backend.project_store import SQLiteGraphStore, StorageError, default_database_path
 from backend.simulation_api import router as simulation_router
@@ -62,10 +63,15 @@ async def invalid_request(request: Request, error: Exception) -> Response:
 def create_app(database_path: Path | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        if database_path is None:
-            yield
+        projects = SQLiteGraphStore(database_path) if database_path else None
+        training = TrainingWorker(projects)
+        application.state.training = training
+        if projects is None:
+            try:
+                yield
+            finally:
+                training.stop()
             return
-        projects = SQLiteGraphStore(database_path)
         application.state.graph_store = projects
         runner = SimulationWorker(SimulationStore(projects))
         application.state.simulations = runner
@@ -73,6 +79,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         try:
             yield
         finally:
+            training.stop()
             runner.stop()
 
     application = FastAPI(
