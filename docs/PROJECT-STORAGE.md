@@ -22,4 +22,4 @@ SQLite applies schema migrations in a transaction. If a database fails the start
 
 ## Node classification
 
-Database migration 5 adds one slot for the latest completed [training report](NODE-CLASSIFICATION.md). The API replaces it in a transaction after the classifier exits successfully. It verifies the SHA-256 digest and validates the JSON on reload. The full database backup includes this slot. Saving a prediction graph separately preserves its attributes in the normal graph revision history.
+Database migration 5 adds one shared slot for the latest completed [node classification](NODE-CLASSIFICATION.md), [link prediction or graph classification](LINKS-AND-GRAPHS.md) report. The API replaces it in a transaction after the classifier exits successfully. It verifies the SHA-256 digest and validates the JSON on reload. The full database backup includes this slot. Saving a prediction graph separately preserves its attributes in the normal graph revision history.

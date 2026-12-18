@@ -6,12 +6,8 @@ from hashlib import sha256
 from threading import Lock, Thread, Timer
 from uuid import uuid4
 
-from backend.ml.training_types import (
-    Epoch,
-    TrainingJob,
-    TrainingReport,
-    TrainingRequest,
-)
+from backend.ml.jobs import JobRequest, TrainingJob, reports
+from backend.ml.training_types import Epoch
 from backend.project_store import SQLiteGraphStore, StorageError
 
 
@@ -57,7 +53,7 @@ class TrainingWorker:
                     raise StorageError("Invalid training report.") from error
             return self._current
 
-    def start(self, spec: TrainingRequest) -> TrainingJob:
+    def start(self, spec: JobRequest) -> TrainingJob:
         with self._lock:
             if self._stopping or self._process is not None:
                 raise Busy(
@@ -126,7 +122,7 @@ class TrainingWorker:
                             if self._process is process:
                                 self._current = job
                     elif kind == b"result":
-                        report = TrainingReport.model_validate_json(payload)
+                        report = reports.validate_json(payload)
                     elif kind == b"error":
                         issue = payload.decode().strip()
             if process.wait() != 0:

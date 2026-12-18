@@ -904,6 +904,45 @@
         "title": "BundleRevision",
         "type": "object"
       },
+      "Candidate": {
+        "additionalProperties": false,
+        "properties": {
+          "common": {
+            "title": "Common",
+            "type": "integer"
+          },
+          "jaccard": {
+            "title": "Jaccard",
+            "type": "number"
+          },
+          "present": {
+            "title": "Present",
+            "type": "boolean"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "present",
+          "score",
+          "common",
+          "jaccard"
+        ],
+        "title": "Candidate",
+        "type": "object"
+      },
       "CapacityCase": {
         "additionalProperties": false,
         "properties": {
@@ -3529,6 +3568,13 @@
         "title": "Graph",
         "type": "object"
       },
+      "GraphClass": {
+        "enum": [
+          "hub",
+          "matching"
+        ],
+        "type": "string"
+      },
       "GraphFile": {
         "additionalProperties": false,
         "properties": {
@@ -3594,6 +3640,35 @@
           "graph"
         ],
         "title": "GraphRevision",
+        "type": "object"
+      },
+      "GraphScores": {
+        "additionalProperties": false,
+        "properties": {
+          "degree": {
+            "$ref": "#/components/schemas/ClassificationScore"
+          },
+          "majority": {
+            "$ref": "#/components/schemas/ClassificationScore"
+          },
+          "pooled": {
+            "$ref": "#/components/schemas/ClassificationScore"
+          },
+          "predictions": {
+            "items": {
+              "$ref": "#/components/schemas/Prediction"
+            },
+            "title": "Predictions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pooled",
+          "majority",
+          "degree",
+          "predictions"
+        ],
+        "title": "GraphScores",
         "type": "object"
       },
       "GraphSettings-Input": {
@@ -4312,6 +4387,26 @@
         "title": "Intervention",
         "type": "object"
       },
+      "JobRequest": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/TrainingRequest-Output"
+          },
+          {
+            "$ref": "#/components/schemas/TaskRequest"
+          }
+        ]
+      },
+      "JobResult": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/TrainingReport"
+          },
+          {
+            "$ref": "#/components/schemas/TaskReport"
+          }
+        ]
+      },
       "LayoutPreviewRequest": {
         "additionalProperties": false,
         "description": "Graph and deterministic method selection for an unsaved layout preview.",
@@ -4381,6 +4476,81 @@
           "positions"
         ],
         "title": "LayoutPreviewResponse",
+        "type": "object"
+      },
+      "LinkReport": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "method": {
+            "const": "gcn-autoencoder-1",
+            "default": "gcn-autoencoder-1",
+            "title": "Method",
+            "type": "string"
+          },
+          "test": {
+            "$ref": "#/components/schemas/LinkScores"
+          },
+          "training_negatives": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Training Negatives",
+            "type": "array"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/LinkScores"
+          }
+        },
+        "required": [
+          "method",
+          "graph",
+          "validation",
+          "test",
+          "training_negatives"
+        ],
+        "title": "LinkReport",
+        "type": "object"
+      },
+      "LinkScores": {
+        "additionalProperties": false,
+        "properties": {
+          "autoencoder": {
+            "$ref": "#/components/schemas/Ranking"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "common": {
+            "$ref": "#/components/schemas/Ranking"
+          },
+          "jaccard": {
+            "$ref": "#/components/schemas/Ranking"
+          }
+        },
+        "required": [
+          "autoencoder",
+          "common",
+          "jaccard",
+          "candidates"
+        ],
+        "title": "LinkScores",
         "type": "object"
       },
       "MLPackages": {
@@ -4732,6 +4902,38 @@
         "title": "PlannedRun",
         "type": "object"
       },
+      "PooledReport": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "const": "pooled-gcn-1",
+            "default": "pooled-gcn-1",
+            "title": "Method",
+            "type": "string"
+          },
+          "test": {
+            "$ref": "#/components/schemas/GraphScores"
+          },
+          "training_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Training Ids",
+            "type": "array"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/GraphScores"
+          }
+        },
+        "required": [
+          "method",
+          "training_ids",
+          "validation",
+          "test"
+        ],
+        "title": "PooledReport",
+        "type": "object"
+      },
       "PopulationSample": {
         "additionalProperties": false,
         "properties": {
@@ -4851,6 +5053,32 @@
           "method"
         ],
         "title": "PredatorReport",
+        "type": "object"
+      },
+      "Prediction": {
+        "additionalProperties": false,
+        "properties": {
+          "actual": {
+            "$ref": "#/components/schemas/GraphClass"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "predicted": {
+            "$ref": "#/components/schemas/GraphClass"
+          }
+        },
+        "required": [
+          "graph",
+          "actual",
+          "predicted",
+          "confidence"
+        ],
+        "title": "Prediction",
         "type": "object"
       },
       "PreviewGraphFile": {
@@ -5061,6 +5289,25 @@
           "edges"
         ],
         "title": "ProjectedBridge",
+        "type": "object"
+      },
+      "Ranking": {
+        "additionalProperties": false,
+        "properties": {
+          "auc": {
+            "title": "Auc",
+            "type": "number"
+          },
+          "average_precision": {
+            "title": "Average Precision",
+            "type": "number"
+          }
+        },
+        "required": [
+          "auc",
+          "average_precision"
+        ],
+        "title": "Ranking",
         "type": "object"
       },
       "RemovalQuery": {
@@ -6100,6 +6347,126 @@
         "title": "StructureRequest",
         "type": "object"
       },
+      "TaskReport": {
+        "additionalProperties": false,
+        "properties": {
+          "best_epoch": {
+            "title": "Best Epoch",
+            "type": "integer"
+          },
+          "checkpoint": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Weight"
+            },
+            "title": "Checkpoint",
+            "type": "object"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/Epoch"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "input_sha256": {
+            "title": "Input Sha256",
+            "type": "string"
+          },
+          "networkx_version": {
+            "title": "Networkx Version",
+            "type": "string"
+          },
+          "packages": {
+            "$ref": "#/components/schemas/MLPackages"
+          },
+          "python_version": {
+            "title": "Python Version",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/TaskRequest"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkReport"
+              },
+              {
+                "$ref": "#/components/schemas/PooledReport"
+              }
+            ],
+            "title": "Result"
+          }
+        },
+        "required": [
+          "request",
+          "input_sha256",
+          "history",
+          "best_epoch",
+          "checkpoint",
+          "result",
+          "packages",
+          "python_version",
+          "networkx_version"
+        ],
+        "title": "TaskReport",
+        "type": "object"
+      },
+      "TaskRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset": {
+            "anyOf": [
+              {
+                "enum": [
+                  "clustered",
+                  "cross_group"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset"
+          },
+          "epochs": {
+            "maximum": 150.0,
+            "minimum": 1.0,
+            "title": "Epochs",
+            "type": "integer"
+          },
+          "model": {
+            "enum": [
+              "autoencoder",
+              "graph_classifier"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "split_seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Split Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "split_seed",
+          "seed",
+          "epochs"
+        ],
+        "title": "TaskRequest",
+        "type": "object"
+      },
       "TokenWalkSettings-Input": {
         "additionalProperties": false,
         "properties": {
@@ -6304,7 +6671,7 @@
           "report": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/TrainingReport"
+                "$ref": "#/components/schemas/JobResult"
               },
               {
                 "type": "null"
@@ -6312,7 +6679,7 @@
             ]
           },
           "request": {
-            "$ref": "#/components/schemas/TrainingRequest-Output"
+            "$ref": "#/components/schemas/JobRequest"
           },
           "status": {
             "enum": [
@@ -8814,7 +9181,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TrainingRequest-Input"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TrainingRequest-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TaskRequest"
+                  }
+                ],
+                "title": "Body"
               }
             }
           },

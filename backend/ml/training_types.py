@@ -49,12 +49,3 @@ class TrainingReport(GraphModel):
     packages: MLPackages
     python_version: str
     numpy_version: str
-
-
-class TrainingJob(GraphModel):
-    id: str
-    request: TrainingRequest
-    status: Literal["running", "completed", "cancelled", "failed"]
-    latest: Epoch | None = None
-    issue: str | None = None
-    report: TrainingReport | None = None

@@ -1,7 +1,7 @@
 import type {
   BaselineReport,
   TrainingJob,
-  TrainingRequestInput,
+  StartTrainingData,
   EmbeddingReport,
   EmbeddingRequest,
   DatasetRequest,
@@ -474,7 +474,7 @@ const trainingURL = "/api/ml/training";
 export function currentTraining(signal: AbortSignal) {
   return request<TrainingJob | null>(trainingURL, { signal });
 }
-export function startTraining(body: TrainingRequestInput) {
+export function startTraining(body: StartTrainingData["body"]) {
   return request<TrainingJob>(trainingURL, jsonOptions("POST", body));
 }
 export function cancelTraining(id: string) {

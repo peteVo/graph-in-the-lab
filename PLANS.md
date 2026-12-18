@@ -110,11 +110,11 @@ Gate: CPU smoke tests, deterministic splits, no train/test leakage, graceful mis
 Depends: M23. Spectral embeddings, random-walk embeddings (e.g. node2vec), dimensionality reduction, embedding visualization, clustering comparison and export.
 Gate: known structural fixture, reproducibility, honest metrics and out-of-sample limitations.
 
-### M25 — GNN node classification (IN PROGRESS)
+### M25 — GNN node classification (DONE)
 Depends: M23. GCN, GraphSAGE and optional GAT; train/validation/test workflow, hyperparameters, loss curves, metrics, confusion matrix, node predictions, checkpoints, CPU defaults and optional GPU.
 Gate: tiny seeded training fixture, baseline comparison, held-out metrics and cancellation; no claim that accuracy proves scientific validity.
 
-### M26 — Link prediction, graph classification and autoencoders (TODO)
+### M26 — Link prediction, graph classification and autoencoders (IN PROGRESS)
 Depends: M24,M25. Common-neighbor/other baselines, GNN link predictor, graph-level classification, graph autoencoders, negative sampling, ranking metrics and visual prediction confidence.
 Gate: held-out edges excluded from training message passing when protocol requires, graph-level disjoint splits, reproducible metrics.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M24 are done. M25 is in progress. M26–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M25 are done. M26 is in progress. M27–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

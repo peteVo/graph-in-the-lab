@@ -3,7 +3,11 @@ import type { TrainingReport } from "@graph-in-the-lab/contracts";
 import { download } from "./api";
 import { names } from "./DatasetFields";
 
-function LossCurve({ report }: { report: TrainingReport }) {
+export function LossCurve({
+  report,
+}: {
+  report: Pick<TrainingReport, "history" | "best_epoch">;
+}) {
   const { history, best_epoch } = report;
   const limit = Math.max(
     0.001,
@@ -87,6 +91,41 @@ function LossCurve({ report }: { report: TrainingReport }) {
         {selected.validation.toFixed(4)} (dashed)
       </p>
     </div>
+  );
+}
+
+export function LossHistory({
+  report,
+}: {
+  report: Pick<TrainingReport, "history" | "best_epoch">;
+}) {
+  return (
+    <details className="run-details">
+      <summary>Inspect loss history</summary>
+      <div className="structure-scroll">
+        <table aria-label="Loss history">
+          <thead>
+            <tr>
+              <th>Epoch</th>
+              <th>Train</th>
+              <th>Validation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.history.map((r) => (
+              <tr key={r.epoch}>
+                <th scope="row">
+                  {r.epoch}
+                  {r.epoch === report.best_epoch ? " (selected)" : ""}
+                </th>
+                <td>{r.train.toFixed(6)}</td>
+                <td>{r.validation.toFixed(6)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }
 
@@ -226,32 +265,7 @@ export default function TrainingResults({
           </table>
         </div>
       </details>
-      <details className="run-details">
-        <summary>Inspect loss history</summary>
-        <div className="structure-scroll">
-          <table aria-label="Loss history">
-            <thead>
-              <tr>
-                <th>Epoch</th>
-                <th>Train</th>
-                <th>Validation</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.history.map((r) => (
-                <tr key={r.epoch}>
-                  <th scope="row">
-                    {r.epoch}
-                    {r.epoch === report.best_epoch ? " (selected)" : ""}
-                  </th>
-                  <td>{r.train.toFixed(6)}</td>
-                  <td>{r.validation.toFixed(6)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+      <LossHistory report={report} />
       <p className="inspector-hint">
         {graph.attributes.credit} · {graph.attributes.license}. The lowest
         validation loss selects the checkpoint. JSON includes its numeric

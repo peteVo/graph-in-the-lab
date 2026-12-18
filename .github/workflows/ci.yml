@@ -91,7 +91,7 @@ jobs:
         run: |
           python -m pip install uv==0.13.12
           uv run --locked --extra ml python -m scripts.verify_ml
-          uv run --locked --extra ml pytest tests/test_training.py
+          uv run --locked --extra ml pytest tests/test_training.py tests/test_task_training.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: .node-version

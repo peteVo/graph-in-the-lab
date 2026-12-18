@@ -1862,3 +1862,21 @@ th[aria-sort="descending"] .table-sort::after {
   background: var(--accent-soft);
   font-weight: 650;
 }
+
+.model-score {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-variant-numeric: tabular-nums;
+}
+.model-score meter {
+  width: clamp(4rem, 12vw, 10rem);
+}
+.graph-learning .task-cases {
+  max-height: 17rem;
+}
+.graph-learning .task-cases thead {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}

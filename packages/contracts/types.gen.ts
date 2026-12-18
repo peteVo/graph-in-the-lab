@@ -467,6 +467,36 @@ export type BundleRevisionOutput = {
 };
 
 /**
+ * Candidate
+ */
+export type Candidate = {
+    /**
+     * Common
+     */
+    common: number;
+    /**
+     * Jaccard
+     */
+    jaccard: number;
+    /**
+     * Present
+     */
+    present: boolean;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Target
+     */
+    target: string;
+};
+
+/**
  * CapacityCase
  */
 export type CapacityCase = {
@@ -1737,6 +1767,8 @@ export type GraphOutput = {
     settings: GraphSettingsOutput;
 };
 
+export type GraphClass = 'hub' | 'matching';
+
 /**
  * GraphFile
  */
@@ -1772,6 +1804,19 @@ export type GraphRevision = {
      * Revision
      */
     revision: number;
+};
+
+/**
+ * GraphScores
+ */
+export type GraphScores = {
+    degree: ClassificationScore;
+    majority: ClassificationScore;
+    pooled: ClassificationScore;
+    /**
+     * Predictions
+     */
+    predictions: Array<Prediction>;
 };
 
 /**
@@ -2172,6 +2217,10 @@ export type InterventionOutput = {
     strategy: 'random' | 'degree';
 };
 
+export type JobRequest = TrainingRequestOutput | TaskRequest;
+
+export type JobResult = TrainingReport | TaskReport;
+
 /**
  * LayoutPreviewRequest
  *
@@ -2209,6 +2258,39 @@ export type LayoutPreviewResponse = {
      * Seed
      */
     seed: number;
+};
+
+/**
+ * LinkReport
+ */
+export type LinkReport = {
+    graph: GraphOutput;
+    /**
+     * Method
+     */
+    method: 'gcn-autoencoder-1';
+    test: LinkScores;
+    /**
+     * Training Negatives
+     */
+    training_negatives: Array<[
+        string,
+        string
+    ]>;
+    validation: LinkScores;
+};
+
+/**
+ * LinkScores
+ */
+export type LinkScores = {
+    autoencoder: Ranking;
+    /**
+     * Candidates
+     */
+    candidates: Array<Candidate>;
+    common: Ranking;
+    jaccard: Ranking;
 };
 
 /**
@@ -2374,6 +2456,22 @@ export type PlannedRun = {
 };
 
 /**
+ * PooledReport
+ */
+export type PooledReport = {
+    /**
+     * Method
+     */
+    method: 'pooled-gcn-1';
+    test: GraphScores;
+    /**
+     * Training Ids
+     */
+    training_ids: Array<string>;
+    validation: GraphScores;
+};
+
+/**
  * PopulationSample
  */
 export type PopulationSample = {
@@ -2453,6 +2551,19 @@ export type PredatorReport = {
      * Samples
      */
     samples: Array<PopulationSample>;
+};
+
+/**
+ * Prediction
+ */
+export type Prediction = {
+    actual: GraphClass;
+    /**
+     * Confidence
+     */
+    confidence: number;
+    graph: GraphOutput;
+    predicted: GraphClass;
 };
 
 /**
@@ -2576,6 +2687,20 @@ export type ProjectedBridge = {
      * Target
      */
     target: string;
+};
+
+/**
+ * Ranking
+ */
+export type Ranking = {
+    /**
+     * Auc
+     */
+    auc: number;
+    /**
+     * Average Precision
+     */
+    average_precision: number;
 };
 
 /**
@@ -3113,6 +3238,70 @@ export type StructureRequest = {
 };
 
 /**
+ * TaskReport
+ */
+export type TaskReport = {
+    /**
+     * Best Epoch
+     */
+    best_epoch: number;
+    /**
+     * Checkpoint
+     */
+    checkpoint: {
+        [key: string]: Weight;
+    };
+    /**
+     * History
+     */
+    history: Array<Epoch>;
+    /**
+     * Input Sha256
+     */
+    input_sha256: string;
+    /**
+     * Networkx Version
+     */
+    networkx_version: string;
+    packages: MlPackages;
+    /**
+     * Python Version
+     */
+    python_version: string;
+    request: TaskRequest;
+    /**
+     * Result
+     */
+    result: LinkReport | PooledReport;
+};
+
+/**
+ * TaskRequest
+ */
+export type TaskRequest = {
+    /**
+     * Dataset
+     */
+    dataset: 'clustered' | 'cross_group' | null;
+    /**
+     * Epochs
+     */
+    epochs: number;
+    /**
+     * Model
+     */
+    model: 'autoencoder' | 'graph_classifier';
+    /**
+     * Seed
+     */
+    seed: number;
+    /**
+     * Split Seed
+     */
+    split_seed: number;
+};
+
+/**
  * TokenWalkSettings
  */
 export type TokenWalkSettingsInput = {
@@ -3213,8 +3402,8 @@ export type TrainingJob = {
      */
     issue: string | null;
     latest: Epoch | null;
-    report: TrainingReport | null;
-    request: TrainingRequestOutput;
+    report: JobResult | null;
+    request: JobRequest;
     /**
      * Status
      */
@@ -4574,7 +4763,10 @@ export type GetTrainingResponses = {
 export type GetTrainingResponse = GetTrainingResponses[keyof GetTrainingResponses];
 
 export type StartTrainingData = {
-    body: TrainingRequestInput;
+    /**
+     * Body
+     */
+    body: TrainingRequestInput | TaskRequest;
     path?: never;
     query?: never;
     url: '/api/ml/training';

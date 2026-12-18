@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from backend.ml.baselines import BaselineReport, baselines
 from backend.ml.datasets import DatasetRequest
 from backend.ml.embeddings import EmbeddingReport, EmbeddingRequest, embed
+from backend.ml.jobs import JobRequest, TrainingJob
 from backend.ml.tensors import MLPackages, packages
-from backend.ml.training_types import TrainingJob, TrainingRequest
 from backend.ml.worker import Busy, TrainingWorker
 
 router = APIRouter(prefix="/api/ml", tags=["graph learning"])
@@ -54,7 +54,7 @@ def current(worker: Worker) -> TrainingJob | None:
 @router.post(
     "/training", operation_id="startTraining", status_code=202, max_body_size=2048
 )
-def start(body: TrainingRequest, worker: Worker) -> TrainingJob:
+def start(body: JobRequest, worker: Worker) -> TrainingJob:
     installed = packages()
     if not installed.torch or not installed.pyg:
         raise HTTPException(
