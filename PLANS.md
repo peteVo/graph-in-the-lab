@@ -114,15 +114,15 @@ Gate: known structural fixture, reproducibility, honest metrics and out-of-sampl
 Depends: M23. GCN, GraphSAGE and optional GAT; train/validation/test workflow, hyperparameters, loss curves, metrics, confusion matrix, node predictions, checkpoints, CPU defaults and optional GPU.
 Gate: tiny seeded training fixture, baseline comparison, held-out metrics and cancellation; no claim that accuracy proves scientific validity.
 
-### M26 — Link prediction, graph classification and autoencoders (IN PROGRESS)
+### M26 — Link prediction, graph classification and autoencoders (DONE)
 Depends: M24,M25. Common-neighbor/other baselines, GNN link predictor, graph-level classification, graph autoencoders, negative sampling, ranking metrics and visual prediction confidence.
 Gate: held-out edges excluded from training message passing when protocol requires, graph-level disjoint splits, reproducible metrics.
 
-### M27 — Reinforcement learning on graphs (IN PROGRESS)
+### M27 — Reinforcement learning on graphs (DONE)
 Depends: M11,M23. Small graph-based environments for navigation, resource allocation or network intervention; explicit state/action/reward, random/heuristic baselines, bounded training, reward and evaluation visualization.
 Gate: validated toy environment transitions/rewards, seed-separated evaluation, no claims beyond simulation.
 
-### M28 — Causal graph learning (TODO)
+### M28 — Causal graph learning (IN PROGRESS)
 Depends: M08,M23. DAG editor, d-separation, synthetic structural causal models, observational/interventional simulation, basic discovery methods (PC on suitable data), uncertainty and assumptions, compare learned vs known synthetic graphs.
 Gate: known DAG independence/intervention fixtures, report equivalence classes/latent-confounding limitations; never interpret ordinary graph associations as causality.
 
@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M25 are done. M26 awaits cross-platform verification. M27 is in progress. M28–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M27 are done. M28 awaits cross-platform verification. M29–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

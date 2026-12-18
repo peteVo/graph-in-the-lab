@@ -451,6 +451,30 @@
         "title": "AnalyticsRequest",
         "type": "object"
       },
+      "Arrow": {
+        "additionalProperties": false,
+        "properties": {
+          "coefficient": {
+            "maximum": 2.0,
+            "minimum": -2.0,
+            "title": "Coefficient",
+            "type": "number"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Variable"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Variable"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "coefficient"
+        ],
+        "title": "Arrow",
+        "type": "object"
+      },
       "Attractor": {
         "additionalProperties": false,
         "properties": {
@@ -1062,6 +1086,219 @@
           "adjusted_p"
         ],
         "title": "CategoryTest",
+        "type": "object"
+      },
+      "CausalPair": {
+        "additionalProperties": false,
+        "properties": {
+          "actual": {
+            "enum": [
+              "forward",
+              "backward",
+              "absent"
+            ],
+            "title": "Actual",
+            "type": "string"
+          },
+          "estimated": {
+            "enum": [
+              "forward",
+              "backward",
+              "absent",
+              "reversible",
+              "unresolved"
+            ],
+            "title": "Estimated",
+            "type": "string"
+          },
+          "left": {
+            "title": "Left",
+            "type": "string"
+          },
+          "retained": {
+            "title": "Retained",
+            "type": "integer"
+          },
+          "right": {
+            "title": "Right",
+            "type": "string"
+          }
+        },
+        "required": [
+          "left",
+          "right",
+          "actual",
+          "estimated",
+          "retained"
+        ],
+        "title": "CausalPair",
+        "type": "object"
+      },
+      "CausalReport": {
+        "additionalProperties": false,
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/SeparationTest"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equivalent_dags": {
+            "title": "Equivalent Dags",
+            "type": "integer"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "graph_sha256": {
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "interventions": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Interventions",
+            "type": "array"
+          },
+          "networkx_version": {
+            "title": "Networkx Version",
+            "type": "string"
+          },
+          "numpy_version": {
+            "title": "Numpy Version",
+            "type": "string"
+          },
+          "observations": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/CausalPair"
+            },
+            "title": "Pairs",
+            "type": "array"
+          },
+          "python_version": {
+            "title": "Python Version",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/CausalRequest"
+          },
+          "separated": {
+            "title": "Separated",
+            "type": "boolean"
+          },
+          "summaries": {
+            "items": {
+              "$ref": "#/components/schemas/InterventionSummary"
+            },
+            "title": "Summaries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "graph",
+          "graph_sha256",
+          "request",
+          "separated",
+          "equivalent_dags",
+          "pairs",
+          "checks",
+          "summaries",
+          "observations",
+          "interventions",
+          "python_version",
+          "numpy_version",
+          "networkx_version"
+        ],
+        "title": "CausalReport",
+        "type": "object"
+      },
+      "CausalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "alpha": {
+            "maximum": 0.1,
+            "minimum": 0.001,
+            "title": "Alpha",
+            "type": "number"
+          },
+          "arrows": {
+            "items": {
+              "$ref": "#/components/schemas/Arrow"
+            },
+            "maxItems": 10,
+            "title": "Arrows",
+            "type": "array"
+          },
+          "count": {
+            "maximum": 5.0,
+            "minimum": 3.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "given": {
+            "items": {
+              "$ref": "#/components/schemas/Variable"
+            },
+            "maxItems": 3,
+            "title": "Given",
+            "type": "array"
+          },
+          "intervene": {
+            "$ref": "#/components/schemas/Variable"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Variable"
+          },
+          "right": {
+            "$ref": "#/components/schemas/Variable"
+          },
+          "samples": {
+            "maximum": 2000.0,
+            "minimum": 100.0,
+            "title": "Samples",
+            "type": "integer"
+          },
+          "seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "value": {
+            "maximum": 5.0,
+            "minimum": -5.0,
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "count",
+          "arrows",
+          "left",
+          "right",
+          "given",
+          "intervene",
+          "value",
+          "samples",
+          "seed",
+          "alpha"
+        ],
+        "title": "CausalRequest",
         "type": "object"
       },
       "Cell": {
@@ -4426,6 +4663,35 @@
         "title": "Intervention",
         "type": "object"
       },
+      "InterventionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "intervened": {
+            "title": "Intervened",
+            "type": "number"
+          },
+          "model_shift": {
+            "title": "Model Shift",
+            "type": "number"
+          },
+          "observed": {
+            "title": "Observed",
+            "type": "number"
+          },
+          "variable": {
+            "title": "Variable",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable",
+          "observed",
+          "intervened",
+          "model_shift"
+        ],
+        "title": "InterventionSummary",
+        "type": "object"
+      },
       "JobRequest": {
         "anyOf": [
           {
@@ -5849,6 +6115,43 @@
           "state"
         ],
         "title": "SavedView",
+        "type": "object"
+      },
+      "SeparationTest": {
+        "additionalProperties": false,
+        "properties": {
+          "correlation": {
+            "title": "Correlation",
+            "type": "number"
+          },
+          "given": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Given",
+            "type": "array"
+          },
+          "left": {
+            "title": "Left",
+            "type": "string"
+          },
+          "p_value": {
+            "title": "P Value",
+            "type": "number"
+          },
+          "right": {
+            "title": "Right",
+            "type": "string"
+          }
+        },
+        "required": [
+          "left",
+          "right",
+          "given",
+          "correlation",
+          "p_value"
+        ],
+        "title": "SeparationTest",
         "type": "object"
       },
       "SimulationEvent": {
@@ -7370,6 +7673,16 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "Variable": {
+        "enum": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "type": "string"
       },
       "ViewScope": {
         "additionalProperties": false,
@@ -9322,6 +9635,47 @@
           }
         },
         "summary": "Compare",
+        "tags": [
+          "graph learning"
+        ]
+      }
+    },
+    "/api/ml/causal": {
+      "post": {
+        "operationId": "studyCausalGraph",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CausalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CausalReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Causal",
         "tags": [
           "graph learning"
         ]

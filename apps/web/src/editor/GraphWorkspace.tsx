@@ -89,7 +89,8 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         {
           ...initialExploration,
           color:
-            preview.attributes.model === "navigation-1"
+            preview.attributes.model === "navigation-1" ||
+            preview.attributes.model === "linear-scm-1"
               ? "role"
               : preview.attributes.embedding
                 ? "cluster"

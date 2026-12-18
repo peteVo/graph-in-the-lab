@@ -224,6 +224,18 @@ export type AnalyticsRequest = {
 };
 
 /**
+ * Arrow
+ */
+export type Arrow = {
+    /**
+     * Coefficient
+     */
+    coefficient: number;
+    source: Variable;
+    target: Variable;
+};
+
+/**
  * Attractor
  */
 export type Attractor = {
@@ -579,6 +591,121 @@ export type CategoryTest = {
      * Size
      */
     size: number;
+};
+
+/**
+ * CausalPair
+ */
+export type CausalPair = {
+    /**
+     * Actual
+     */
+    actual: 'forward' | 'backward' | 'absent';
+    /**
+     * Estimated
+     */
+    estimated: 'forward' | 'backward' | 'absent' | 'reversible' | 'unresolved';
+    /**
+     * Left
+     */
+    left: string;
+    /**
+     * Retained
+     */
+    retained: number;
+    /**
+     * Right
+     */
+    right: string;
+};
+
+/**
+ * CausalReport
+ */
+export type CausalReport = {
+    /**
+     * Checks
+     */
+    checks: Array<SeparationTest>;
+    /**
+     * Equivalent Dags
+     */
+    equivalent_dags: number;
+    graph: GraphOutput;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Interventions
+     */
+    interventions: Array<Array<number>>;
+    /**
+     * Networkx Version
+     */
+    networkx_version: string;
+    /**
+     * Numpy Version
+     */
+    numpy_version: string;
+    /**
+     * Observations
+     */
+    observations: Array<Array<number>>;
+    /**
+     * Pairs
+     */
+    pairs: Array<CausalPair>;
+    /**
+     * Python Version
+     */
+    python_version: string;
+    request: CausalRequest;
+    /**
+     * Separated
+     */
+    separated: boolean;
+    /**
+     * Summaries
+     */
+    summaries: Array<InterventionSummary>;
+};
+
+/**
+ * CausalRequest
+ */
+export type CausalRequest = {
+    /**
+     * Alpha
+     */
+    alpha: number;
+    /**
+     * Arrows
+     */
+    arrows: Array<Arrow>;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Given
+     */
+    given: Array<Variable>;
+    intervene: Variable;
+    left: Variable;
+    right: Variable;
+    /**
+     * Samples
+     */
+    samples: number;
+    /**
+     * Seed
+     */
+    seed: number;
+    /**
+     * Value
+     */
+    value: number;
 };
 
 /**
@@ -2247,6 +2374,28 @@ export type InterventionOutput = {
     strategy: 'random' | 'degree';
 };
 
+/**
+ * InterventionSummary
+ */
+export type InterventionSummary = {
+    /**
+     * Intervened
+     */
+    intervened: number;
+    /**
+     * Model Shift
+     */
+    model_shift: number;
+    /**
+     * Observed
+     */
+    observed: number;
+    /**
+     * Variable
+     */
+    variable: string;
+};
+
 export type JobRequest = TrainingRequestOutput | TaskRequest;
 
 export type JobResult = TrainingReport | TaskReport;
@@ -3003,6 +3152,32 @@ export type SavedViewOutput = {
      */
     name: string;
     state: ViewStateOutput;
+};
+
+/**
+ * SeparationTest
+ */
+export type SeparationTest = {
+    /**
+     * Correlation
+     */
+    correlation: number;
+    /**
+     * Given
+     */
+    given: Array<string>;
+    /**
+     * Left
+     */
+    left: string;
+    /**
+     * P Value
+     */
+    p_value: number;
+    /**
+     * Right
+     */
+    right: string;
 };
 
 /**
@@ -3787,6 +3962,8 @@ export type ValidationError = {
      */
     type: string;
 };
+
+export type Variable = 'A' | 'B' | 'C' | 'D' | 'E';
 
 /**
  * ViewScope
@@ -4855,6 +5032,31 @@ export type RunBaselinesResponses = {
 };
 
 export type RunBaselinesResponse = RunBaselinesResponses[keyof RunBaselinesResponses];
+
+export type StudyCausalGraphData = {
+    body: CausalRequest;
+    path?: never;
+    query?: never;
+    url: '/api/ml/causal';
+};
+
+export type StudyCausalGraphErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StudyCausalGraphError = StudyCausalGraphErrors[keyof StudyCausalGraphErrors];
+
+export type StudyCausalGraphResponses = {
+    /**
+     * Successful Response
+     */
+    200: CausalReport;
+};
+
+export type StudyCausalGraphResponse = StudyCausalGraphResponses[keyof StudyCausalGraphResponses];
 
 export type CompareEmbeddingsData = {
     body: EmbeddingRequest;

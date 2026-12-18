@@ -1134,6 +1134,8 @@ button.danger:hover {
   min-width: 0;
 }
 
+.causal-editor td input,
+.causal-editor td select,
 .edit-field input,
 .edit-field select,
 .edit-field textarea {
@@ -1883,4 +1885,42 @@ th[aria-sort="descending"] .table-sort::after {
 .graph-learning tr[aria-current="step"] {
   background: var(--accent-soft);
   font-weight: 650;
+}
+.causal-diagram {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  margin: auto;
+}
+.causal-editor input,
+.causal-editor select {
+  max-width: 7rem;
+}
+.causal-editor .edit-field {
+  display: flex;
+  align-items: center;
+}
+.causal-given {
+  border: 1px solid var(--control-line);
+  border-radius: 0.35rem;
+  display: flex;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0 0.4rem 0.3rem;
+}
+.causal-given label {
+  display: flex;
+  align-items: center;
+  gap: 0.18rem;
+}
+.causal-comparison {
+  margin-top: 1rem;
+}
+.causal-editor td input:disabled {
+  color: var(--secondary);
+  background: var(--panel);
+  border-color: var(--line);
+}
+.causal-editor td select {
+  min-width: 5rem;
 }

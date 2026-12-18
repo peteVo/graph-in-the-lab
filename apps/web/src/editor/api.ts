@@ -1,5 +1,7 @@
 import type {
   BaselineReport,
+  CausalReport,
+  CausalRequest,
   NavigationReport,
   NavigationRequest,
   TrainingJob,
@@ -487,6 +489,13 @@ export function cancelTraining(id: string) {
 
 export function learnNavigation(body: NavigationRequest, signal: AbortSignal) {
   return request<NavigationReport>("/api/ml/navigation", {
+    ...jsonOptions("POST", body),
+    signal,
+  });
+}
+
+export function studyCausalGraph(body: CausalRequest, signal: AbortSignal) {
+  return request<CausalReport>("/api/ml/causal", {
     ...jsonOptions("POST", body),
     signal,
   });

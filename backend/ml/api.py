@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from backend.ml.baselines import BaselineReport, baselines
+from backend.ml.causal import CausalReport, CausalRequest, analyze
 from backend.ml.datasets import DatasetRequest
 from backend.ml.embeddings import EmbeddingReport, EmbeddingRequest, embed
 from backend.ml.jobs import JobRequest, TrainingJob
@@ -80,3 +81,8 @@ def cancel(job_id: UUID, worker: Worker) -> TrainingJob:
 @router.post("/navigation", operation_id="learnNavigation", max_body_size=2048)
 def navigation(body: NavigationRequest) -> NavigationReport:
     return navigate(body)
+
+
+@router.post("/causal", operation_id="studyCausalGraph", max_body_size=8192)
+def causal(body: CausalRequest) -> CausalReport:
+    return analyze(body)

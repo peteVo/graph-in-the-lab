@@ -17,11 +17,13 @@ import { type ModelPanelProps, useModelPreview } from "./useModelPreview";
 import DatasetFields, { names, initialSource } from "./DatasetFields";
 const TrainingPanel = lazy(() => import("./TrainingPanel"));
 const NavigationPanel = lazy(() => import("./NavigationPanel"));
+const CausalPanel = lazy(() => import("./CausalPanel"));
 const tasks = [
   "Baselines",
   "Embeddings",
   "Neural networks",
   "Navigation",
+  "Causal graphs",
 ] as const;
 function PackageStatus() {
   const [info, setInfo] = useState<MlPackages | null>(null);
@@ -257,7 +259,7 @@ export default function GraphLearning({
             onClick={() => {
               if (task !== item) {
                 clear();
-                if (task === "Neural networks" || task === "Navigation")
+                if (task !== "Baselines" && task !== "Embeddings")
                   onPreview(null);
                 setTask(item);
               }
@@ -267,7 +269,11 @@ export default function GraphLearning({
           </button>
         ))}
       </div>
-      {task === "Navigation" ? (
+      {task === "Causal graphs" ? (
+        <Suspense fallback={<p role="status">Loading causal graphs…</p>}>
+          <CausalPanel onUse={onUse} onPreview={onPreview} />
+        </Suspense>
+      ) : task === "Navigation" ? (
         <Suspense fallback={<p role="status">Loading navigation…</p>}>
           <NavigationPanel onUse={onUse} onPreview={onPreview} />
         </Suspense>

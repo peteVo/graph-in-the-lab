@@ -64,6 +64,8 @@ Use **Graph ML** to [compare three baselines with reproducible inductive or tran
 
 In **Graph ML → Navigation**, [train a route policy](docs/NAVIGATION.md), compare it with random and shortest-path choices, and replay successes and failures. This exercise runs without optional ML packages.
 
+In **Graph ML → Causal graphs**, [edit a synthetic causal model](docs/CAUSAL-GRAPHS.md), check d-separation, simulate a hard intervention and inspect which directions remain ambiguous from observations.
+
 ## Verify a checkout
 
 ```sh
