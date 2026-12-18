@@ -1,5 +1,7 @@
 import type {
   BaselineReport,
+  NavigationReport,
+  NavigationRequest,
   TrainingJob,
   StartTrainingData,
   EmbeddingReport,
@@ -480,5 +482,12 @@ export function startTraining(body: StartTrainingData["body"]) {
 export function cancelTraining(id: string) {
   return request<TrainingJob>(trainingURL + "/" + encodeURIComponent(id), {
     method: "DELETE",
+  });
+}
+
+export function learnNavigation(body: NavigationRequest, signal: AbortSignal) {
+  return request<NavigationReport>("/api/ml/navigation", {
+    ...jsonOptions("POST", body),
+    signal,
   });
 }

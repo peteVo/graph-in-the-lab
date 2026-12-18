@@ -62,6 +62,8 @@ In **Biology → Food webs**, [follow removal cascades or compare predator and p
 
 Use **Graph ML** to [compare three baselines with reproducible inductive or transductive splits](docs/GRAPH-LEARNING.md). The two synthetic networks and [licensed Iris and Wine tables](backend/ml/data/README.md) run offline. In **Embeddings**, [compare spectral and walk-based clusters](docs/EMBEDDINGS.md), inspect the two principal components and export the full vectors. With the optional PyTorch and PyG environment, [train a GCN or GraphSAGE classifier](docs/NODE-CLASSIFICATION.md), compare validation scores and export the selected checkpoint. Use the same panel to [rank missing links or classify entire graphs](docs/LINKS-AND-GRAPHS.md).
 
+In **Graph ML → Navigation**, [train a route policy](docs/NAVIGATION.md), compare it with random and shortest-path choices, and replay successes and failures. This exercise runs without optional ML packages.
+
 ## Verify a checkout
 
 ```sh

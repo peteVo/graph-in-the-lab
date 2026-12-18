@@ -16,7 +16,13 @@ import { type ModelPanelProps, useModelPreview } from "./useModelPreview";
 
 import DatasetFields, { names, initialSource } from "./DatasetFields";
 const TrainingPanel = lazy(() => import("./TrainingPanel"));
-const tasks = ["Baselines", "Embeddings", "Neural networks"] as const;
+const NavigationPanel = lazy(() => import("./NavigationPanel"));
+const tasks = [
+  "Baselines",
+  "Embeddings",
+  "Neural networks",
+  "Navigation",
+] as const;
 function PackageStatus() {
   const [info, setInfo] = useState<MlPackages | null>(null);
   const [failed, setFailed] = useState(false);
@@ -251,7 +257,8 @@ export default function GraphLearning({
             onClick={() => {
               if (task !== item) {
                 clear();
-                if (task === "Neural networks") onPreview(null);
+                if (task === "Neural networks" || task === "Navigation")
+                  onPreview(null);
                 setTask(item);
               }
             }}
@@ -260,7 +267,11 @@ export default function GraphLearning({
           </button>
         ))}
       </div>
-      {task === "Neural networks" ? (
+      {task === "Navigation" ? (
+        <Suspense fallback={<p role="status">Loading navigation…</p>}>
+          <NavigationPanel onUse={onUse} onPreview={onPreview} />
+        </Suspense>
+      ) : task === "Neural networks" ? (
         <Suspense fallback={<p role="status">Loading training tools…</p>}>
           <TrainingPanel
             onPreview={onPreview}

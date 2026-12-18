@@ -15,6 +15,36 @@ export type ApiError = {
 };
 
 /**
+ * ActionValue
+ */
+export type ActionValue = {
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Greedy
+     */
+    greedy: boolean;
+    /**
+     * Node
+     */
+    node: string;
+    /**
+     * Remaining
+     */
+    remaining: number;
+    /**
+     * Value
+     */
+    value: number;
+    /**
+     * Visits
+     */
+    visits: number;
+};
+
+/**
  * AlgorithmRequest
  */
 export type AlgorithmRequest = {
@@ -2222,6 +2252,24 @@ export type JobRequest = TrainingRequestOutput | TaskRequest;
 export type JobResult = TrainingReport | TaskReport;
 
 /**
+ * Journey
+ */
+export type Journey = {
+    /**
+     * Moves
+     */
+    moves: Array<Move>;
+    /**
+     * Points
+     */
+    points: number;
+    /**
+     * Success
+     */
+    success: boolean;
+};
+
+/**
  * LayoutPreviewRequest
  *
  * Graph and deterministic method selection for an unsaved layout preview.
@@ -2305,6 +2353,86 @@ export type MlPackages = {
      * Torch
      */
     torch: string | null;
+};
+
+/**
+ * Move
+ */
+export type Move = {
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Destination
+     */
+    destination: string;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Reward
+     */
+    reward: number;
+};
+
+/**
+ * NavigationReport
+ */
+export type NavigationReport = {
+    /**
+     * Block Means
+     */
+    block_means: Array<number>;
+    /**
+     * Evaluations
+     */
+    evaluations: Array<PolicyEvaluation>;
+    graph: GraphOutput;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Python Version
+     */
+    python_version: string;
+    request: NavigationRequest;
+    /**
+     * Training Returns
+     */
+    training_returns: Array<number>;
+    /**
+     * Values
+     */
+    values: Array<ActionValue>;
+};
+
+/**
+ * NavigationRequest
+ */
+export type NavigationRequest = {
+    /**
+     * Episodes
+     */
+    episodes: number;
+    /**
+     * Evaluation Seed
+     */
+    evaluation_seed: number;
+    /**
+     * Exploration
+     */
+    exploration: number;
+    /**
+     * Failure
+     */
+    failure: number;
+    /**
+     * Training Seed
+     */
+    training_seed: number;
 };
 
 /**
@@ -2453,6 +2581,31 @@ export type PlannedRun = {
      * Start Seed
      */
     start_seed: number | null;
+};
+
+export type Policy = 'learned' | 'shortest' | 'random';
+
+/**
+ * PolicyEvaluation
+ */
+export type PolicyEvaluation = {
+    /**
+     * Mean Moves
+     */
+    mean_moves: number;
+    /**
+     * Mean Points
+     */
+    mean_points: number;
+    policy: Policy;
+    /**
+     * Successes
+     */
+    successes: number;
+    /**
+     * Trials
+     */
+    trials: Array<Journey>;
 };
 
 /**
@@ -4727,6 +4880,31 @@ export type CompareEmbeddingsResponses = {
 };
 
 export type CompareEmbeddingsResponse = CompareEmbeddingsResponses[keyof CompareEmbeddingsResponses];
+
+export type LearnNavigationData = {
+    body: NavigationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/ml/navigation';
+};
+
+export type LearnNavigationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LearnNavigationError = LearnNavigationErrors[keyof LearnNavigationErrors];
+
+export type LearnNavigationResponses = {
+    /**
+     * Successful Response
+     */
+    200: NavigationReport;
+};
+
+export type LearnNavigationResponse = LearnNavigationResponses[keyof LearnNavigationResponses];
 
 export type GetMlPackagesData = {
     body?: never;

@@ -7,6 +7,7 @@ from backend.ml.baselines import BaselineReport, baselines
 from backend.ml.datasets import DatasetRequest
 from backend.ml.embeddings import EmbeddingReport, EmbeddingRequest, embed
 from backend.ml.jobs import JobRequest, TrainingJob
+from backend.ml.navigation import NavigationReport, NavigationRequest, navigate
 from backend.ml.tensors import MLPackages, packages
 from backend.ml.worker import Busy, TrainingWorker
 
@@ -74,3 +75,8 @@ def cancel(job_id: UUID, worker: Worker) -> TrainingJob:
         return worker.cancel(str(job_id))
     except Busy as error:
         raise HTTPException(409, str(error)) from error
+
+
+@router.post("/navigation", operation_id="learnNavigation", max_body_size=2048)
+def navigation(body: NavigationRequest) -> NavigationReport:
+    return navigate(body)

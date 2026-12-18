@@ -15,6 +15,45 @@
         "title": "APIError",
         "type": "object"
       },
+      "ActionValue": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "greedy": {
+            "title": "Greedy",
+            "type": "boolean"
+          },
+          "node": {
+            "title": "Node",
+            "type": "string"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "integer"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "node",
+          "remaining",
+          "action",
+          "value",
+          "visits",
+          "greedy"
+        ],
+        "title": "ActionValue",
+        "type": "object"
+      },
       "AlgorithmRequest": {
         "additionalProperties": false,
         "properties": {
@@ -4407,6 +4446,33 @@
           }
         ]
       },
+      "Journey": {
+        "additionalProperties": false,
+        "properties": {
+          "moves": {
+            "items": {
+              "$ref": "#/components/schemas/Move"
+            },
+            "title": "Moves",
+            "type": "array"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "moves",
+          "points",
+          "success"
+        ],
+        "title": "Journey",
+        "type": "object"
+      },
       "LayoutPreviewRequest": {
         "additionalProperties": false,
         "description": "Graph and deterministic method selection for an unsaved layout preview.",
@@ -4584,6 +4650,138 @@
           "pyg"
         ],
         "title": "MLPackages",
+        "type": "object"
+      },
+      "Move": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "destination": {
+            "title": "Destination",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "reward": {
+            "title": "Reward",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "origin",
+          "action",
+          "destination",
+          "reward"
+        ],
+        "title": "Move",
+        "type": "object"
+      },
+      "NavigationReport": {
+        "additionalProperties": false,
+        "properties": {
+          "block_means": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Block Means",
+            "type": "array"
+          },
+          "evaluations": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyEvaluation"
+            },
+            "title": "Evaluations",
+            "type": "array"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "graph_sha256": {
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "python_version": {
+            "title": "Python Version",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/NavigationRequest"
+          },
+          "training_returns": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Training Returns",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/ActionValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "graph",
+          "graph_sha256",
+          "request",
+          "training_returns",
+          "block_means",
+          "values",
+          "evaluations",
+          "python_version"
+        ],
+        "title": "NavigationReport",
+        "type": "object"
+      },
+      "NavigationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "episodes": {
+            "maximum": 5000.0,
+            "minimum": 50.0,
+            "title": "Episodes",
+            "type": "integer"
+          },
+          "evaluation_seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Evaluation Seed",
+            "type": "integer"
+          },
+          "exploration": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Exploration",
+            "type": "number"
+          },
+          "failure": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Failure",
+            "type": "number"
+          },
+          "training_seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Training Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "episodes",
+          "failure",
+          "exploration",
+          "training_seed",
+          "evaluation_seed"
+        ],
+        "title": "NavigationRequest",
         "type": "object"
       },
       "Node-Input": {
@@ -4900,6 +5098,50 @@
           "manifest"
         ],
         "title": "PlannedRun",
+        "type": "object"
+      },
+      "Policy": {
+        "enum": [
+          "learned",
+          "shortest",
+          "random"
+        ],
+        "type": "string"
+      },
+      "PolicyEvaluation": {
+        "additionalProperties": false,
+        "properties": {
+          "mean_moves": {
+            "title": "Mean Moves",
+            "type": "number"
+          },
+          "mean_points": {
+            "title": "Mean Points",
+            "type": "number"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "successes": {
+            "title": "Successes",
+            "type": "integer"
+          },
+          "trials": {
+            "items": {
+              "$ref": "#/components/schemas/Journey"
+            },
+            "title": "Trials",
+            "type": "array"
+          }
+        },
+        "required": [
+          "policy",
+          "mean_points",
+          "mean_moves",
+          "successes",
+          "trials"
+        ],
+        "title": "PolicyEvaluation",
         "type": "object"
       },
       "PooledReport": {
@@ -9121,6 +9363,47 @@
           }
         },
         "summary": "Embeddings",
+        "tags": [
+          "graph learning"
+        ]
+      }
+    },
+    "/api/ml/navigation": {
+      "post": {
+        "operationId": "learnNavigation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NavigationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NavigationReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Navigation",
         "tags": [
           "graph learning"
         ]

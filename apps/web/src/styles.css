@@ -1880,3 +1880,7 @@ th[aria-sort="descending"] .table-sort::after {
   top: 0;
   background: var(--panel);
 }
+.graph-learning tr[aria-current="step"] {
+  background: var(--accent-soft);
+  font-weight: 650;
+}
