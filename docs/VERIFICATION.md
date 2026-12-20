@@ -13,3 +13,50 @@ Every milestone: targeted unit/integration tests; lint, format, types; relevant 
 
 ## Evidence template
 Milestone / commit / OS / command / exit status / test counts / artifact or CI URL / scientific fixture and expected tolerance / failures or skipped coverage / next action. Use actual counts. Distinguish locally passed vs remotely passed. A remote check that is pending is pending, not green. External limitations documented and independent work continues.
+
+## Verify a source checkout
+
+Use the versions in `.node-version`, `.python-version`, `package.json` and `pyproject.toml`. From the repository root run
+
+```sh
+npm run check:env
+uv lock --check
+uv sync --locked
+npm ci
+python -m scripts.check_secrets
+npm audit --audit-level=high
+uv audit --locked
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv run --locked mypy
+uv run --locked pytest
+uv run --locked python -m scripts.verify_exports
+uv run --locked --extra leiden pytest tests/test_structure.py tests/test_layouts.py -k "optional_leiden or optional_igraph"
+npm run contracts:check
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+npm run build
+npm exec -- playwright install chromium
+npm run test:e2e
+git diff --check
+```
+
+On Linux, use `npm exec -- playwright install --with-deps chromium` if system browser libraries are missing. The tests use ports 8001 and 5174 and their own temporary library. Review screenshots under `apps/web/test-results/` and the report in `apps/web/playwright-report/`. The standalone [notebook check](RESEARCH-EXPORT.md#maintainer-verification) executes only its own generated fixtures.
+
+The core suite intentionally skips tests requiring optional packages. Run the following separately in a shell using the same checkout.
+
+```sh
+uv run --locked --extra ml python -m scripts.verify_ml
+uv run --locked --extra ml pytest tests/test_training.py tests/test_task_training.py
+GRAPH_IN_THE_LAB_TEST_ML=1 npm run test:e2e -- training.spec.ts
+```
+
+The last line uses a POSIX shell. In PowerShell, set `$env:GRAPH_IN_THE_LAB_TEST_ML = "1"`, run `npm run test:e2e -- training.spec.ts`, then clear it with `Remove-Item Env:GRAPH_IN_THE_LAB_TEST_ML`. Run optional and core commands sequentially because uv can change the active package set.
+
+## Check a distribution
+
+Follow [portable build verification](DESKTOP.md#verify-a-package) with `--full`. Check both the native completion message and Playwright's final counts. The automated window test creates, saves and reopens a graph and runs a layout. The Chromium suite covers the broader workflows using the packaged API and assets. Both tests use temporary libraries.
+
+For a release candidate, match the commit identifier on the CI and Portable builds runs to the checked-out SHA. Verify both operating systems, optional CPU tests and both archives. Check each extracted archive against its own checksum. Record the OS, platform dependencies and unsupported configurations with the evidence. Keep signed distribution, GPU behavior and physical-device coverage separate from hosted runner results.

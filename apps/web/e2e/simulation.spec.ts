@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("resume a saved job and replay its original graph without replacing a draft", async ({
   page,
 }, testInfo) => {
+  test.setTimeout(60000);
   await page.goto("/");
   await page.getByRole("button", { name: "Save graph", exact: true }).click();
   await expect(page.getByText("Revision 1", { exact: true })).toBeVisible();
@@ -36,6 +37,7 @@ test("resume a saved job and replay its original graph without replacing a draft
   await panel.getByRole("button", { name: "Resume job" }).click();
   await expect(panel.getByRole("status")).toHaveText(
     "completed · 104 of 104 transitions",
+    { timeout: 20000 },
   );
   const timeline = panel.getByRole("slider", { name: "Simulation timeline" });
   await expect(timeline).toHaveAttribute("max", "104");

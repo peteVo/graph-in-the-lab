@@ -1,23 +1,30 @@
-# Architecture
+# Architecture and development
 
-## Stack
-The development build uses React, TypeScript and Vite with a Python, FastAPI and Pydantic API. Vite proxies same-origin `/api` calls to the loopback API in development and preview. The repository locks npm and Python dependencies.
+## How a save reaches disk
 
-The roadmap adds Sigma.js and Graphology for visualization, a plotting library with SVG export, NetworkX and optional igraph acceleration, NumPy and SciPy, SQLite, optional PyTorch/PyG and biology extras, and eventually a Tauri desktop shell. Verify licenses and platform compatibility when introducing each dependency.
+1. The React and TypeScript editor in `apps/web/src/editor` manages the draft, selection, views and undo history. Graphology and Sigma.js draw the canvas. The table and Inspector share the same graph with the canvas.
+2. **Save graph** posts a graph or puts a replacement with an expected revision. Vite proxies same-origin `/api` calls to FastAPI during development. In a portable build, `backend/desktop.py` serves the compiled client and API together. Both modes use loopback.
+3. `backend/app.py` wires the routers and lifespan. Pydantic validates IDs, graph settings, attributes and endpoint references in `backend/graph.py`. The [revision API](GRAPH-SCHEMA.md) returns canonical snapshots. A stale base revision causes a conflict.
+4. The running service uses `SQLiteGraphStore` in `backend/project_store.py`. A named revision and a browser draft have separate lifetimes. See [storage and recovery](PROJECT-STORAGE.md). Tests that call `create_app()` without a database path use an in-memory graph store. Pass a temporary database path and enter the application lifespan to exercise worker and persistence behavior.
 
-## Repository layout
-- apps/web: UI, graph canvas, project/experiment views, client contracts.
-- apps/desktop: Tauri wrapper and sidecar lifecycle.
-- packages/contracts: versioned JSON schemas and generated TS types.
-- backend: API, persistence, graph core, algorithms, simulation, experiments, biology, ML, exports.
-- tests/fixtures: synthetic/licensed minimal data; integration and scientific reference tests.
-- docs: methods, architecture, development log, quickstart and release documentation.
+## Scientific operations
 
-## Boundaries
-Scientific core must be callable without web or UI. API validates input, creates immutable graph revisions and run manifests; workers execute bounded jobs with progress/cancellation; results persisted atomically. Use a typed REST API and SSE or WebSocket progress when needed; avoid a distributed queue until measurements justify it. Render from graph snapshots/step streams, not duplicated scientific logic. UI state and domain state separate. SQLite migrations, project bundle with schema versions, hashes, source provenance and safe archive paths. Store large results as bounded local files with indexed metadata if needed.
-Graph contract: stable IDs, edge keys, graph type, attributes, positions separate from topology; preserve directedness, weight units and missing values. Explicit capability checks per algorithm. Experiments refer to graph revision, method/version, parameters, seeds, environment and output hashes. Random streams derived per replicate, not reused accidentally.
-Default local API binds loopback, no telemetry or remote writes. External data adapters are opt-in and cacheable. No arbitrary code execution from imported projects. Limit uploads, jobs and resource usage. Tauri manages sidecar without requiring users to install Python for verified packaged core mode; optional ML may need separately documented installation.
-CPU-first baseline: ordinary laptop, benchmark hardware disclosed. GPU optional, no fabricated acceleration. Keep frontend responsive and report memory/time tradeoffs.
+Keep methods callable without a browser. For example, `backend/layouts.py` computes positions, `backend/layout_api.py` manages the child process and the editor applies a successful result to its own draft. The [layout](GRAPH-LAYOUTS.md) and [performance](PERFORMANCE.md) guides describe cancellation and bounds.
+
+NetworkX supplies graph algorithms and generators alongside workbench implementations. Optional igraph and Leiden support selected methods in source environments. Algorithm animations replay ordered traces. Simulations run through a SQLite queue with leases and atomic frame batches. The browser polls for progress. A run retains its own graph, settings, seeds, versions and output digest for [replay](SIMULATION-ENGINE.md). Experiment reports use replicate endpoints. Matplotlib produces the [exported figures](RESEARCH-EXPORT.md).
+
+The offline examples use local fixtures. Live biology requests pass through the provider-specific adapters in `backend/biology`. Check [provider terms](BIOLOGY-SOURCES.md) before adding data. Training uses a separate Python process. The signed-in operating system user controls the library. See [trust boundaries](SECURITY.md).
+
+## Change a feature
+
+- Start the two servers described in the repository README. Use a disposable absolute path in `GRAPH_IN_THE_LAB_DATABASE` for development. Keep test data synthetic or appropriately licensed.
+- Define the method and invariants in the relevant guide. Add a small reference fixture under `tests` and check invalid inputs, seed behavior and expected tolerances. Use `uv run --locked pytest tests/test_desktop.py` as an example of a focused test command.
+- Change the Python models and route together. Run `npm run contracts` from the root to regenerate `packages/contracts/openapi.json` and the TypeScript definitions. Check the resulting diff and use the generated types in the client. Keep editor commands and keyboard alternatives aligned.
+- Add a browser journey in `apps/web/e2e`. Run `npm run build` then `npm run test:e2e -- graph-api.spec.ts` for the revision example. Check [the full verification sequence](VERIFICATION.md) before integration.
+
+## Native window
+
+The Rust entry point under `apps/desktop/src` starts the packaged Python interpreter in isolated mode, waits for its readiness line and opens the returned loopback origin in Tauri. Navigation stays on that origin. Closing the window closes the input pipe, which asks the service to shut down. The shell waits up to eight seconds before terminating a stuck service. Browser mode runs the service directly. See [build and smoke commands](DESKTOP.md).
 
 ## Statistical calculations
 

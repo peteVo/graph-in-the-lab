@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("remove and restore a bridge, inspect the curve and distinguish denominators", async ({
   page,
 }, testInfo) => {
+  test.setTimeout(60000);
   await page.goto("/");
   await page.getByRole("button", { name: "Simulate", exact: true }).click();
   await page
@@ -18,6 +19,10 @@ test("remove and restore a bridge, inspect the curve and distinguish denominator
   await panel.getByLabel("Removals").fill("3");
   const run = panel.getByRole("button", { name: "Run simulation" });
   await run.click();
+  await expect(panel.getByRole("status")).toHaveText(
+    "completed · 6 of 6 transitions",
+    { timeout: 20000 },
+  );
   const slider = panel.getByRole("slider");
   await expect(slider).toHaveAttribute("max", "6");
   await slider.press("ArrowRight");
@@ -47,6 +52,10 @@ test("remove and restore a bridge, inspect the curve and distinguish denominator
   await panel.getByLabel("Removal order").selectOption("degree");
   await panel.getByLabel("Removals").fill("1");
   await run.click();
+  await expect(panel.getByRole("status")).toHaveText(
+    "completed · 1 of 1 transitions",
+    { timeout: 20000 },
+  );
   await expect(slider).toHaveAttribute("max", "1");
   await slider.press("End");
   await expect(page.getByText("7 nodes", { exact: true })).toBeVisible();

@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M30 are done. M31 is verifying Linux and Windows portable builds. M32 is next. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M30 are done. M31 is retesting the Windows package after first-use export and simulation timeouts. M32 acceptance depends on the package results. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

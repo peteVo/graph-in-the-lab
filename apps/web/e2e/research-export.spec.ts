@@ -4,6 +4,9 @@ import { expect, test } from "@playwright/test";
 test("download portable results, executable files, and publication figures from the selected analysis", async ({
   page,
 }, testInfo) => {
+  // The first figure on a clean Windows install builds Matplotlib's font
+  // cache. This single journey also downloads seven other files.
+  test.setTimeout(120000);
   await page.goto("/");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -29,9 +32,12 @@ test("download portable results, executable files, and publication figures from 
     "zip",
   ]) {
     await panel.getByLabel("Export format").selectOption(kind);
-    const started = page.waitForEvent("download");
-    await button("Download").click();
-    const file = await started;
+    const [response, file] = await Promise.all([
+      page.waitForResponse((res) => res.url().endsWith(`/export/${kind}`)),
+      page.waitForEvent("download"),
+      button("Download").click(),
+    ]);
+    expect(response.status()).toBe(200);
     const name = file.suggestedFilename();
     expect(name).toMatch(new RegExp("\\." + kind + "$"));
     const path = testInfo.outputPath(name);
