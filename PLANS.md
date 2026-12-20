@@ -136,13 +136,13 @@ Gate: no UI lockup on declared baseline fixture; documented limitations, regress
 Depends: M06,M18,M23. Threat model; loopback-only service by default, origin/token protections as needed, safe archive/XML parsing, no untrusted pickle or arbitrary notebook execution, dependency scans, offline defaults, accessible keyboard/table alternatives, data controls.
 Gate: adversarial import fixtures, security and accessibility regression, no critical known unresolved release-blocking findings.
 
-### M31 — Desktop distribution and release CI (IN PROGRESS)
+### M31 — Desktop distribution and release CI (DONE)
 Depends: M07,M17,M29,M30. Tauri shell with managed local Python sidecar, portable web mode, Windows and Linux packaging, startup/shutdown handling, optional ML extras, documented updates, checksums, automated artifact smoke and release pipeline.
 Gate: tested packaged startup and actual core journey on supported CI platforms; if OS signing or real hardware unavailable state exactly what is unverified. No fake installer links.
 
-### M32 — Documentation, tutorials and final acceptance (TODO)
+### M32 — Documentation, tutorials and final acceptance (IN PROGRESS)
 Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scientific references, biology/ML examples, API and developer docs, reproducibility tutorials, limitations, privacy, changelog, troubleshooting, README with verified quickstart and artifacts.
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M30 are done. M31 is retesting the Windows package after first-use export and simulation timeouts. M32 acceptance depends on the package results. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M31 are done. M32 is checking the final revision with the SQLite session improvement on both supported platforms. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

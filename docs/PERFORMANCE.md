@@ -35,6 +35,10 @@ Run `npm run build && npm run test:e2e -- explore.spec.ts editor.spec.ts` with t
 
 The 240-node fixture passed the interactive budget. Larger graphs can visibly stall, including a 652 ms pause at 1,000 nodes. Timing depends on load, WebGL and the number of batches. At 10,000 nodes the whole test took 14.4 seconds including opening, rendering the initial graph, taking a screenshot and cleanup. These samples do not predict performance on dense graphs or other hardware.
 
+### Repeat measurements on 2026-12-20
+
+On the same host with the 240-node fixture, Chromium 160.0.8195.19 recorded maximum frame gaps of 211 ms in a clean source checkout and 257 ms in the extracted core package when run separately. Under load the same check exceeded 600 ms. Two runs saw gaps of 1,550 ms (concurrent browser suites) and 1,229 ms (ML archive, one suite). In the latter trace, Playwright began the click about 1.3 seconds before the browser sent the layout request. The measured interval includes the interaction leading up to submission. The app can visibly stall even on this small graph. Avoid concurrent browser benchmarks and compare repeated measurements on the target hardware.
+
 ## Working with larger graphs
 
 The canvas adds at most 3,000 nodes or edges per batch and yields between batches. Above 200 nodes or 2,000 edges it shrinks marks, with a second reduction above 2,000 nodes. Zoom to bring labels above the five-pixel node-size threshold. The overview samples up to 2,000 nodes and omits edges above 4,000. Use filters and the paged data table for exact IDs and values. Position calculation, graph storage and exports use the complete graph. Graphs with many attributes can reach the request byte limit well before the node cap.

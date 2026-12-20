@@ -18,6 +18,21 @@ from backend.project_store import (
 from tests.loopback import TestClient
 
 
+def test_service_keeps_wal_between_commits_and_closes_on_exit(tmp_path: Path) -> None:
+    path = tmp_path / "session.db"
+    wal = path.with_name(path.name + "-wal")
+    with TestClient(create_app(path)) as client:
+        for i in range(3):
+            created = client.post("/api/graphs", json={"name": f"Graph {i}"})
+            assert created.status_code == 201
+            assert wal.is_file()
+        # A long-lived read transaction would prevent a full checkpoint.
+        with closing(sqlite3.connect(path, timeout=1)) as db:
+            assert db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0] == 0
+    assert not wal.exists()
+    assert len(SQLiteGraphStore(path).list_current()) == 3
+
+
 @pytest.mark.parametrize("version", [1, 2, 3, 4])
 def test_migrate_project_database(tmp_path: Path, version: int) -> None:
     path = tmp_path / f"v{version}.sqlite3"

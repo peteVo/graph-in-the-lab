@@ -18,6 +18,8 @@ In **Project**, select **Export saved project** to download a `.graphproject.jso
 
 Only restore backups you trust. To open a backup, stop the API, make a copy of the downloaded file and set `GRAPH_IN_THE_LAB_DATABASE` to the copy's absolute path. Start the API and check the Projects list. This preserves the previous library and the backup file. To reopen the previous library, stop the API and restore its previous database setting.
 
+While the local service is running, it keeps one SQLite connection open so the write-ahead log can be reused between job updates. Writes still use individual transactions. Always download a library backup for a live snapshot. Copying just the main database during a session can miss recently committed data.
+
 SQLite applies schema migrations in a transaction. If a database fails the startup integrity check, the API reports the affected file and stops. Start with a known-good backup copy to recover access to the library.
 
 ## Node classification

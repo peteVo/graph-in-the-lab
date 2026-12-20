@@ -77,12 +77,13 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         application.state.graph_store = projects
         runner = SimulationWorker(SimulationStore(projects))
         application.state.simulations = runner
-        runner.start()
-        try:
-            yield
-        finally:
-            training.stop()
-            runner.stop()
+        with projects.keep_open():
+            runner.start()
+            try:
+                yield
+            finally:
+                training.stop()
+                runner.stop()
 
     application = FastAPI(
         title="graph-in-the-lab",

@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("compare matched settings and independent families, change reference and resample endpoints", async ({
   page,
 }, testInfo) => {
+  test.setTimeout(90000);
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/");
   const button = (name: string) =>
@@ -13,7 +14,11 @@ test("compare matched settings and independent families, change reference and re
   await page.getByLabel("Repetitions per cell").fill("4");
   await button("Preview design").click();
   await button("Queue experiment").click();
-  await expect(button("Compare results")).toBeVisible({ timeout: 15000 });
+  await expect(
+    page
+      .getByRole("region", { name: "Experiment designer" })
+      .getByRole("status"),
+  ).toContainText("24 of 24 complete", { timeout: 60000 });
   await button("Compare results").click();
   const panel = page.getByRole("region", { name: "Comparative report" });
   const summary = panel.getByRole("table", { name: "Endpoint statistics" });

@@ -149,6 +149,16 @@ class SQLiteGraphStore(GraphStore):
             ) from error
 
     @contextmanager
+    def keep_open(self) -> Iterator[None]:
+        """Keep SQLite's WAL open between short-lived worker transactions."""
+        with self._connection() as db:
+            # Touch the database without retaining a read transaction. Otherwise
+            # the last connection to close can checkpoint and remove the WAL
+            # on every job claim or progress write.
+            db.execute("SELECT COUNT(*) FROM sqlite_schema").fetchone()
+            yield
+
+    @contextmanager
     def _transaction(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
         with self._connection() as db:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")

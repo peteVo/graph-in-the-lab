@@ -15,7 +15,11 @@ test("download portable results, executable files, and publication figures from 
   await page.getByLabel("Repetitions per cell").fill("4");
   await button("Preview design").click();
   await button("Queue experiment").click();
-  await expect(button("Compare results")).toBeVisible({ timeout: 15000 });
+  await expect(
+    page
+      .getByRole("region", { name: "Experiment designer" })
+      .getByRole("status"),
+  ).toContainText("24 of 24 complete", { timeout: 60000 });
   await button("Compare results").click();
   await page.getByLabel("Reference cell").selectOption("2");
   await page.getByLabel("95% interval").selectOption("1000");

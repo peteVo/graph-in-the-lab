@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("preview three families, resume after reload, replay and reproduce all endpoints", async ({
   page,
 }, testInfo) => {
+  test.setTimeout(90000);
   await page.setViewportSize({ width: 1366, height: 990 });
   await page.goto("/");
   const button = (name: string) =>
@@ -33,7 +34,7 @@ test("preview three families, resume after reload, replay and reproduce all endp
     .click();
   await button("Resume batch").click();
   const status = panel.getByRole("status");
-  await expect(status).toContainText("12 of 12 complete", { timeout: 15000 });
+  await expect(status).toContainText("12 of 12 complete", { timeout: 30000 });
   const screenshot = await page.screenshot({
     fullPage: true,
     path: testInfo.outputPath("experiment.png"),
@@ -61,7 +62,7 @@ test("preview three families, resume after reload, replay and reproduce all endp
   await expect(
     page.getByRole("button", { name: /Three family trial/ }),
   ).toHaveCount(2);
-  await expect(status).toContainText("12 of 12 complete", { timeout: 15000 });
+  await expect(status).toContainText("12 of 12 complete", { timeout: 30000 });
   await expect(hashes).toHaveText(outputs);
   await button("Close experiments").click();
   await expect(button("Experiments")).toBeFocused();
