@@ -268,8 +268,10 @@ export default function ExperimentStatistics({
       </div>
       <p className="analytics-notice">
         Small samples and skewed outcomes can give unreliable intervals and
-        tests. A dash indicates missing estimates. Tests and intervals require
-        at least two repetitions and a nonzero SE.
+        tests. Student’s t intervals can extend beyond 0 and 1 even though
+        individual shares stay within those limits. A dash indicates missing
+        estimates. Tests and intervals require at least two repetitions and a
+        nonzero SE.
       </p>
       {issue ? (
         <p role="alert">

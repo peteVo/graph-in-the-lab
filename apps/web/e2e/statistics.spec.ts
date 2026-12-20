@@ -21,6 +21,7 @@ test("compare matched settings and independent families, change reference and re
   ).toContainText("24 of 24 complete", { timeout: 60000 });
   await button("Compare results").click();
   const panel = page.getByRole("region", { name: "Comparative report" });
+  await expect(panel).toContainText("intervals can extend beyond 0 and 1");
   const summary = panel.getByRole("table", { name: "Endpoint statistics" });
   const effects = panel.getByRole("table", {
     name: "Differences from reference",

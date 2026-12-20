@@ -2,12 +2,12 @@
 
 ## First graph
 
-1. Open **Help** and start a **New graph**. Use **Graph name** in the Inspector to name it.
+1. In an empty library, choose **First graph guide**. You can also open **Help** from the toolbar. Choose **New graph** in the guide. Use **Graph name** in the Inspector to name it.
 2. Select **Add node** twice. Select a row in **Data table** to edit that node's properties in the Inspector.
-3. Select **Connect**, then choose the source and target nodes. The guide opens the data table so both selections can be made from the keyboard.
-4. Select **Save graph**. Reopen the project from the list on the left. Edits autosave to a recoverable draft in the same browser. [Project storage and recovery](PROJECT-STORAGE.md)
+3. Select **Connect** in the guide. It opens the data table and waits for two choices, first the source and then the target. Outside the guide, the toolbar's Connect command can use an already selected node as the source.
+4. Select **Save graph**. Reopen the project from Projects. On a narrow screen, expand **Saved graphs** to see the list. Edits autosave to a recoverable draft in the same browser. [Project storage and recovery](PROJECT-STORAGE.md)
 
-You can keep Help open while you work. Its keyboard, settings and analysis sections explain the controls in context.
+After saving, choose **Simulate** to use your graph. **Open experiments** in the guide takes you to a separate comparison on newly generated networks. Preview the design, queue it, then choose **Compare results**. The default removal experiment reports the largest remaining connected group divided by the original number of nodes. See the [offline labs](TUTORIALS.md) for a worked example.
 
 ## Navigation and display
 

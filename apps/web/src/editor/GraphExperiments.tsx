@@ -459,7 +459,7 @@ export default function GraphExperiments({
           <p className="inspector-hint">
             {preview.plan.design.sweep.model === "sir"
               ? "Fraction ever infectious in this classroom model. No clinical interpretation."
-              : "Largest share uses the original node count."}{" "}
+              : "Largest share is the fraction of all original nodes still in the largest connected group after removal. A larger value means more nodes stayed connected."}{" "}
             {record && "Only completed runs have endpoints."}
           </p>
           {record && completed === record.results.length && (

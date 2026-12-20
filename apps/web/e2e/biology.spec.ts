@@ -13,8 +13,12 @@ test("preview biological evidence offline and preserve source details in the pro
   await expect(panel.getByLabel("Use live source")).not.toBeChecked();
   await panel.getByLabel("Organism").selectOption("10090");
   await button("Preview example").click();
-  await expect(panel.getByRole("status")).toContainText("Mus musculus");
+  await expect(panel.getByRole("status")).toContainText(
+    "Example context · Mus musculus",
+  );
+  await expect(panel).toContainText("These records have no real species.");
   await panel.getByText("Source and identifier mapping").click();
+  await expect(panel).toContainText("Original example before metadata SHA-256");
   await expect(
     panel.getByRole("table", { name: "Identifier mapping" }).getByRole("row"),
   ).toHaveCount(9);
@@ -43,6 +47,8 @@ test("preview biological evidence offline and preserve source details in the pro
     synthetic: true,
     taxon: "10090",
     source_version: "teaching-1",
+    source_digest_scope: "original example graph before metadata",
+    warnings: expect.stringContaining("only set the example context"),
     source_digest: expect.stringMatching(/^[0-9a-f]{64}$/),
     mapping: expect.stringContaining("Alder → demo.0"),
   });

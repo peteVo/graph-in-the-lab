@@ -47,6 +47,7 @@ function Provenance({ result }: { result: BiologyPreview }) {
             : "Public records"
           : "Offline example"}{" "}
         · {graph.nodes.length} nodes · {graph.edges.length} edges ·{" "}
+        {!live && "Example context · "}
         {info.organism} ({result.taxon})
       </p>
       {result.warnings.map((w) => (
@@ -72,7 +73,11 @@ function Provenance({ result }: { result: BiologyPreview }) {
           </p>
         )}
         <p>
-          {info.retrieved_at} · SHA-256 {info.source_digest}
+          {info.retrieved_at} ·{" "}
+          {live
+            ? "Provider response sequence"
+            : "Original example before metadata"}{" "}
+          SHA-256 {info.source_digest}
         </p>
         <div className="structure-scroll">
           <table aria-label="Identifier mapping">

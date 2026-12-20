@@ -95,7 +95,8 @@ button:active {
   background: var(--accent-soft);
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled="true"] {
   opacity: 0.53;
   cursor: default;
 }
@@ -255,6 +256,27 @@ button.danger:hover {
 
 .graph-library {
   border-right: 1px solid var(--line);
+}
+
+.graph-library nav {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.library-toggle {
+  display: none;
+}
+
+.library-guide {
+  margin-top: 0.85rem;
+  color: var(--accent-hover);
+}
+
+.graph-library .graph-list {
+  max-height: 55dvh;
+  overflow: auto;
+  padding: 0.3rem;
+  margin-inline: -0.3rem;
 }
 
 .inspector {
@@ -564,21 +586,8 @@ button.danger:hover {
   font-size: 0.875rem;
 }
 
-.onboarding-steps {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0.65rem 0;
-  padding-inline-start: 1.6rem;
-  font-size: 0.8125rem;
-}
-
-.onboarding-steps li {
-  padding: 0.3rem 0.45rem;
-}
-
-.onboarding-steps [aria-current="step"] {
-  border-inline-start: 3px solid var(--focus);
-  background: var(--accent-soft);
+.guide-step {
+  margin-bottom: 0.8rem;
 }
 
 .help-columns p {
@@ -1331,6 +1340,19 @@ th[aria-sort="descending"] .table-sort::after {
     margin: 0;
   }
 
+  .library-toggle {
+    display: inline-flex;
+  }
+
+  .library-toggle[aria-expanded="false"] + .graph-list {
+    display: none;
+  }
+
+  .library-guide {
+    margin: 0;
+  }
+
+  .graph-library .project-transfer,
   .library-example {
     margin: 0;
     padding: 0;

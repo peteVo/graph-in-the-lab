@@ -10,7 +10,14 @@ export const workbenchText = {
   close: "Close",
   help: "Help",
   helpTitle: "Workbench help",
-  firstGraph: "Create your first graph",
+  firstGraph: "First graph guide",
+  saved: "Graph saved",
+  savedDescription:
+    "Reopen your graph from Projects. Use Simulate to run it, or compare new networks in Experiments.",
+  openExperiments: "Open experiments",
+  experimentTitle: "Run your first experiment",
+  experimentDescription:
+    "Use Generate to build a single graph and Simulate to run it. For a comparison, open Experiments, preview the default design and queue it. When all runs finish, choose Compare results. Reopen the batch under Saved experiments.",
   newGraph: "New graph",
   addNode: "Add node",
   connect: "Connect",
@@ -37,11 +44,10 @@ export const workbenchText = {
   routeDescription: "Compare shortest paths by hops and distance.",
   startDescription: "Open a blank graph. Use the Inspector to give it a name.",
   nodeDescription:
-    "Add nodes to the canvas or data table. Select a node to edit its label and properties.",
+    "Add two nodes. Select either one to change its label in the Inspector.",
   connectDescription:
-    "Select Connect, then choose the source and target nodes in the canvas or table.",
-  saveDescription:
-    "Save the graph to add it to Projects with a revision you can reopen.",
+    "Select Connect to open the table. Choose the source node first, then the target.",
+  saveDescription: "Save this revision to reopen it later from Projects.",
   keyboardTitle: "Keyboard and canvas",
   keyboardDescription:
     "Use Tab to move between controls and Enter to activate them. The data table lets you select nodes and edges. In the canvas, arrow keys pan, plus and minus zoom, and zero fits the graph.",

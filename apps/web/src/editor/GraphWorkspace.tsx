@@ -142,6 +142,8 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     [],
   );
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const libraryToggle = useRef<HTMLButtonElement>(null);
   const [replay, setReplay] = useState<SimulationReplay | null>(null);
   const [animation, setAnimation] = useState<AlgorithmFrame | null>(null);
   const [groups, setGroups] = useState<string[][] | null>(null);
@@ -230,7 +232,9 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
       exampleType === "pathways" ||
       exampleType === "routes");
   const guideStep = active
-    ? 4
+    ? workspace.dirty
+      ? 3
+      : 4
     : example
       ? 0
       : graph.nodes.length < 2
@@ -452,13 +456,18 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   }
 
   function runGuideStep() {
-    if (guideStep === 0 || guideStep === 4) {
+    if (guideStep === 4) {
+      togglePanel("experiments");
+      experimentsButton.current?.focus();
+    } else if (guideStep === 0) {
       if (startBlank()) setPanel("help");
     } else if (guideStep === 1) {
       createNode();
     } else if (guideStep === 2) {
+      // The guide asks for two explicit choices, even after adding a node.
+      setPicked(null);
       setView("table");
-      toggleConnect();
+      setConnection({ source: "", target: "" });
     } else {
       void workspace.save();
     }
@@ -610,32 +619,54 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           {workspace.initializing ? (
             <p className="library-hint">Loading saved graphs…</p>
           ) : workspace.list.length ? (
-            <ul className="graph-list">
-              {workspace.list.map((summary) => (
-                <li key={summary.id}>
-                  <button
-                    type="button"
-                    aria-current={
-                      active?.id === summary.id ? "page" : undefined
-                    }
-                    className="library-graph"
-                    disabled={switchingUnavailable}
-                    onClick={() =>
-                      void workspace
-                        .open(summary.id)
-                        .then((opened) => opened && resetView())
-                    }
-                  >
-                    <span>{summary.name}</span>
-                    <small>Rev {summary.revision}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <>
+              <button
+                type="button"
+                className="library-toggle"
+                ref={libraryToggle}
+                aria-controls="saved-graph-list"
+                aria-expanded={libraryOpen}
+                onClick={() => setLibraryOpen(!libraryOpen)}
+              >
+                Saved graphs ({workspace.list.length})
+              </button>
+              <ul className="graph-list" id="saved-graph-list">
+                {workspace.list.map((summary) => (
+                  <li key={summary.id}>
+                    <button
+                      type="button"
+                      aria-current={
+                        active?.id === summary.id ? "page" : undefined
+                      }
+                      className="library-graph"
+                      disabled={switchingUnavailable}
+                      onClick={() =>
+                        void workspace.open(summary.id).then((opened) => {
+                          if (!opened) return;
+                          resetView();
+                          setLibraryOpen(false);
+                          if (libraryToggle.current?.offsetWidth)
+                            libraryToggle.current.focus();
+                        })
+                      }
+                    >
+                      <span>{summary.name}</span>
+                      <small>Rev {summary.revision}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
-            <p className="library-hint">
-              Recently opened projects appear here.
-            </p>
+            <button
+              type="button"
+              className="library-guide"
+              aria-expanded={panel === "help"}
+              aria-controls={panel === "help" ? "workbench-help" : undefined}
+              onClick={() => togglePanel("help")}
+            >
+              {text.firstGraph}
+            </button>
           )}
         </nav>
         <details className="project-transfer">

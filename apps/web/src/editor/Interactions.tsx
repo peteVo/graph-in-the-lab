@@ -241,6 +241,7 @@ export default function Interactions({
       <div className="project-header">
         <h4 ref={heading} tabIndex={-1}>
           {string ? "STRING associations" : "BioGRID physical observations"} ·{" "}
+          {graph.attributes.synthetic && "Example context · "}
           {graph.attributes.organism} ({graph.attributes.taxon})
         </h4>
         <button type="button" onClick={onBack}>

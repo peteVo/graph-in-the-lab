@@ -148,7 +148,7 @@ Gate: fresh clone + package smoke, all supported workflows and exported notebook
 
 Target **`v0.2.0-beta.1`**. Start with M33. M34 and M35 can investigate the same baseline independently. Finish all three critical milestones before expanding the product. M36 and M37 can then proceed in parallel. Use M38 to decide whether to offer the candidate publicly under the [beta verification criteria](docs/VERIFICATION.md#public-beta-decision).
 
-### M33 — Usability and visual design audit (TODO)
+### M33 — Usability and visual design audit (IN PROGRESS)
 
 **Critical · Depends on M32.** Walk through the five [audience journeys](GOAL.md#audiences-and-user-journeys) and inventory every screen. Start with a blank library and follow a beginner through generating a network, running an experiment, interpreting the result and reopening saved work. Check discoverability, visual hierarchy, terminology, controls, empty states, errors and recovery. Include keyboard navigation, the table alternative, both themes and narrow screens.
 
@@ -156,7 +156,7 @@ Target **`v0.2.0-beta.1`**. Start with M33. M34 and M35 can investigate the same
 
 Record each finding with severity, steps and screenshots. Fix blockers, compare before and after, and cover the corrected journeys with browser tests. Document the tasks to observe with first-time users in M38.
 
-### M34 — Independent scientific review (TODO)
+### M34 — Independent scientific review (IN PROGRESS)
 
 **Critical · Depends on M32.** Map each method to its equations, assumptions, reference and implementation. Follow [scientific methodology](docs/SCIENCE.md). Prioritize path costs and denominators, simulation update order, independent versus paired repetitions, biological evidence, ML leakage and causal claims. Check what the interface and exported notebooks tell users as well as the calculations.
 
@@ -164,7 +164,7 @@ Record each finding with severity, steps and screenshots. Fix blockers, compare 
 
 Have a reviewer independent of the original implementation check each area. Record the reviewer, reference calculation, fixtures, tolerances and discrepancies. Reproduce key results without calling the workbench routine under review. Resolve findings that could change a conclusion and add regression tests. Identify any areas still awaiting independent review.
 
-### M35 — Performance and stability (TODO)
+### M35 — Performance and stability (IN PROGRESS)
 
 **Critical · Depends on M32.** Investigate the [observed rendering stalls](docs/PERFORMANCE.md) by separating input delay, layout execution, transfer and rendering. Repeat the 240, 1,000 and 10,000-node sparse fixtures on documented Windows and Linux hardware. Compare cold and warm runs, isolated and competing workloads, and browser and native behavior. Exercise cancellation, interrupted batches and recovery.
 
@@ -230,4 +230,4 @@ Revisit these ideas after pilot feedback. They have no assigned milestone or rel
 
 M00–M32 are done. Application revision `7215283550755dd8714f1194da87491896d76c08` passed source, core package and optional CPU package checks on Windows and Ubuntu. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
 
-M33–M40 are planned. The next task is to capture the M33 first-use journey and record where a beginner needs help.
+M33 [usability review](docs/UX-AUDIT.md) and M34 [independent review](docs/SCIENCE.md#m34-independent-review) passed local integration. Check remote CI and package runs before final acceptance. M35 is measuring the rendering stalls. M36–M40 remain planned. The owner selected Apache-2.0 for the project code.

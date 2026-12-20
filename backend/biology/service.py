@@ -122,7 +122,10 @@ class BiologyService:
             credit = "graph-in-the-lab"
             license_name = "Original fictional example"
             source_url = license_url = ""
-            lookup.warnings.append("Invented teaching records. No provider data.")
+            lookup.warnings.append(
+                "Invented teaching records. No provider data. The organism and taxon "
+                "only set the example context. These records have no real species."
+            )
         if len(graph.nodes) > 201 or len(graph.edges) > 100:
             raise SourceError("Narrow the lookup to fewer records.")
         for node in graph.nodes:
@@ -139,6 +142,11 @@ class BiologyService:
             "license_url": license_url,
             "retrieved_at": datetime.now(UTC).isoformat(),
             "source_digest": digest,
+            "source_digest_scope": (
+                "provider response digest sequence"
+                if query.live
+                else "original example graph before metadata"
+            ),
             "normalization": "graph-in-the-lab metadata v1",
             "inputs": ", ".join(query.identifiers),
             "mapping": "\n".join(f"{m.query} → {m.identifier}" for m in lookup.mapping),

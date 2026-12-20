@@ -18,6 +18,10 @@ export default function ExperimentForm({
         submit(new FormData(event.currentTarget));
       }}
     >
+      <p>
+        Experiments generate new networks for each repetition. To run the graph
+        open in the editor, choose Simulate.
+      </p>
       <div className="analytics-controls">
         <label className="edit-field">
           Experiment name
@@ -155,8 +159,8 @@ export default function ExperimentForm({
         </label>
       </div>
       <p>
-        Each repetition generates a new graph. Paired settings share its graph
-        and process seed within a family.
+        Within each family and repetition, paired settings share the same graph
+        and process seed.
       </p>
       <p>
         {sir
