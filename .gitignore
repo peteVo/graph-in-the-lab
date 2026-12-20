@@ -12,3 +12,6 @@ test-results/
 .env
 .env.*
 !.env.example
+
+apps/desktop/target/
+apps/desktop/gen/

@@ -25,6 +25,7 @@ const nonce = randomBytes(24).toString("base64");
 export default defineConfig(({ command, isPreview }) => ({
   html: command === "serve" && !isPreview ? { cspNonce: nonce } : {},
   plugins: [react()],
+  build: { license: { fileName: "web-licenses.md" } },
   server: {
     ...local,
     port: 5173,

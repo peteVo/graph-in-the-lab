@@ -1,0 +1,7 @@
+{
+  "productName": "Graph in the Lab",
+  "version": "0.1.0",
+  "identifier": "org.graph-in-the-lab.workbench",
+  "app": { "windows": [], "security": { "capabilities": [] } },
+  "bundle": { "active": false, "icon": ["icons/icon.png", "icons/icon.ico"] }
+}

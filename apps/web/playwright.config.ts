@@ -7,7 +7,10 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const api = "http://127.0.0.1:8001";
-const web = "http://127.0.0.1:5174";
+const packagedPort = process.env.GRAPH_IN_THE_LAB_PACKAGE_TEST_PORT;
+if (packagedPort && !/^\d{1,5}$/.test(packagedPort))
+  throw Error("Invalid test port");
+const web = `http://127.0.0.1:${packagedPort || "5174"}`;
 const database = join(
   tmpdir(),
   `graph-in-the-lab-test-${randomUUID()}.sqlite3`,
@@ -39,20 +42,22 @@ export default defineConfig({
       args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
     },
   },
-  webServer: [
-    {
-      command: `uv run --locked ${process.env.GRAPH_IN_THE_LAB_TEST_ML === "1" ? "--extra ml " : ""}uvicorn backend.app:app --host 127.0.0.1 --port 8001`,
-      cwd: root,
-      env: { GRAPH_IN_THE_LAB_DATABASE: database },
-      url: `${api}/api/health`,
-    },
-    {
-      command:
-        process.env.GRAPH_IN_THE_LAB_TEST_DEV === "1"
-          ? "npm exec -- vite --port 5174"
-          : "npm exec -- vite preview --port 5174",
-      env: { GRAPH_IN_THE_LAB_API_PORT: "8001" },
-      url: web,
-    },
-  ],
+  webServer: packagedPort
+    ? []
+    : [
+        {
+          command: `uv run --locked ${process.env.GRAPH_IN_THE_LAB_TEST_ML === "1" ? "--extra ml " : ""}uvicorn backend.app:app --host 127.0.0.1 --port 8001`,
+          cwd: root,
+          env: { GRAPH_IN_THE_LAB_DATABASE: database },
+          url: `${api}/api/health`,
+        },
+        {
+          command:
+            process.env.GRAPH_IN_THE_LAB_TEST_DEV === "1"
+              ? "npm exec -- vite --port 5174"
+              : "npm exec -- vite preview --port 5174",
+          env: { GRAPH_IN_THE_LAB_API_PORT: "8001" },
+          url: web,
+        },
+      ],
 });

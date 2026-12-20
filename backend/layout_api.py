@@ -43,7 +43,14 @@ class LayoutWorker:
                     409, "Another layout is running. Try again shortly."
                 )
             process = subprocess.Popen(
-                [sys.executable, "-X", "utf8", "-m", "backend.layout_runner"],
+                [
+                    sys.executable,
+                    *(["-I", "-B"] if sys.flags.isolated else []),
+                    "-X",
+                    "utf8",
+                    "-m",
+                    "backend.layout_runner",
+                ],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,

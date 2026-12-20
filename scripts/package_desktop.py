@@ -1,0 +1,230 @@
+"""Assemble the current host's portable distribution from locked dependencies."""
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import tomllib
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DESKTOP = ROOT / "apps/desktop"
+WINDOWS = sys.platform == "win32"
+EXE = "graph-in-the-lab" + (".exe" if WINDOWS else "")
+PYTHON = Path("runtime/python.exe" if WINDOWS else "runtime/bin/python3")
+VERSION = (ROOT / ".python-version").read_text().strip()
+
+
+def checksum(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def rust_notices(destination: Path) -> None:
+    version = subprocess.check_output(["rustc", "-vV"], text=True)
+    target = next(
+        line[6:] for line in version.splitlines() if line.startswith("host: ")
+    )
+    metadata = json.loads(
+        subprocess.check_output(
+            [
+                "cargo",
+                "metadata",
+                "--locked",
+                "--format-version",
+                "1",
+                "--filter-platform",
+                target,
+            ],
+            cwd=DESKTOP,
+        )
+    )
+    with destination.open("w", encoding="utf-8") as output:
+        for crate in metadata["packages"]:
+            if crate["source"] is None:
+                continue
+            print(crate["name"], crate["version"], crate["license"], file=output)
+            print(crate["repository"], file=output)
+            for path in sorted(Path(crate["manifest_path"]).parent.iterdir()):
+                if path.is_file() and path.name.upper().startswith(
+                    ("LICENSE", "NOTICE", "COPYING")
+                ):
+                    print(
+                        path.read_text(encoding="utf-8", errors="replace"), file=output
+                    )
+
+
+def runtime(bundle: Path, cache: Path, ml: bool) -> Path:
+    subprocess.run(
+        [
+            "uv",
+            "python",
+            "install",
+            "--no-bin",
+            "--no-registry",
+            "--install-dir",
+            cache,
+            VERSION,
+        ],
+        check=True,
+    )
+    machine = "windows" if WINDOWS else "linux"
+    (source,) = cache.glob(f"cpython-{VERSION}-{machine}-x86_64-*")
+    shutil.copytree(
+        source,
+        bundle / "runtime",
+        symlinks=not WINDOWS,
+        ignore=shutil.ignore_patterns(
+            "__pycache__", "pip", "pip3*", "pip-*.dist-info", "pip.exe"
+        ),
+    )
+    interpreter = bundle / PYTHON
+    site = Path(
+        subprocess.check_output(
+            [
+                interpreter,
+                "-I",
+                "-B",
+                "-c",
+                "import sysconfig;print(sysconfig.get_path('purelib'))",
+            ],
+            text=True,
+        ).strip()
+    )
+    if not site.resolve().is_relative_to(bundle.resolve()):
+        raise RuntimeError("The Python installation is not relocatable")
+    locked = bundle / "requirements.txt"
+    subprocess.run(
+        [
+            "uv",
+            "export",
+            "--locked",
+            "--no-dev",
+            "--no-emit-project",
+            "--no-header",
+            *(["--extra", "ml", "--no-emit-package", "torch"] if ml else []),
+            "-o",
+            locked,
+            "--quiet",
+        ],
+        check=True,
+    )
+    if ml:
+        # Keep the CPU-only wheel source exclusive to torch, as in pyproject.toml.
+        packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
+        torch = next(package for package in packages if package["name"] == "torch")
+        target = "win_amd64" if WINDOWS else "manylinux_2_28_x86_64"
+        (wheel,) = (
+            w
+            for w in torch["wheels"]
+            if w["url"].endswith(f"-cp314-cp314-{target}.whl")
+        )
+        with locked.open("a", encoding="utf-8") as output:
+            print(f"\ntorch @ {wheel['url']} --hash={wheel['hash']}", file=output)
+    subprocess.run(
+        [
+            "uv",
+            "pip",
+            "install",
+            "--python",
+            interpreter,
+            "--target",
+            site,
+            "--link-mode",
+            "copy",
+            "--no-deps",
+            "--only-binary",
+            ":all:",
+            "--require-hashes",
+            "-r",
+            locked,
+        ],
+        check=True,
+    )
+    return site
+
+
+def build(ml: bool) -> None:
+    if sys.platform not in {"linux", "win32"} or platform.machine().lower() not in {
+        "amd64",
+        "x86_64",
+    }:
+        raise SystemExit("Build on x86-64 Windows or Linux")
+    os.chdir(ROOT)
+    dist = ROOT / "dist"
+    dist.mkdir(exist_ok=True)
+    cache = Path(os.environ.get("GITL_PYTHON_CACHE", dist / "python-cache")).resolve()
+    name = f"graph-in-the-lab-{sys.platform}-x64" + ("-ml" if ml else "")
+    with tempfile.TemporaryDirectory(dir=dist) as directory:
+        bundle = Path(directory) / "graph-in-the-lab"
+        bundle.mkdir()
+        site = runtime(bundle, cache, ml)
+        package = site / "backend"
+        # Ship only versioned sources and docs. A developer may keep private
+        # datasets or notes alongside the tracked examples.
+        files = subprocess.check_output(
+            ["git", "ls-files", "-z", "--", "backend", "docs"]
+        )
+        for path in files.split(b"\0"):
+            if not path:
+                continue
+            relative = Path(path.decode())
+            if relative.is_symlink():
+                raise ValueError(f"Unexpected symlink in package input: {relative}")
+            base = site if relative.parts[0] == "backend" else bundle
+            target = base / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(relative, target)
+        if not (package / "desktop.py").exists():
+            raise SystemExit("Include the desktop entry point in the source checkout")
+        shutil.copytree(ROOT / "apps/web/dist", package / "web")
+        shutil.copy2(DESKTOP / "target/release" / EXE, bundle / EXE)
+        shutil.copy2(DESKTOP / "sigma-LICENSE.txt", bundle)
+        shutil.copy2(package / "web/web-licenses.md", bundle)
+        readme = (bundle / "docs/DESKTOP.md").read_text(encoding="utf-8")
+        (bundle / "README.md").write_text(
+            re.sub(r"\]\(([A-Z-]+\.md)\)", r"](docs/\1)", readme), encoding="utf-8"
+        )
+        credits = Path("backend/ml/data/README.md")
+        (bundle / credits).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(site / credits, bundle / credits)
+        rust_notices(bundle / "rust-notices.txt")
+        if WINDOWS:
+            (bundle / "browser.cmd").write_text(
+                '@echo off\n"%~dp0runtime\\python.exe" -I -B -m backend.desktop\n',
+                encoding="ascii",
+            )
+            archive = dist / (name + ".zip")
+            with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
+                for file in bundle.rglob("*"):
+                    if file.is_file():
+                        zipped.write(file, file.relative_to(directory))
+        else:
+            launcher = bundle / "browser.sh"
+            launcher.write_text(
+                "#!/bin/sh\n"
+                'exec "$(dirname "$0")/runtime/bin/python3" -I -B -m backend.desktop\n'
+            )
+            launcher.chmod(0o755)
+            archive = dist / (name + ".tar.gz")
+            with tarfile.open(archive, "w:gz", compresslevel=3) as tar:
+                tar.add(bundle, arcname=bundle.name)
+        digest = checksum(archive)
+        Path(str(archive) + ".sha256").write_text(
+            f"{digest}  {archive.name}\n", encoding="ascii"
+        )
+        print(archive, digest)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ml", action="store_true")
+    build(parser.parse_args().ml)

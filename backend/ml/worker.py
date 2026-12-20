@@ -63,6 +63,7 @@ class TrainingWorker:
             process = subprocess.Popen(
                 [
                     sys.executable,
+                    *(["-I", "-B"] if sys.flags.isolated else []),
                     "-X",
                     "utf8",
                     "-m",
