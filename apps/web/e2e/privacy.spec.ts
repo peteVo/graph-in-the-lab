@@ -43,8 +43,21 @@ test("reject cross-origin writes, confirm hiding, and keep imported labels inert
   expect(saved.ok()).toBeTruthy();
   await page.goto("/");
   const project = page.getByRole("button", { name: /Privacy fixture Rev 1/ });
+  const table = page.getByRole("button", { name: "Data table" });
+  const { id } = (await saved.json()) as { id: string };
+  await page.route(
+    `**/api/graphs/${id}`,
+    async (route) => {
+      await expect(table).toBeDisabled();
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await project.click();
-  await page.getByRole("button", { name: "Data table" }).press("Enter");
+  await expect(project).toHaveAttribute("aria-current", "page");
+  await expect(table).toBeEnabled();
+  await table.press("Enter");
+  await expect(table).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: label })).toBeVisible();
   await page
     .getByRole("button", { name: "Project", exact: true })

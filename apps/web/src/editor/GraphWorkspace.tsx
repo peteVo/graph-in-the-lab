@@ -489,8 +489,18 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
       run: () => void workspace.save(),
       disabled: editingUnavailable || Boolean(active && !workspace.dirty),
     },
-    { id: "table", label: text.editTable, run: () => setView("table") },
-    { id: "canvas", label: text.showCanvas, run: () => setView("canvas") },
+    {
+      id: "table",
+      disabled: opening,
+      label: text.editTable,
+      run: () => setView("table"),
+    },
+    {
+      id: "canvas",
+      disabled: opening,
+      label: text.showCanvas,
+      run: () => setView("canvas"),
+    },
     {
       id: "ml",
       label: text.ml,
@@ -725,6 +735,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             <div className="view-options" role="group" aria-label="Graph view">
               <button
                 type="button"
+                disabled={opening}
                 aria-pressed={view === "canvas"}
                 onClick={() => setView("canvas")}
               >
@@ -732,6 +743,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               </button>
               <button
                 type="button"
+                disabled={opening}
                 aria-pressed={view === "table"}
                 onClick={() => setView("table")}
               >

@@ -5,17 +5,16 @@ test("recover edits, save a named view, and transfer a project bundle and backup
   page,
 }, testInfo) => {
   await page.goto("/");
+  const projectName = `Persistence study ${testInfo.repeatEachIndex + 1}`;
   await page.getByRole("button", { name: "New graph" }).click();
   const graphName = page.getByLabel("Graph name", { exact: true });
-  await graphName.fill("Persistence study");
+  await graphName.fill(projectName);
   await graphName.press("Enter");
   await page.getByRole("button", { name: "Add node", exact: true }).click();
   await expect(page.getByText(/Draft autosaved/)).toBeVisible();
   await page.reload();
   await expect(page.getByText(/Recovered draft/)).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Persistence study" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: projectName })).toBeVisible();
   await page.getByRole("button", { name: "Save graph", exact: true }).click();
   await expect(page.getByText("Revision 1", { exact: true })).toBeVisible();
 
@@ -33,7 +32,7 @@ test("recover edits, save a named view, and transfer a project bundle and backup
   await expect(page.getByText("View saved.")).toBeVisible();
   await page.reload();
   const library = page.getByRole("navigation", { name: "Saved graphs" });
-  await library.getByRole("button", { name: /Persistence study/ }).click();
+  await library.getByRole("button", { name: projectName }).click();
   await page.getByRole("button", { name: "Project", exact: true }).click();
   await expect(page.getByLabel("Project description")).toHaveValue(
     "A local study retained across sessions.",
@@ -82,9 +81,9 @@ test("recover edits, save a named view, and transfer a project bundle and backup
 
   await page.getByText("Import and backup", { exact: true }).click();
   await page.getByLabel("Import project bundle").setInputFiles(file);
-  await expect(
-    library.getByRole("button", { name: /Persistence study/ }),
-  ).toHaveCount(2);
+  await expect(library.getByRole("button", { name: projectName })).toHaveCount(
+    2,
+  );
   const backupDownload = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download library backup" }).click();
   const backup = await backupDownload;

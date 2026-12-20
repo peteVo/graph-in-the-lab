@@ -145,4 +145,4 @@ Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scie
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M29 are done. M30 awaits cross-platform verification. M31–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M29 are done. M30 is verifying the Windows project-opening fix. M31–M32 are TODO. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
