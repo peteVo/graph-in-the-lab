@@ -144,5 +144,90 @@ Gate: tested packaged startup and actual core journey on supported CI platforms;
 Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scientific references, biology/ML examples, API and developer docs, reproducibility tutorials, limitations, privacy, changelog, troubleshooting, README with verified quickstart and artifacts.
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
+## Phase F — Quality, Scientific Trust and Beta Readiness
+
+Target **`v0.2.0-beta.1`**. Start with M33. M34 and M35 can investigate the same baseline independently. Finish all three critical milestones before expanding the product. M36 and M37 can then proceed in parallel. Use M38 to decide whether to offer the candidate publicly under the [beta verification criteria](docs/VERIFICATION.md#public-beta-decision).
+
+### M33 — Usability and visual design audit (TODO)
+
+**Critical · Depends on M32.** Walk through the five [audience journeys](GOAL.md#audiences-and-user-journeys) and inventory every screen. Start with a blank library and follow a beginner through generating a network, running an experiment, interpreting the result and reopening saved work. Check discoverability, visual hierarchy, terminology, controls, empty states, errors and recovery. Include keyboard navigation, the table alternative, both themes and narrow screens.
+
+**Acceptance criteria**
+
+Record each finding with severity, steps and screenshots. Fix blockers, compare before and after, and cover the corrected journeys with browser tests. Document the tasks to observe with first-time users in M38.
+
+### M34 — Independent scientific review (TODO)
+
+**Critical · Depends on M32.** Map each method to its equations, assumptions, reference and implementation. Follow [scientific methodology](docs/SCIENCE.md). Prioritize path costs and denominators, simulation update order, independent versus paired repetitions, biological evidence, ML leakage and causal claims. Check what the interface and exported notebooks tell users as well as the calculations.
+
+**Acceptance criteria**
+
+Have a reviewer independent of the original implementation check each area. Record the reviewer, reference calculation, fixtures, tolerances and discrepancies. Reproduce key results without calling the workbench routine under review. Resolve findings that could change a conclusion and add regression tests. Identify any areas still awaiting independent review.
+
+### M35 — Performance and stability (TODO)
+
+**Critical · Depends on M32.** Investigate the [observed rendering stalls](docs/PERFORMANCE.md) by separating input delay, layout execution, transfer and rendering. Repeat the 240, 1,000 and 10,000-node sparse fixtures on documented Windows and Linux hardware. Compare cold and warm runs, isolated and competing workloads, and browser and native behavior. Exercise cancellation, interrupted batches and recovery.
+
+**Acceptance criteria**
+
+Publish before-and-after timings, frame gaps, memory measurements and failures with the hardware and build identifiers. Meet the existing baseline and memory budgets, verify saved work survives interruption and document practical limits on larger graphs.
+
+### M36 — Installers, signing and durable distribution (TODO)
+
+**High · Depends on M33–M35.** Prepare Windows and Linux installers alongside portable builds. Resolve the project license with the owner, check third-party notices, arrange signing outside the repository and prepare GitHub Releases assets, checksums, release notes and rollback instructions.
+
+**Acceptance criteria**
+
+On physical Windows and Linux systems, verify the candidate's signatures and checksums, clean install, offline launch, save and reopen, update, backup restore and uninstall. Record any missing credentials or hardware explicitly. Use the tested candidate for the pilot and defer public release until the M38 decision.
+
+### M37 — Real-world datasets and guided projects (TODO)
+
+**High · Depends on M33–M35.** Select small, appropriately licensed datasets for guided network science, biology and ML projects. Build on the [offline labs](docs/TUTORIALS.md). Give each project a research question, source version, license, checksum, preprocessing steps, expected result and interpretation limits.
+
+**Acceptance criteria**
+
+Reproduce each project from a clean checkout and a packaged build. Check permissions before redistribution, supply an offline alternative for restricted or live sources and verify exported results against the documented expectations.
+
+### M38 — Student and researcher pilot (TODO)
+
+**High · Depends on M36 and M37.** Run an opt-in pilot with students and researchers using the packaged candidate. Observe the M33 tasks without coaching, then a guided project. Record completion, time, requests for help, errors and how participants interpret the output. Collect minimal feedback without default telemetry.
+
+**Acceptance criteria**
+
+Summarize anonymized observations by task and audience, including unsuccessful attempts. Fix and retest blockers. Record a release or hold recommendation against the [beta criteria](docs/VERIFICATION.md#public-beta-decision). Publish the approved build and checksums through GitHub Releases only after owner authorization.
+
+## Phase G — Outreach and localization
+
+These medium-priority milestones follow the pilot. They can proceed independently and do not gate the first beta.
+
+### M39 — Public website, demonstrations and tutorials (TODO)
+
+**Medium · Depends on M38.** Prepare a public site with a short demonstration, beginner and research tutorials, platform requirements, verified downloads, privacy information and known limitations.
+
+**Acceptance criteria**
+
+Test accessible navigation on desktop and mobile, replay demonstrations against the named release and verify that download links and checksums match published assets.
+
+### M40 — German and Vietnamese localization (TODO)
+
+**Medium · Depends on M38.** Move remaining user-facing strings into translation resources. Review German and Vietnamese scientific terminology, labels, validation messages, help, numbers and units. Preserve stable identifiers and machine-readable data across locales.
+
+**Acceptance criteria**
+
+Review both translations with fluent readers. Test fallback to English, text expansion, keyboard flows and the same seeded project in all three languages. Verify that locale changes preserve saved parameters and numerical results.
+
+## Longer-term opportunities
+
+Revisit these ideas after pilot feedback. They have no assigned milestone or release date.
+
+- Interactive university course modules with exercises.
+- A visual workflow builder for experiments.
+- A Python SDK for researchers.
+- A curated collection of reproducible projects based on published experiments.
+- Optional local AI assistance for explaining algorithms and results, with the full workbench usable without it.
+
 ## Progress
+
 M00–M32 are done. Application revision `7215283550755dd8714f1194da87491896d76c08` passed source, core package and optional CPU package checks on Windows and Ubuntu. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+
+M33–M40 are planned. The next task is to capture the M33 first-use journey and record where a beginner needs help.

@@ -23,3 +23,9 @@ No mandatory LLM, account, cloud, telemetry, GPU or paid service. External data 
 
 ## Definition of success
 A clean clone can be installed from documented commands; users can create/import/edit/save networks, run and compare scientifically validated experiments offline, reopen projects, and export reproducible outputs. Core desktop and browser journeys pass automated tests on supported OSes. Optional biology and ML features degrade gracefully when dependencies or external services are unavailable. A release must have real tested functionality, no mock-only production screens, and honest performance claims.
+
+## Next target — Quality, Scientific Trust and Beta Readiness
+
+The proposed first public beta is `v0.2.0-beta.1`. Its central test is whether a first-time user can start offline, run an experiment, explain the result and save or share it without a separate manual. A researcher should be able to trace the same result back to its inputs, assumptions and uncertainty, then reproduce it outside the workbench.
+
+Prioritize usability, independent scientific review and stability before adding features. The [roadmap](PLANS.md) defines M33–M40 and the [beta verification criteria](docs/VERIFICATION.md#public-beta-decision) describe the evidence needed for a release decision. A release date and project license remain open.

@@ -60,3 +60,17 @@ The last line uses a POSIX shell. In PowerShell, set `$env:GRAPH_IN_THE_LAB_TEST
 Follow [portable build verification](DESKTOP.md#verify-a-package) with `--full`. Check both the native completion message and Playwright's final counts. The automated window test creates, saves and reopens a graph and runs a layout. The Chromium suite covers the broader workflows using the packaged API and assets. Both tests use temporary libraries.
 
 For a release candidate, match the commit identifier on the CI and Portable builds runs to the checked-out SHA. Verify both operating systems, optional CPU tests and both archives. Check each extracted archive against its own checksum. Record the OS, platform dependencies and unsupported configurations with the evidence. Keep signed distribution, GPU behavior and physical-device coverage separate from hosted runner results.
+
+## Public beta decision
+
+For the proposed `v0.2.0-beta.1`, attach the following evidence to the candidate commit in the [development log](DEVELOPMENT-LOG.md). Record the build used for each observation and repeat affected checks after fixes.
+
+| Question | Evidence for the decision |
+| --- | --- |
+| Can a beginner finish unaided? | M33 and M38 observations of starting offline, generating a graph, running an experiment, explaining the result and reopening saved work. Report attempts, completions, assistance and remaining barriers. |
+| Can a researcher trust the result? | M34 independent comparisons, assumptions and discrepancy resolutions, plus M37 dataset permissions, provenance and reproduced outputs. Include the exported script and notebook checks. |
+| Will the workbench stay responsive and preserve work? | M35 repeated measurements against the [performance budgets](PERFORMANCE.md), including outliers under load, and successful cancellation, recovery and backup tests. |
+| Can people install and update safely? | M36 license decision, notices, verified signatures and checksums, physical Windows and Linux results, and update and rollback evidence. Include the exact artifacts tested. |
+| What changed after the pilot? | M38 anonymized findings, fixes, retests and known limitations. Keep participant identities and private datasets out of version control. |
+
+Recommend **hold** if a required check is missing, a critical issue remains, or a known error could change a scientific conclusion or cause data loss. Record the issue and the evidence needed to clear it. Otherwise, record the candidate SHA, passing CI and package runs, residual risks and a recommendation for owner review. Publishing a public beta is a separate decision.
