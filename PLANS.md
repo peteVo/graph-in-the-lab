@@ -140,9 +140,9 @@ Gate: adversarial import fixtures, security and accessibility regression, no cri
 Depends: M07,M17,M29,M30. Tauri shell with managed local Python sidecar, portable web mode, Windows and Linux packaging, startup/shutdown handling, optional ML extras, documented updates, checksums, automated artifact smoke and release pipeline.
 Gate: tested packaged startup and actual core journey on supported CI platforms; if OS signing or real hardware unavailable state exactly what is unverified. No fake installer links.
 
-### M32 — Documentation, tutorials and final acceptance (IN PROGRESS)
+### M32 — Documentation, tutorials and final acceptance (DONE)
 Depends: M19–M22,M24–M28,M31. Beginner walkthroughs, algorithm math and scientific references, biology/ML examples, API and developer docs, reproducibility tutorials, limitations, privacy, changelog, troubleshooting, README with verified quickstart and artifacts.
 Gate: fresh clone + package smoke, all supported workflows and exported notebook checks, full test suite and remote CI on release SHA, no critical open bugs; record deferred optional limitations.
 
 ## Progress
-M00–M31 are done. M32 is checking the final revision with the SQLite session improvement on both supported platforms. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
+M00–M32 are done. Application revision `7215283550755dd8714f1194da87491896d76c08` passed source, core package and optional CPU package checks on Windows and Ubuntu. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
