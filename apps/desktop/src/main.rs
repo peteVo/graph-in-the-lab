@@ -63,6 +63,7 @@ fn start(smoke: bool) -> Result<(Server, tauri::Url), Box<dyn std::error::Error>
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let smoke = std::env::args().nth(1).as_deref() == Some("--smoke");
+    let profile = smoke && std::env::var("GRAPH_IN_THE_LAB_PROFILE").as_deref() == Ok("1");
     let (server, url) = start(smoke)?;
     let origin = url.origin();
     let app = tauri::Builder::default()
@@ -74,10 +75,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
                 .on_navigation(move |next| next.origin() == origin);
             if smoke {
+                let mut script = include_str!("smoke.js").to_owned();
+                if profile {
+                    script.push('\n');
+                    script.push_str(include_str!("layout-profile.js"));
+                }
                 builder = builder
-                    .initialization_script(include_str!("smoke.js"))
-                    .on_document_title_changed(|window, title| {
-                        if title == "GITL_SMOKE_PASSED" {
+                    .initialization_script(script)
+                    .on_document_title_changed(move |window, title| {
+                        if profile && let Some(record) = title.strip_prefix("GITL_PROFILE_JSON:") {
+                            if record.len() <= 512
+                                && record.starts_with('{')
+                                && record.ends_with('}')
+                                && record.bytes().all(|byte| {
+                                    byte.is_ascii_alphanumeric() || b"{}_\":,. -".contains(&byte)
+                                })
+                            {
+                                println!("NATIVE_PROFILE_JSON {record}");
+                            } else {
+                                eprintln!("Rejected malformed native profile record");
+                                window.app_handle().exit(1);
+                            }
+                        } else if title == "GITL_SMOKE_PASSED" {
                             println!("Native create, save, reopen and layout passed");
                             window.app_handle().exit(0);
                         } else if title.starts_with("GITL_SMOKE_FAILED") {
@@ -87,7 +106,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     });
                 let handle = app.handle().clone();
                 thread::spawn(move || {
-                    thread::sleep(Duration::from_secs(90));
+                    thread::sleep(Duration::from_secs(if profile { 300 } else { 90 }));
                     handle.exit(2);
                 });
             }

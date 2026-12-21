@@ -2,6 +2,8 @@
 
 Keep the extracted directory together. Choose a trusted build for your operating system and verify its SHA-256 against the separate checksum file before extracting. A matching checksum checks file integrity. These builds are unsigned.
 
+The project's own code is licensed under Apache-2.0. See the included `LICENSE` file. Third-party terms are in `rust-notices.txt`, `web-licenses.md`, `sigma-LICENSE.txt` and the Python runtime and package directories. Dataset credits are in `backend/ml/data/README.md`.
+
 ## Open the lab
 
 On x86-64 Linux, run `./graph-in-the-lab` from the extracted directory. The native window uses GTK 3 and WebKitGTK 4.1. On x64 Windows, run `graph-in-the-lab.exe` with Microsoft Edge WebView2 Runtime installed. See [Tauri's platform requirements](https://v2.tauri.app/start/prerequisites/). Keep the console open while using the app. Closing the workbench stops its local Python service.

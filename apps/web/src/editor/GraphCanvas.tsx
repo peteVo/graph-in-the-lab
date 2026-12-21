@@ -161,6 +161,11 @@ export default function GraphCanvas(props: Props) {
   const overview = useRef<HTMLCanvasElement>(null);
   const displayScale = useRef(1);
   const fitted = useRef<string | null>(null);
+  const populated = useRef<{
+    renderer: Renderer;
+    graph: Graph;
+    appearance: Appearance | undefined;
+  } | null>(null);
   const [renderer, setRenderer] = useState<Renderer | null>(null);
   const [unavailable, setUnavailable] = useState(false);
 
@@ -198,7 +203,9 @@ export default function GraphCanvas(props: Props) {
               },
             },
             settings: {
-              autoRescale: "once",
+              // fitGraph locks the box between fits. "once" would also
+              // freeze the old extent across in-place coordinate updates.
+              autoRescale: true,
               itemSizesReference: "screen",
               enableNodeDrag: true,
               enableEdgeEvents: true,
@@ -314,7 +321,6 @@ export default function GraphCanvas(props: Props) {
     const container = host.current;
     // Sigma's drag manager holds the graph passed to its constructor.
     const visual = stage.getGraph();
-    visual.clear();
     const density =
       graph.nodes.length > 2000
         ? 0.18
@@ -333,6 +339,30 @@ export default function GraphCanvas(props: Props) {
     const fit = fitted.current !== fitToken || scale !== displayScale.current;
     let index = 0;
     let frame = 0;
+    // The editor replaces immutable arrays on topology and attribute edits.
+    // A completed layout can reuse every edge and change just the coordinates.
+    const last = populated.current;
+    populated.current = null;
+    if (
+      last?.renderer === stage &&
+      last.appearance === appearance &&
+      last.graph.nodes === graph.nodes &&
+      last.graph.edges === graph.edges &&
+      last.graph.settings === graph.settings &&
+      last.graph.attributes === graph.attributes &&
+      graph.nodes.every(({ id }) => Object.hasOwn(graph.positions, id))
+    ) {
+      visual.updateEachNodeAttributes(
+        (id, attributes) => {
+          const { x, y } = graph.positions[id];
+          return { ...attributes, x: x / scale, y: y / scale };
+        },
+        { attributes: ["x", "y"] },
+      );
+      finish();
+      return;
+    }
+    visual.clear();
     function populate() {
       const end = Math.min(index + 3000, total);
       for (; index < end; index++) {
@@ -388,6 +418,10 @@ export default function GraphCanvas(props: Props) {
         frame = requestAnimationFrame(populate);
         return;
       }
+      finish();
+    }
+    function finish() {
+      populated.current = { renderer: stage, graph, appearance };
       displayScale.current = scale;
       if (fit) {
         fitGraph(stage);

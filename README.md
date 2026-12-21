@@ -49,4 +49,4 @@ These are teaching and research tools. Treat biological associations, synthetic 
 - [Changes](docs/CHANGELOG.md) · [Product goal](GOAL.md) · [Roadmap](PLANS.md) · [Development log](docs/DEVELOPMENT-LOG.md)
 - [Shared agent instructions](AGENTS.md) · [Orchestration protocol](ORCHESTRATOR.md) · [Google agent entry point](GEMINI.md)
 
-The project license awaits owner selection. [Iris and Wine credits and terms](backend/ml/data/README.md) and third-party notices apply separately.
+The project's own code is licensed under the [Apache License 2.0](LICENSE). [Iris and Wine credits and terms](backend/ml/data/README.md) and third-party notices apply separately.

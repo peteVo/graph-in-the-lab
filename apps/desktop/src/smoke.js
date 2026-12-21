@@ -41,6 +41,9 @@ window.addEventListener("DOMContentLoaded", async () => {
       () => document.body.textContent.includes("Unsaved edits"),
       "layout",
     );
+    if (window.gitlProfileLayouts) {
+      await window.gitlProfileLayouts();
+    }
     document.title = "GITL_SMOKE_PASSED";
   } catch (error) {
     document.title = "GITL_SMOKE_FAILED " + String(error);

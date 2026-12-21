@@ -61,6 +61,41 @@ test("explore a graph with keyboard filters, sorting, visual mappings and a layo
   await expect(page.getByText(/Unsaved edits/)).toHaveCount(0);
 });
 
+test("redraw coordinates on layout and undo while preserving styling and topology", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("Explore").click();
+  await page.getByLabel("Layout method").selectOption("grid");
+  await page.getByLabel("Node color").selectOption("group");
+  await page.getByLabel("Node size").selectOption("degree");
+  await expect(
+    page.getByRole("group", { name: "Node color legend" }),
+  ).toContainText("east");
+  const overview = page.locator(".canvas-overview canvas");
+  const snapshot = () =>
+    overview.evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+  await button("Fit graph").click();
+  const original = await snapshot();
+  await button("Apply layout").click();
+  await expect(page.getByText(/Unsaved edits/)).toBeVisible();
+  await expect.poll(snapshot).not.toBe(original);
+  const changed = await snapshot();
+  await button("Undo").click();
+  await expect(page.getByText(/Unsaved edits/)).toHaveCount(0);
+  await expect.poll(snapshot).not.toBe(changed);
+  await expect.poll(snapshot).toBe(original);
+  await expect(
+    page.getByRole("group", { name: "Node color legend" }),
+  ).toContainText("west");
+  await button("Data table").click();
+  await expect(
+    page.getByRole("table", { name: "Edges" }).getByRole("row"),
+  ).toHaveCount(12);
+});
+
 for (const [rows, columns] of [
   [15, 16],
   [25, 40],
@@ -73,7 +108,8 @@ for (const [rows, columns] of [
       ? "the browser stays responsive during a bounded force layout"
       : `render a sparse hierarchical layout with ${count} nodes`,
     async ({ page, request, browser }, testInfo) => {
-      if (count === 10_000) test.slow();
+      if (count === 10_000 || process.env.GRAPH_IN_THE_LAB_PROFILE === "1")
+        test.slow();
       const name = `Layout CPU fixture ${count}`;
       const nodes = Array.from({ length: count }, (_, i) => ({ id: `n${i}` }));
       const edges = nodes.flatMap(({ id }, i) =>
@@ -129,71 +165,153 @@ for (const [rows, columns] of [
           await expect(apply).toBeEnabled();
           await expect(page.getByText(/Unsaved edits/)).toHaveCount(0);
         }
-        const response = page.waitForResponse(
-          (response) =>
-            new URL(response.url()).pathname === "/api/layouts/preview",
-        );
-        const measurement = await page.evaluateHandle(() => {
-          const start = performance.now();
-          let previous = start;
-          let frames = 0;
-          let maxGapMs = 0;
-          let done = false;
-          function record() {
-            const now = performance.now();
-            frames++;
-            maxGapMs = Math.max(maxGapMs, now - previous);
-            previous = now;
-            if (!done) requestAnimationFrame(record);
+        const profile = process.env.GRAPH_IN_THE_LAB_PROFILE === "1";
+        for (const phase of profile ? ["first", "repeat"] : ["first"]) {
+          if (phase === "repeat") {
+            await page
+              .getByRole("button", { name: "Undo", exact: true })
+              .click();
+            await expect(page.getByText(/Unsaved edits/)).toHaveCount(0);
+            await expect(canvas).toHaveAttribute("aria-busy", "false", {
+              timeout: 20000,
+            });
           }
-          requestAnimationFrame(record);
-          return () => {
-            done = true;
-            return { frames, elapsedMs: previous - start, maxGapMs };
-          };
-        });
-        await apply.click();
-        const result = await response;
-        expect(result.ok()).toBe(true);
-        await expect(apply).toBeEnabled();
-        await expect(page.getByText(/Unsaved edits/)).toBeVisible();
-        await expect(canvas).toHaveAttribute("aria-busy", "false", {
-          timeout: 20000,
-        });
-        const stats = await measurement.evaluate(
-          (stop) =>
-            new Promise<ReturnType<typeof stop>>((resolve) => {
-              requestAnimationFrame(() =>
-                requestAnimationFrame(() => resolve(stop())),
+          const response = page.waitForResponse(
+            (response) =>
+              new URL(response.url()).pathname === "/api/layouts/preview",
+          );
+          const measurement = await apply.evaluateHandle((button) => {
+            performance.clearResourceTimings();
+            let clicked = 0;
+            button.addEventListener(
+              "click",
+              () => {
+                clicked = performance.now();
+              },
+              { once: true, capture: true },
+            );
+            const start = performance.now();
+            let previous = start;
+            let frames = 0;
+            let maxGapMs = 0;
+            let maxGapStartMs = 0;
+            let done = false;
+            function record() {
+              const now = performance.now();
+              frames++;
+              if (now - previous > maxGapMs) {
+                maxGapMs = now - previous;
+                maxGapStartMs = previous - start;
+              }
+              previous = now;
+              if (!done) requestAnimationFrame(record);
+            }
+            requestAnimationFrame(record);
+            return () => {
+              done = true;
+              const transfer = (
+                performance.getEntriesByType(
+                  "resource",
+                ) as PerformanceResourceTiming[]
+              ).find(
+                (entry) =>
+                  new URL(entry.name).pathname === "/api/layouts/preview",
               );
-            }),
-        );
-        await measurement.dispose();
-        await page.screenshot({ path: testInfo.outputPath("layout.png") });
-        await mkdir(testInfo.outputDir, { recursive: true });
-        const report = testInfo.outputPath("layout-responsiveness.json");
-        await writeFile(
-          report,
-          JSON.stringify(
-            {
-              browser: browser.version(),
-              nodes: count,
-              edges: edges.length,
-              ...stats,
-            },
-            null,
-            2,
-          ),
-        );
-        await testInfo.attach("layout-responsiveness", {
-          path: report,
-          contentType: "application/json",
-        });
-        expect(stats.frames).toBeGreaterThan(2);
-        if (baseline) expect(stats.maxGapMs).toBeLessThan(600);
-        expect(Object.keys((await result.json()).positions)).toHaveLength(
-          count,
-        );
+              if (!transfer || !clicked)
+                throw Error("Missing layout request timing");
+              return {
+                frames,
+                elapsedMs: previous - start,
+                maxGapMs,
+                maxGapStartMs,
+                beforeClickMs: clicked - start,
+                submitMs: transfer.startTime - clicked,
+                requestToHeadersMs: transfer.responseStart - transfer.startTime,
+                downloadMs: transfer.responseEnd - transfer.responseStart,
+                afterDownloadMs: previous - transfer.responseEnd,
+                responseBytes: transfer.decodedBodySize,
+              };
+            };
+          });
+          await apply.click();
+          const result = await response;
+          expect(result.ok()).toBe(true);
+          await expect(apply).toBeEnabled();
+          await expect(page.getByText(/Unsaved edits/)).toBeVisible();
+          await expect(canvas).toHaveAttribute("aria-busy", "false", {
+            timeout: 20000,
+          });
+          const stats = await measurement.evaluate(
+            (stop) =>
+              new Promise<ReturnType<typeof stop>>((resolve) => {
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() => resolve(stop())),
+                );
+              }),
+          );
+          await measurement.dispose();
+          const worker = await result.headerValue("server-timing");
+          expect(worker).toMatch(/^worker;dur=[0-9.]+$/);
+          const workerMs = Number(worker?.split("=")[1]);
+          expect(workerMs).toBeGreaterThan(0);
+          if (phase === "first") {
+            await page.screenshot({
+              path: testInfo.outputPath("layout.png"),
+              fullPage: true,
+            });
+          }
+          // The layout normalizes both grid axes. Reusing the opening extent
+          // shrinks the graph to one corner even when all coordinates arrived.
+          const span = await page
+            .locator(".canvas-overview canvas")
+            .evaluate((element) => {
+              const canvas = element as HTMLCanvasElement;
+              const ctx = canvas.getContext("2d")!;
+              const width = canvas.width - 12;
+              const height = canvas.height - 12;
+              const pixels = ctx.getImageData(6, 6, width, height).data;
+              let top = height;
+              let bottom = 0;
+              for (let i = 3; i < pixels.length; i += 4) {
+                if (pixels[i] < 128) continue;
+                const y = Math.floor(i / (4 * width));
+                top = Math.min(top, y);
+                bottom = Math.max(bottom, y);
+              }
+              return bottom - top;
+            });
+          expect(span).toBeGreaterThan(40);
+          await mkdir(testInfo.outputDir, { recursive: true });
+          const report = testInfo.outputPath(
+            phase === "first"
+              ? "layout-responsiveness.json"
+              : "layout-repeat.json",
+          );
+          await writeFile(
+            report,
+            JSON.stringify(
+              {
+                browser: browser.version(),
+                phase,
+                workerMs,
+                nodes: count,
+                edges: edges.length,
+                ...stats,
+              },
+              null,
+              2,
+            ),
+          );
+          await testInfo.attach("layout-responsiveness", {
+            path: report,
+            contentType: "application/json",
+          });
+          expect(stats.frames).toBeGreaterThan(2);
+          if (baseline) expect.soft(stats.maxGapMs).toBeLessThan(600);
+          expect(Object.keys((await result.json()).positions)).toHaveLength(
+            count,
+          );
+        }
       } finally {
         await request.delete(`/api/graphs/${id}`, {
           params: { expected_revision: 1 },

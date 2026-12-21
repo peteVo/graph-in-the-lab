@@ -11,6 +11,10 @@ on:
         description: Include CPU training in the portable archive
         type: boolean
         default: false
+      profile_layouts:
+        description: Compare first and repeat layouts in Chromium and the native window
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -95,3 +99,22 @@ jobs:
           name: packaged-browser-${{ matrix.os }}
           path: apps/web/test-results/
           retention-days: 7
+      - name: Profile packaged layouts and measure Python allocations
+        if: inputs.profile_layouts
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+        run: |
+          mkdir -p dist/profile
+          uv run --locked python -m scripts.benchmark_layouts | tee dist/profile/allocations.txt
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            xvfb-run -a uv run --locked python -m scripts.profile_package dist/*.tar.gz
+          else
+            uv run --locked python -m scripts.profile_package dist/*.zip
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && inputs.profile_layouts
+        with:
+          name: layout-profile-${{ matrix.os }}-${{ github.sha }}
+          path: dist/profile/
+          retention-days: 14

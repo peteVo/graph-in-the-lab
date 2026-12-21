@@ -198,11 +198,15 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     Boolean(busy) || workspace.initializing || layoutBusy;
   const filtered = useMemo(() => exploreGraph(graph, filter), [graph, filter]);
   const displayedAppearance = useMemo(() => {
-    const base = appearance(graph, filter, theme);
+    const base = appearance(
+      { nodes: graph.nodes, edges: graph.edges },
+      filter,
+      theme,
+    );
     return panel === "structure" && groups
       ? { ...base, ...communityColors(groups, theme) }
       : base;
-  }, [graph, filter, theme, panel, groups]);
+  }, [graph.nodes, graph.edges, filter, theme, panel, groups]);
   const animatedAppearance = useMemo(
     () => algorithmAppearance(animation, theme),
     [animation, theme],

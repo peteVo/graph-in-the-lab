@@ -187,6 +187,7 @@ def build(ml: bool) -> None:
             raise SystemExit("Include the desktop entry point in the source checkout")
         shutil.copytree(ROOT / "apps/web/dist", package / "web")
         shutil.copy2(DESKTOP / "target/release" / EXE, bundle / EXE)
+        shutil.copy2(ROOT / "LICENSE", bundle)
         shutil.copy2(DESKTOP / "sigma-LICENSE.txt", bundle)
         shutil.copy2(package / "web/web-licenses.md", bundle)
         readme = (bundle / "docs/DESKTOP.md").read_text(encoding="utf-8")

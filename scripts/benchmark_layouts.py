@@ -23,7 +23,9 @@ def grid(rows: int, columns: int) -> Graph:
 
 
 def measure(request: LayoutPreviewRequest) -> None:
+    start = perf_counter()
     expected = preview_layout(request)
+    first_ms = 1000 * (perf_counter() - start)
     times = []
     for _ in range(5):
         gc.collect()
@@ -43,7 +45,7 @@ def measure(request: LayoutPreviewRequest) -> None:
     graph = request.graph
     print(
         f"{request.method} {len(graph.nodes)} nodes {len(graph.edges)} edges "
-        f"median {median(times):.2f} ms peak {peak:.2f} MiB",
+        f"first {first_ms:.2f} ms median {median(times):.2f} ms peak {peak:.2f} MiB",
         flush=True,
     )
     if peak >= 128:

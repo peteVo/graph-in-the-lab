@@ -28,4 +28,4 @@ A clean clone can be installed from documented commands; users can create/import
 
 The proposed first public beta is `v0.2.0-beta.1`. Its central test is whether a first-time user can start offline, run an experiment, explain the result and save or share it without a separate manual. A researcher should be able to trace the same result back to its inputs, assumptions and uncertainty, then reproduce it outside the workbench.
 
-Prioritize usability, independent scientific review and stability before adding features. The [roadmap](PLANS.md) defines M33–M40 and the [beta verification criteria](docs/VERIFICATION.md#public-beta-decision) describe the evidence needed for a release decision. A release date and project license remain open.
+Prioritize usability, independent scientific review and stability before adding features. The [roadmap](PLANS.md) defines M33–M40 and the [beta verification criteria](docs/VERIFICATION.md#public-beta-decision) describe the evidence needed for a release decision. The owner selected [Apache-2.0](LICENSE) for project code. A release date remains open.

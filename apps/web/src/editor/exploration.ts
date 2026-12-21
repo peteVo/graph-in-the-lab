@@ -114,7 +114,7 @@ function readAttribute(
 }
 
 export function appearance(
-  graph: Graph,
+  graph: Pick<Graph, "nodes" | "edges">,
   settings: Exploration,
   theme: CanvasTheme = "light",
 ): Appearance {

@@ -27,10 +27,21 @@ def unpack(archive: Path, dest: Path) -> Path:
     else:
         with tarfile.open(archive) as packed:
             packed.extractall(dest, filter="data")
-    return dest / "graph-in-the-lab"
+    bundle = dest / "graph-in-the-lab"
+    if (bundle / "LICENSE").read_bytes() != (ROOT / "LICENSE").read_bytes():
+        raise ValueError("Project license differs from the checkout")
+    for notice in (
+        "rust-notices.txt",
+        "web-licenses.md",
+        "sigma-LICENSE.txt",
+        "backend/ml/data/README.md",
+    ):
+        if not (bundle / notice).read_text(encoding="utf-8").strip():
+            raise ValueError(f"Empty notice: {notice}")
+    return bundle
 
 
-def browser(bundle: Path, ml: bool, full: bool) -> None:
+def browser(bundle: Path, ml: bool, full: bool, *, layouts_only: bool = False) -> None:
     with subprocess.Popen(
         [bundle / PYTHON, "-I", "-B", "-m", "backend.desktop", "--managed", "--smoke"],
         cwd=bundle,
@@ -59,6 +70,8 @@ def browser(bundle: Path, ml: bool, full: bool) -> None:
             )
             if ml and not full:
                 specs.append("training")
+            if layouts_only:
+                specs = ["explore"]
             subprocess.run(
                 [
                     "node",
@@ -85,18 +98,19 @@ def browser(bundle: Path, ml: bool, full: bool) -> None:
                 raise RuntimeError("API still listening after shutdown")
 
 
-def native(bundle: Path) -> None:
+def native(bundle: Path) -> str:
     result = subprocess.run(
         [bundle / EXE, "--smoke"],
         cwd=bundle,
         text=True,
         stdout=subprocess.PIPE,
-        timeout=170,
+        timeout=330 if os.environ.get("GRAPH_IN_THE_LAB_PROFILE") == "1" else 170,
         check=True,
     )
     print(result.stdout, flush=True)
     if "Native create, save, reopen and layout passed" not in result.stdout:
         raise RuntimeError("The native smoke workflow did not complete")
+    return result.stdout
 
 
 if __name__ == "__main__":

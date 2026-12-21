@@ -1,10 +1,11 @@
 import subprocess
 import sys
 from threading import Lock
+from time import perf_counter
 from typing import cast
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 
 from backend.graph_api import APIError
 from backend.layouts import (
@@ -17,6 +18,10 @@ from backend.layouts import (
 router = APIRouter(prefix="/api/layouts", tags=["layouts"])
 MAX_LAYOUT_BYTES = 16 * 1024 * 1024
 TIMEOUT_SECONDS = 15
+if sys.platform == "win32":
+    LAYOUT_FLAGS = subprocess.BELOW_NORMAL_PRIORITY_CLASS
+else:
+    LAYOUT_FLAGS = 0
 
 
 class LayoutWorker:
@@ -51,6 +56,7 @@ class LayoutWorker:
                     "-m",
                     "backend.layout_runner",
                 ],
+                creationflags=LAYOUT_FLAGS,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
@@ -95,13 +101,22 @@ def worker(request: Request) -> LayoutWorker:
     },
 )
 def layout_preview(
-    request: Request, spec: LayoutPreviewRequest, job: UUID | None = None
+    request: Request,
+    response: Response,
+    spec: LayoutPreviewRequest,
+    job: UUID | None = None,
 ) -> LayoutPreviewResponse:
     try:
         check_limits(spec.method, len(spec.graph.nodes), len(spec.graph.edges))
     except LayoutLimitError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
-    return worker(request).run(job or uuid4(), spec)
+    start = perf_counter()
+    result = worker(request).run(job or uuid4(), spec)
+    # Includes launching the isolated worker, both pipes and result validation.
+    response.headers["Server-Timing"] = (
+        f"worker;dur={(perf_counter() - start) * 1000:.2f}"
+    )
+    return result
 
 
 @router.delete("/preview/{job}", operation_id="cancelLayout")

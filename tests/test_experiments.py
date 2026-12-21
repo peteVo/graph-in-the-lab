@@ -172,6 +172,40 @@ def test_pause_revokes_claim_resume_and_cancel(tmp_path: Path) -> None:
     )
 
 
+def test_interrupted_batch_recovers_from_backup_and_matches_clean_run(
+    tmp_path: Path,
+) -> None:
+    queue = SimulationStore(SQLiteGraphStore(tmp_path / "source.db"))
+    store = ExperimentStore(queue)
+    spec = request(store)
+    record = store.create(spec)
+    abandoned = queue.claim()
+    assert abandoned
+    process = build_simulation(abandoned.graph, abandoned.manifest.settings)
+    first = process.advance(abandoned.frame)
+    assert first and queue.append(abandoned, [first], complete=False)
+    # Model a lost worker after a committed checkpoint with other runs queued.
+    # Only the restored copy sees the expired lease. The source remains untouched.
+    restored = queue.projects.backup(tmp_path)
+    copy = SQLiteGraphStore(restored)
+    with copy._transaction(write=True) as db:
+        db.execute("UPDATE simulation_runs SET lease_until = 0 WHERE status='running'")
+    with TestClient(create_app(restored)) as client:
+        resumed = finished(client, str(record.id))
+        clean = finished(
+            client, client.post(BASE, json=spec.model_dump(mode="json")).json()["id"]
+        )
+        assert resumed.plan_sha256 == clean.plan_sha256 == record.plan_sha256
+        assert len(resumed.results) == 12
+        for actual, expected in zip(resumed.results, clean.results, strict=True):
+            assert actual.completed_steps == expected.completed_steps == 3
+            assert (
+                actual.output_sha256 and actual.output_sha256 == expected.output_sha256
+            )
+            assert actual.endpoint is not None and actual.endpoint == expected.endpoint
+    assert [r.completed_steps for r in store.read(record.id).results].count(1) == 1
+
+
 def test_full_queue_rolls_back_create_and_resume(tmp_path: Path) -> None:
     store = ExperimentStore(SimulationStore(SQLiteGraphStore(tmp_path / "jobs.db")))
     store.create(request(store, repetitions=5))

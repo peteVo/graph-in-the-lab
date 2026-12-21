@@ -214,6 +214,21 @@ export function useGraphWorkspace() {
   function travel(direction: "undo" | "redo") {
     if (busy || initializing) return;
     setIssue(null);
+    const target =
+      direction === "undo" ? history.past.at(-1) : history.future[0];
+    // Refit bulk position changes while preserving pan and zoom for a drag.
+    if (target && target.positions !== history.present.positions) {
+      let changed = 0;
+      for (const { id } of target.nodes) {
+        if (
+          target.positions[id] !== history.present.positions[id] &&
+          ++changed > 1
+        ) {
+          setView((key) => key + 1);
+          break;
+        }
+      }
+    }
     setHistory(direction === "undo" ? undo : redo);
   }
 

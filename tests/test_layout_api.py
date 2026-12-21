@@ -25,6 +25,7 @@ async def test_layout_preview_is_repeatable_and_keeps_graphs_unsaved(
     first = await api_client.post("/api/layouts/preview", json=request)
     repeat = await api_client.post("/api/layouts/preview", json=request)
     assert first.status_code == repeat.status_code == 200
+    assert float(first.headers["server-timing"].removeprefix("worker;dur=")) > 0
     assert first.json() == repeat.json()
     assert set(first.json()["positions"]) == {"a", "b"}
     assert first.json()["seed"] == 123
