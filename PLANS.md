@@ -180,7 +180,7 @@ Publish before-and-after timings, frame gaps, memory measurements and failures w
 
 On physical Windows and Linux systems, verify the candidate's signatures and checksums, clean install, offline launch, save and reopen, update, backup restore and uninstall. Record any missing credentials or hardware explicitly. Use the tested candidate for the pilot and defer public release until the M38 decision.
 
-### M37 — Real-world datasets and guided projects (IN PROGRESS)
+### M37 — Real-world datasets and guided projects (DONE)
 
 **High · Depends on M33–M35.** Select small, appropriately licensed datasets for guided network science, biology and ML projects. Build on the [offline labs](docs/TUTORIALS.md). Give each project a research question, source version, license, checksum, preprocessing steps, expected result and interpretation limits.
 
@@ -232,6 +232,6 @@ M00–M32 are done. Application revision `7215283550755dd8714f1194da87491896d76c
 
 M33 [usability review](docs/UX-AUDIT.md) and M34 [independent review](docs/SCIENCE.md#m34-independent-review) passed CI and portable builds at `389727a`. M35 [performance and stability](docs/PERFORMANCE.md#hosted-packages-at-8f86ea2) passed at `8f86ea2`. Larger graphs still have visible stalls.
 
-M36 [installation and release preparation](docs/DISTRIBUTION.md) passed local Omarchy upgrade, recovery and uninstall checks with unsigned development builds. M37 [guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) passed a clean checkout and both Ubuntu builds at `ff7d98c`. At `cba66f7` the Windows application passed its packaged tests but rollback detected changed installed files. Trace the write before staging any candidate.
+M36 [installation and release preparation](docs/DISTRIBUTION.md) passed local Omarchy upgrade, recovery and uninstall checks with unsigned development builds. M37 [guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) passed a clean checkout and both Ubuntu builds at `ff7d98c`. At `cba66f7` the Windows application passed its packaged tests but rollback detected changed installed files. At `66b708a` the trace identified the WebView2 profile. Verify the explicit user data directory on both Windows variants before staging.
 
 The owner deferred physical Windows testing to a second PC. Release signing has no confirmed signer yet. The owner may recruit a pilot participant later. The [pilot field guide](docs/PILOT.md) is ready. No pilot data or publication approval is available. M38–M40 await their prerequisites.

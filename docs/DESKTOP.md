@@ -21,6 +21,8 @@ On Windows use PowerShell in that folder. Setup uses the system tar utility and 
 .\graph-in-the-lab-win32-x64-setup.exe
 ```
 
+Windows needs an absolute `%LOCALAPPDATA%` path. The native window keeps its WebView2 profile in `%LOCALAPPDATA%\org.graph-in-the-lab.workbench`, separate from the installed application and [project library](PROJECT-STORAGE.md). Uninstall leaves the profile and library in place.
+
 Select **Graph in the Lab** from the applications menu. The current program is in `~/.local/opt/graph-in-the-lab/current` or `%LOCALAPPDATA%\Programs\graph-in-the-lab\current`. You can also launch directly from there. Keep projects and personal files outside the installation area. For optional CPU builds, the filename includes `-ml` before `-setup`.
 
 To update, save a library backup, close the app and run the new verified installer. It keeps one previous program copy. To switch back, run the same installer with the argument `rollback`. After a database upgrade, use a copy of the earlier backup as in [Update](#update). To remove both installed versions and the menu shortcut, close the app and run the installer with `uninstall`. Libraries and backups remain. The installer refuses to replace modified program files, an unrelated directory or a changed shortcut. Preserve those files and inspect the reported path before retrying. A failed operation may leave a temporary folder. Keep it until you verify the installation.

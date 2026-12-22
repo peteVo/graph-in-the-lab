@@ -12,7 +12,7 @@ from threading import Thread
 from urllib.request import ProxyHandler, Request, build_opener
 
 from scripts.install_desktop import EXE, locations
-from scripts.package_desktop import PYTHON, checksum
+from scripts.package_desktop import PYTHON, WINDOWS, checksum
 from scripts.smoke_desktop import native
 
 
@@ -104,6 +104,10 @@ def smoke(installer: Path, prior: Path | None, home: Path) -> None:
     if prior and upgraded["current"] == initial:
         raise RuntimeError("The prior and new installation have identical contents")
     native(app)
+    if WINDOWS:
+        profile = home / "LOCALAPPDATA" / "org.graph-in-the-lab.workbench"
+        if not (profile / "EBWebView").is_dir():
+            raise RuntimeError("WebView2 did not use the test account's local profile")
     exercise(app, library, project)
     restored = home / "restored.sqlite3"
     shutil.copyfile(backup, restored)

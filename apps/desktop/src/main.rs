@@ -74,6 +74,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .min_inner_size(720.0, 480.0)
                 .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
                 .on_navigation(move |next| next.origin() == origin);
+            #[cfg(windows)]
+            {
+                // A redirected user profile can make known-folder discovery fail.
+                // WebView2's fallback beside the executable breaks safe updates.
+                let local = std::env::var_os("LOCALAPPDATA")
+                    .map(std::path::PathBuf::from)
+                    .filter(|path| path.is_absolute())
+                    .ok_or("An absolute LOCALAPPDATA path is required for WebView2")?;
+                builder = builder.data_directory(local.join(&app.config().identifier));
+            }
             if smoke {
                 let mut script = include_str!("smoke.js").to_owned();
                 if profile {
