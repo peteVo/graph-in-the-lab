@@ -172,7 +172,7 @@ Have a reviewer independent of the original implementation check each area. Reco
 
 Publish before-and-after timings, frame gaps, memory measurements and failures with the hardware and build identifiers. Meet the existing baseline and memory budgets, verify saved work survives interruption and document practical limits on larger graphs.
 
-### M36 — Installers, signing and durable distribution (IN PROGRESS)
+### M36 — Installers, signing and durable distribution (BLOCKED)
 
 **High · Depends on M33–M35.** Prepare Windows and Linux installers alongside portable builds. Include the owner-approved Apache-2.0 license for project code, check third-party notices, arrange signing outside the repository and prepare GitHub Releases assets, checksums, release notes and rollback instructions.
 
@@ -188,7 +188,7 @@ On physical Windows and Linux systems, verify the candidate's signatures and che
 
 Reproduce each project from a clean checkout and a packaged build. Check permissions before redistribution, supply an offline alternative for restricted or live sources and verify exported results against the documented expectations.
 
-### M38 — Student and researcher pilot (TODO)
+### M38 — Student and researcher pilot (BLOCKED)
 
 **High · Depends on M36 and M37.** Run an opt-in pilot with students and researchers using the packaged candidate. Observe the M33 tasks without coaching, then a guided project. Record completion, time, requests for help, errors and how participants interpret the output. Collect minimal feedback without default telemetry.
 
@@ -232,6 +232,6 @@ M00–M32 are done. Application revision `7215283550755dd8714f1194da87491896d76c
 
 M33 [usability review](docs/UX-AUDIT.md) and M34 [independent review](docs/SCIENCE.md#m34-independent-review) passed CI and portable builds at `389727a`. M35 [performance and stability](docs/PERFORMANCE.md#hosted-packages-at-8f86ea2) passed at `8f86ea2`. Larger graphs still have visible stalls.
 
-M36 [installation and release preparation](docs/DISTRIBUTION.md) passed local Omarchy upgrade, recovery and uninstall checks with unsigned development builds. M37 [guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) passed a clean checkout and both Ubuntu builds at `ff7d98c`. At `3dd395a` core package verification passed on both systems after relocating the WebView2 profile. Repeat the Windows CPU checks with the corrected keyboard test, then verify the matching unsigned assets.
+M37 [guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) passed from source and packaged builds. At `906cfb4`, all Windows and Ubuntu source, core and optional CPU jobs passed. The [staging check](https://github.com/peteVo/graph-in-the-lab/actions/runs/51172699264) verified all 22 unsigned files. A separate local build passed the offline Omarchy installation and recovery checks.
 
-The owner deferred physical Windows testing to a second PC. Release signing has no confirmed signer yet. The owner may recruit a pilot participant later. The [pilot field guide](docs/PILOT.md) is ready. No pilot data or publication approval is available. M38–M40 await their prerequisites.
+**Hold the beta.** M36 needs a resolution for the [unfiltered dependency audit](docs/SECURITY.md#pillow-imagemath-advisory), an approved external signer and [signed verification on physical Linux and Windows](docs/DISTRIBUTION.md). The owner deferred Windows testing to a second PC. M38 needs M36 and consenting participants. The [pilot field guide](docs/PILOT.md) is ready. No pilot data or publication approval is available. M39 and M40 follow the pilot.

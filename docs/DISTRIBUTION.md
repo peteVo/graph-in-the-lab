@@ -1,6 +1,10 @@
 # Candidate verification and signing
 
-**Release status is hold.** The owner selected Apache-2.0 for the project's own code. An approved external signing key, physical Windows verification and a completed pilot are still outstanding. This guide describes a manual release procedure. No workflow publishes a release or accesses signing credentials.
+**Release status is hold.** The owner selected Apache-2.0 for the project's own code. The unfiltered dependency audit, approved external signing identity, signed physical-device checks and pilot remain open. No workflow publishes a release or accesses signing credentials.
+
+## Verified rehearsal on 2026-12-22
+
+The [verification run](https://github.com/peteVo/graph-in-the-lab/actions/runs/51172699264) used commit `906cfb48a54d48773a9dc73ffe8f4b84aaab5607`, [core run 51168319227](https://github.com/peteVo/graph-in-the-lab/actions/runs/51168319227) and [CPU run 51168320792](https://github.com/peteVo/graph-in-the-lab/actions/runs/51168320792). All 22 files matched. The SHA-256 digest of the unsigned `SHA256SUMS` was `c54bd41f5d6593ab950408a12fa09451c960b1e354bf7c780a7525ed20e60c3a`. The runner discarded the staging directory. The original build runs retain their own artifacts for 14 days. Any rebuild requires a fresh check and its own manifest.
 
 ## Assemble the candidate
 
