@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 from queue import Queue
 from threading import Thread
+from typing import Any
 from urllib.request import ProxyHandler, Request, build_opener
 
 from scripts.install_desktop import EXE, locations
@@ -16,7 +17,43 @@ from scripts.package_desktop import PYTHON, WINDOWS, checksum
 from scripts.smoke_desktop import native
 
 
-def exercise(app: Path, database: Path, project: str | None = None) -> str:
+def fixture(revision: int) -> dict[str, Any]:
+    return {
+        "name": "Installed lab",
+        "settings": {"directed": True},
+        "nodes": [
+            {"id": "a", "label": "Start"},
+            {"id": "b", "label": "End" if revision == 1 else "New end"},
+        ],
+        "edges": [{"id": "route", "source": "a", "target": "b"}],
+    }
+
+
+def check_revision(data: bytes, project: str, revision: int) -> None:
+    record = json.loads(data)
+    graph = record["graph"]
+    expected = fixture(revision)
+    if (
+        record["id"] != project
+        or record["revision"] != revision
+        or graph["name"] != expected["name"]
+        or graph["settings"]["directed"] is not True
+        or [{"id": n["id"], "label": n["label"]} for n in graph["nodes"]]
+        != expected["nodes"]
+        or [{k: e[k] for k in ("id", "source", "target")} for e in graph["edges"]]
+        != expected["edges"]
+    ):
+        raise RuntimeError(f"Stored project differs from expected revision {revision}")
+
+
+def exercise(
+    app: Path,
+    database: Path,
+    project: str | None = None,
+    *,
+    revision: int = 1,
+    edit: bool = False,
+) -> str:
     """Save a project or check an earlier save across actual application starts."""
     with subprocess.Popen(
         [app / PYTHON, "-I", "-B", "-m", "backend.desktop", "--managed"],
@@ -35,22 +72,31 @@ def exercise(app: Path, database: Path, project: str | None = None) -> str:
                 raise RuntimeError("Could not start the installed application")
             client = build_opener(ProxyHandler({}))
 
-            def call(path: str, data: bytes | None = None) -> bytes:
+            def call(
+                path: str, data: bytes | None = None, method: str | None = None
+            ) -> bytes:
                 request = Request(
                     "http://127.0.0.1:17341/api/" + path,
                     data,
                     {"Content-Type": "application/json"},
+                    method=method,
                 )
                 with client.open(request, timeout=30) as reply:
                     return bytes(reply.read())
 
-            if not project:
-                data = {"name": "Installed lab", "nodes": [{"id": "sample"}]}
-                project = json.loads(call("graphs", json.dumps(data).encode()))["id"]
+            if project is None:
+                created = call("graphs", json.dumps(fixture(1)).encode())
+                project = str(json.loads(created)["id"])
+                check_revision(created, project, 1)
                 database.with_suffix(".backup").write_bytes(call("projects/backup"))
-            graph = json.loads(call("graphs/" + project))["graph"]
-            if graph["name"] != "Installed lab" or graph["nodes"][0]["id"] != "sample":
-                raise RuntimeError("Stored project differs from the original")
+            path = "graphs/" + project
+            check_revision(call(path), project, revision)
+            if edit:
+                update = {"expected_revision": 1, "graph": fixture(2)}
+                saved = call(path, json.dumps(update).encode(), "PUT")
+                check_revision(saved, project, 2)
+            if revision == 2:
+                check_revision(call(path + "/revisions/1"), project, 1)
         finally:
             process.stdin.close()
             try:
@@ -96,6 +142,7 @@ def smoke(installer: Path, prior: Path | None, home: Path) -> None:
     first = (root / ".gitl-install.json").read_text(encoding="utf-8")
     initial = json.loads(first)["current"]
     project = exercise(app, library)
+    exercise(app, library, project)
     backup = library.with_suffix(".backup")
     original = checksum(backup)
     run("install")
@@ -108,7 +155,8 @@ def smoke(installer: Path, prior: Path | None, home: Path) -> None:
         profile = home / "LOCALAPPDATA" / "org.graph-in-the-lab.workbench"
         if not (profile / "EBWebView").is_dir():
             raise RuntimeError("WebView2 did not use the test account's local profile")
-    exercise(app, library, project)
+    exercise(app, library, project, edit=True)
+    exercise(app, library, project, revision=2)
     restored = home / "restored.sqlite3"
     shutil.copyfile(backup, restored)
     exercise(app, restored, project)
@@ -122,6 +170,7 @@ def smoke(installer: Path, prior: Path | None, home: Path) -> None:
     assert not root.exists() and not shortcut.exists()
     assert checksum(library) == saved and checksum(backup) == original
     print("Install, update, reopen, restore, rollback and uninstall passed")
+    print("Directed edge, node labels, edited revision and original history passed")
     print("Prior build:", prior or "same-version reinstall")
 
 

@@ -1,8 +1,36 @@
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 
 from scripts import install_desktop as setup
+from scripts import smoke_install
+
+
+@pytest.mark.parametrize("change", ["id", "revision", "label", "direction", "mode"])
+def test_install_check_rejects_changed_project(change: str) -> None:
+    from backend.graph import Graph
+    from backend.graph_store import GraphRevision
+
+    project = uuid4()
+    graph = Graph.model_validate(smoke_install.fixture(2))
+    snapshot = GraphRevision(id=project, revision=2, graph=graph)
+    smoke_install.check_revision(snapshot.model_dump_json().encode(), str(project), 2)
+    match change:
+        case "id":
+            snapshot.id = uuid4()
+        case "revision":
+            snapshot.revision = 1
+        case "label":
+            graph.nodes[1].label = "End"
+        case "direction":
+            graph.edges[0].source, graph.edges[0].target = "b", "a"
+        case "mode":
+            graph.settings.directed = False
+    with pytest.raises(RuntimeError, match="expected revision 2"):
+        smoke_install.check_revision(
+            snapshot.model_dump_json().encode(), str(project), 2
+        )
 
 
 @pytest.fixture
