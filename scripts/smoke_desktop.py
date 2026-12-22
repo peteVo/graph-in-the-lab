@@ -118,7 +118,17 @@ def browser(bundle: Path, ml: bool, full: bool, *, layouts_only: bool = False) -
                 raise RuntimeError("API still listening after shutdown")
 
 
+def inventory(bundle: Path) -> dict[Path, tuple[int, int]]:
+    """Spot writes during native launch before the slower installer hash check."""
+    files = {}
+    for path in bundle.rglob("*"):
+        stat = path.lstat()
+        files[path.relative_to(bundle)] = (stat.st_size, stat.st_mtime_ns)
+    return files
+
+
 def native(bundle: Path) -> str:
+    before = inventory(bundle)
     result = subprocess.run(
         [bundle / EXE, "--smoke"],
         cwd=bundle,
@@ -130,6 +140,14 @@ def native(bundle: Path) -> str:
     print(result.stdout, flush=True)
     if "Native create, save, reopen and layout passed" not in result.stdout:
         raise RuntimeError("The native smoke workflow did not complete")
+    after = inventory(bundle)
+    changed = sorted(
+        str(path)
+        for path in before.keys() | after.keys()
+        if before.get(path) != after.get(path)
+    )
+    if changed:
+        raise RuntimeError(f"Native launch changed application files: {changed[:15]}")
     return result.stdout
 
 

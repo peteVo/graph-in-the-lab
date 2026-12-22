@@ -1,3 +1,4 @@
+import subprocess
 import tarfile
 import zipfile
 from pathlib import Path
@@ -9,6 +10,20 @@ from httpx import ASGITransport, AsyncClient
 from backend.app import create_app
 from scripts import smoke_desktop
 from scripts.package_desktop import checksum
+
+
+def test_native_launch_reports_writes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def launch(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        (tmp_path / "extra.txt").write_text("unexpected")
+        return subprocess.CompletedProcess(
+            [], 0, stdout="Native create, save, reopen and layout passed"
+        )
+
+    monkeypatch.setattr(subprocess, "run", launch)
+    with pytest.raises(RuntimeError, match="extra.txt"):
+        smoke_desktop.native(tmp_path)
 
 
 def test_checksum_precedes_extraction(tmp_path: Path) -> None:
