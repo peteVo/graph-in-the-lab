@@ -14,6 +14,16 @@ python -m scripts.prepare_release dist/incoming dist/candidate "$(git rev-parse 
 
 Staging checks both platforms, commit labels, the clean-build flag and each archive and installer against its JSON record and checksum file. It requires a fresh destination. The staged set includes the project license, release notes, build records, setup programs, portable packages and checksums. The optional flag requires all four packages. Independently confirm each run's source and SHA with GitHub. A JSON label alone cannot establish provenance.
 
+### Verify the set on a hosted runner
+
+For a dry run without downloading large archives locally, use the two successful run IDs from the same commit on master.
+
+```sh
+gh workflow run verify-candidate.yml --ref master -f core_run="$CORE_RUN_ID" -f ml_run="$ML_RUN_ID"
+```
+
+The read-only workflow checks the source CI result, both build origins, commit ancestry and matching release notes and license. It stages the 22 files on a disposable runner and prints the digest of the unsigned manifest. It never launches the downloaded applications or uploads the staged files. Compare this digest with `sha256sum SHA256SUMS` when assembling the same files on the signing machine. Keep the original artifacts before the 14-day retention period ends.
+
 ## Check the contents
 
 - The packaging step gathers Rust license texts, crate versions and source links. [Additional notices](../apps/desktop/notices/README.md) identify missing license files in published crate packages. Review new dependencies and licenses on each lockfile change. Review the WebView2 loader and bundled third-party code separately from the Rust wrapper.

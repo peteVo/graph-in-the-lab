@@ -69,7 +69,8 @@ test("use the command palette and onboarding to save a first graph", async ({
     page.getByRole("heading", { name: "Untitled graph" }),
   ).toBeVisible();
   const name = page.getByRole("textbox", { name: "Graph name" });
-  await name.fill("First workbench graph");
+  const project = `First workbench graph ${testInfo.repeatEachIndex + 1}`;
+  await name.fill(project);
   await name.press("Enter");
   await page.getByRole("checkbox", { name: "Directed edges" }).check();
   const add = guide.getByRole("button", { name: "Add node", exact: true });
@@ -87,11 +88,10 @@ test("use the command palette and onboarding to save a first graph", async ({
   await guide
     .getByRole("button", { name: "Save graph", exact: true })
     .press("Enter");
-  await expect(
-    page
-      .getByRole("navigation", { name: "Saved graphs" })
-      .getByRole("button", { name: /First workbench graph Rev 1/ }),
-  ).toBeVisible();
+  const saved = page
+    .getByRole("navigation", { name: "Saved graphs" })
+    .getByRole("button", { name: `${project} Rev 1`, exact: true });
+  await expect(saved).toBeVisible();
   await expect(
     guide.getByRole("heading", { name: "Graph saved" }),
   ).toBeVisible();
@@ -103,13 +103,13 @@ test("use the command palette and onboarding to save a first graph", async ({
   await expect(designer).toContainText("Experiments generate new networks");
   await page.getByRole("button", { name: "Close experiments" }).press("Enter");
   await page.reload();
-  await page
-    .getByRole("button", { name: /First workbench graph Rev 1/ })
-    .press("Enter");
-  await expect(
-    page.getByRole("heading", { name: "First workbench graph" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Data table" }).press("Enter");
+  await saved.press("Enter");
+  await expect(page.getByRole("heading", { name: project })).toBeVisible();
+  // The graph title arrives before the library refresh enables view changes.
+  const table = page.getByRole("button", { name: "Data table" });
+  await expect(table).toBeEnabled();
+  await table.press("Enter");
+  await expect(table).toHaveAttribute("aria-pressed", "true");
   await expect(edges.getByRole("cell")).toHaveText(["Node 1", "Node 2"]);
 });
 

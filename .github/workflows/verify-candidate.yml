@@ -1,0 +1,62 @@
+name: Verify candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      core_run:
+        description: Successful Portable builds push run ID
+        required: true
+        type: string
+      ml_run:
+        description: Successful Portable builds CPU run ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Match successful master runs to a reviewed revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORE: ${{ inputs.core_run }}
+          ML: ${{ inputs.ml_run }}
+        run: |
+          revision() {
+            [[ "$1" =~ ^[0-9]+$ ]] || return 1
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" |
+              jq -er --arg event "$2" '
+                select(.path == ".github/workflows/portable.yml" and
+                       .head_branch == "master" and .event == $event and
+                       .conclusion == "success") | .head_sha'
+          }
+          sha=$(revision "$CORE" push)
+          ml_sha=$(revision "$ML" workflow_dispatch)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ && "$sha" == "$ml_sha" ]]
+          git merge-base --is-ancestor "$sha" HEAD
+          git diff --exit-code "$sha" HEAD -- LICENSE docs/RELEASE-NOTES.md
+          ci=$(gh run list --workflow ci.yml --branch master --commit "$sha" \
+            --event push --status success --json databaseId --jq '.[0].databaseId // empty')
+          [[ "$ci" =~ ^[0-9]+$ ]]
+          echo "Verified source run $ci, core run $CORE and CPU run $ML for $sha"
+          echo "REVISION=$sha" >> "$GITHUB_ENV"
+          gh run download "$CORE" --pattern "graph-in-the-lab-*-$sha" --dir dist/incoming/core
+          gh run download "$ML" --pattern "graph-in-the-lab-*-$sha" --dir dist/incoming/ml
+      - name: Stage and verify without signing or publishing
+        shell: bash
+        run: |
+          python -m scripts.prepare_release dist/incoming dist/candidate "$REVISION" --ml
+          cd dist/candidate
+          sha256sum --check SHA256SUMS
+          sha256sum SHA256SUMS

@@ -167,3 +167,7 @@ AMD EPYC 9V45, 4 logical CPUs, 16.0 GiB RAM, Windows build 26100. Archive SHA-25
 | 10,000 | Competing | 2875 / 872 | 3511 / 1122 | 3469 / 1122 | 5362 / 2578 | 4968 / 2579 |
 
 The 240-node browser fixture passed in both conditions. Traced Python peaks matched Ubuntu. The isolated first 10,000-node application spent 33 ms waiting for the click, 22 ms submitting, 1825 ms to headers (1555 ms in the worker), 16 ms downloading and 2865 ms after download. The 2000 ms gap began 2646 ms after measurement started, well after transfer completed. The competing repeat stalled for 2579 ms. Use smaller or filtered graphs for interactive exploration. Allow several seconds for large layout changes, even when the worker finishes quickly. These hosted numbers cannot predict hardware-accelerated performance on a personal Windows PC.
+
+## Omarchy package retest on 2026-12-22
+
+The 240-node test in the clean Linux package at `3dd395a` missed the 600 ms limit once on battery power. Chromium 160.0.8195.19 recorded a 962.4 ms gap starting 241.2 ms into the 2558.5 ms sample, while the 2414.5 ms worker request was outstanding. Only 81.1 ms elapsed after download. A repeat on the same binaries recorded a 211.5 ms maximum gap and 1805.4 ms elapsed. Both runs delivered 99 frames. This remains an intermittent responsiveness risk. The measurements do not identify a cause. Keep the 600 ms check and record outliers as well as successful runs.

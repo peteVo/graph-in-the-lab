@@ -96,8 +96,9 @@ def test_link_never_redirects_removal(folders: tuple[Path, Path, Path]) -> None:
     assert (source / setup.EXE).exists()
 
 
+@pytest.mark.parametrize("ml", [False, True])
 def test_release_requires_all_clean_same_revision_builds(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ml: bool
 ) -> None:
     import json
 
@@ -108,8 +109,11 @@ def test_release_requires_all_clean_same_revision_builds(
     destination = tmp_path / "staged"
     source.mkdir()
     revision = "a" * 40
-    for system in ("linux", "win32"):
-        archive, installer, report = release.assets(system)
+    builds = [("linux", False), ("win32", False)]
+    if ml:
+        builds.extend([("linux", True), ("win32", True)])
+    for system, optional in builds:
+        archive, installer, report = release.assets(system, optional)
         hashes = {}
         for name in (archive, installer):
             asset = source / name
@@ -121,20 +125,27 @@ def test_release_requires_all_clean_same_revision_builds(
         )
 
     with pytest.raises(ValueError, match="revision"):
-        release.stage(source, destination, "b" * 40, False)
-    with pytest.raises(ValueError, match="exactly one"):
-        release.stage(source, destination, revision, True)
+        release.stage(source, destination, "b" * 40, ml)
+    if not ml:
+        with pytest.raises(ValueError, match="exactly one"):
+            release.stage(source, destination, revision, True)
+    manifest = source / report
+    clean = manifest.read_text()
+    manifest.write_text(json.dumps({**json.loads(clean), "dirty": True}))
+    with pytest.raises(ValueError, match="revision"):
+        release.stage(source, destination, revision, ml)
+    manifest.write_text(clean)
     with monkeypatch.context() as patch:
         patch.setattr(release, "ROOT", tmp_path)
         with pytest.raises(FileNotFoundError):
-            release.stage(source, destination, revision, False)
+            release.stage(source, destination, revision, ml)
     assert not destination.exists()
-    release.stage(source, destination, revision, False)
+    release.stage(source, destination, revision, ml)
     entries = (destination / "SHA256SUMS").read_text().splitlines()
-    assert len(entries) == 12
+    assert len(entries) == (22 if ml else 12)
     for row in entries:
         digest, name = row.split("  ")
         assert checksum(destination / name) == digest
     (source / installer).write_bytes(b"changed")
     with pytest.raises(ValueError, match="Checksum mismatch"):
-        release.stage(source, tmp_path / "corrupt", revision, False)
+        release.stage(source, tmp_path / "corrupt", revision, ml)
