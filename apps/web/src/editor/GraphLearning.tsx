@@ -63,6 +63,28 @@ function BaselineResults({
   const [part, setPart] = useState<"validation" | "test">("validation");
   const { graph, counts, baselines } = report;
   const rows = graph.nodes.filter((n) => n.attributes.split === part);
+  const irisPetalSummary =
+    report.request.dataset === "iris" && part === "test"
+      ? report.classes
+          .map((species) => {
+            const values = graph.nodes
+              .filter((row) => row.attributes.target === species)
+              .map((row) => row.attributes.petal_length)
+              .filter((value): value is number => typeof value === "number");
+            return values.length
+              ? {
+                  species,
+                  count: values.length,
+                  mean:
+                    values.reduce((total, value) => total + value, 0) /
+                    values.length,
+                  minimum: Math.min(...values),
+                  maximum: Math.max(...values),
+                }
+              : null;
+          })
+          .filter((row) => row !== null)
+      : null;
   return (
     <>
       <p role="status">
@@ -123,6 +145,42 @@ function BaselineResults({
           </tbody>
         </table>
       </div>
+      {irisPetalSummary && (
+        <details className="run-details">
+          <summary>Describe Iris petal lengths</summary>
+          <p>
+            Descriptive summaries of raw petal length values for all 150
+            flowers. This activity opens with the test-score view so the
+            descriptive labels are not shown during validation comparisons.
+            These values describe this dataset and do not establish a biological
+            rule or identify an unknown flower.
+          </p>
+          <div className="structure-scroll">
+            <table aria-label="Iris petal length summaries in centimeters">
+              <thead>
+                <tr>
+                  <th scope="col">Species</th>
+                  <th scope="col">Flowers</th>
+                  <th scope="col">Mean (cm)</th>
+                  <th scope="col">Minimum (cm)</th>
+                  <th scope="col">Maximum (cm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {irisPetalSummary.map((summary) => (
+                  <tr key={summary.species}>
+                    <th scope="row">{summary.species}</th>
+                    <td>{summary.count}</td>
+                    <td>{summary.mean.toFixed(3)}</td>
+                    <td>{summary.minimum.toFixed(1)}</td>
+                    <td>{summary.maximum.toFixed(1)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
       <p>
         Neighbor voting uses training neighbors only, falling back to the
         majority class. Nearest centroid uses standardized features alone. Macro

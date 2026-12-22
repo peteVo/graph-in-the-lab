@@ -1074,6 +1074,7 @@ dependencies = [
 name = "graph-in-the-lab"
 version = "0.1.0"
 dependencies = [
+ "sha2",
  "tauri",
  "tauri-build",
 ]

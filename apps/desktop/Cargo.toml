@@ -3,12 +3,14 @@ name = "graph-in-the-lab"
 version = "0.1.0"
 license = "Apache-2.0"
 edition = "2024"
+default-run = "graph-in-the-lab"
 publish = false
 
 [build-dependencies]
 tauri-build = "=2.8.1"
 
 [dependencies]
+sha2 = "=0.11.3"
 tauri = "=2.13.1"
 
 [profile.release]

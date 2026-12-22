@@ -39,6 +39,9 @@ export const workbenchText = {
   communities: "Two communities",
   pathways: "Directed pathways",
   routes: "Weighted routes",
+  counties: "Vermont counties",
+  countyDescription:
+    "How many county boundaries separate the farthest pair? Open Analytics. This 2024 Census network includes point and water boundaries.",
   communityDescription: "Inspect the bridge between two groups.",
   pathwayDescription: "Follow incoming and outgoing connections.",
   routeDescription: "Compare shortest paths by hops and distance.",

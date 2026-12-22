@@ -4,7 +4,7 @@ import type {
   NodeMetrics,
 } from "@graph-in-the-lab/contracts";
 import { useEffect, useRef, useState } from "react";
-import { computeGraphAnalytics } from "./api";
+import { computeGraphAnalytics, download } from "./api";
 import type { Graph } from "./graph";
 
 const PAGE = 20;
@@ -387,6 +387,29 @@ export default function GraphAnalytics({
           <p className="analytics-notice" aria-live="polite">
             Run the analysis again to update these results.
           </p>
+        )}
+      {result &&
+        result.graph === input &&
+        result.data.path_mode === pathMode && (
+          <button
+            type="button"
+            onClick={() =>
+              download(
+                "analytics.json",
+                "application/json",
+                JSON.stringify(
+                  {
+                    graph: result.graph,
+                    analytics: result.data,
+                  },
+                  null,
+                  2,
+                ),
+              )
+            }
+          >
+            Download analysis JSON
+          </button>
         )}
       {result && <Results key={result.run} analytics={result.data} />}
     </section>

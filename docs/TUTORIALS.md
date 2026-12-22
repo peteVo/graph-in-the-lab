@@ -1,6 +1,14 @@
-# Four offline labs
+# Offline labs and guided projects
 
 Start the [portable app](DESKTOP.md) or the two development servers described in the repository README. Wait for **Local API connected**. These exercises use built-in examples. Save any work you want to keep before replacing the graph. Use **Data table** to inspect individual nodes and edges with the keyboard.
+
+## Guided projects with real observations
+
+These three projects run offline on the core build. Each guide includes the source terms, checksum, preprocessing, expected output and limits on interpretation.
+
+- [Vermont counties](projects/vermont.md) measures the number of hops between counties in the Census adjacency graph.
+- [Iris flowers](projects/iris.md) compares petal lengths across three species using the original measurements.
+- [Wine classification](projects/wine.md) compares fixed classifiers with a held-out evaluation on three cultivars.
 
 ## 1. When is a longer route shorter?
 

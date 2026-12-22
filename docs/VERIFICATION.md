@@ -74,3 +74,5 @@ For the proposed `v0.2.0-beta.1`, attach the following evidence to the candidate
 | What changed after the pilot? | M38 anonymized findings, fixes, retests and known limitations. Keep participant identities and private datasets out of version control. |
 
 Recommend **hold** if a required check is missing, a critical issue remains, or a known error could change a scientific conclusion or cause data loss. Record the issue and the evidence needed to clear it. Otherwise, record the candidate SHA, passing CI and package runs, residual risks and a recommendation for owner review. Publishing a public beta is a separate decision.
+
+Use the [distribution checklist](DISTRIBUTION.md) to record the exact candidate and perform physical-device checks. The [pilot field guide](PILOT.md) is preparation for observation after those checks. Automated checks and developer walkthroughs do not count as participant evidence.

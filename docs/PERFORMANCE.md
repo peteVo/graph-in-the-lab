@@ -133,3 +133,37 @@ On the same Wayland host (Linux 7.3.10-1), archive SHA-256 `2294d740f168424fd816
 | 1,000 | Competing | 125 / 80 | 1894 / 57 | 1778 / 43 | 1499 / 503 | 1454 / 50 |
 | 10,000 | Isolated | 990 / 188 | 1900 / 147 | 1726 / 130 | 3542 / 348 | 3262 / 261 |
 | 10,000 | Competing | 1249 / 209 | 2163 / 145 | 1703 / 137 | 3349 / 325 | 3263 / 268 |
+
+### Hosted packages at 8f86ea2
+
+[Portable profile run 50763754979](https://github.com/peteVo/graph-in-the-lab/actions/runs/50763754979) used the core build at `8f86ea20fa8c52256bf4c085ff4e17ed08200143`. Times below are elapsed / largest frame gap in ms. Each runner measured the same three grids in its native webview and in Chromium 160.0.8195.19 with SwiftShader. These virtual machines exercise the operating systems and packaged runtimes. M36 has separate physical device checks.
+
+#### Ubuntu 24.04
+
+Intel Xeon 6975P-C, 4 logical CPUs, 15.3 GiB RAM, Linux 7.0.0-1018-aws, Xvfb with software rendering. Archive SHA-256 `9b122cbb6f1fadd6545aff2fff3070847d9708cfc70a5039d75e9c783787c507`.
+
+| Nodes | Workload | Native open | Native first | Native repeat | Chromium first | Chromium repeat |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 240 | Isolated | 87 / 40 | 1098 / 25 | 1057 / 21 | 1278 / 18 | 1231 / 18 |
+| 240 | Competing | 88 / 46 | 1099 / 31 | 1058 / 28 | 1296 / 83 | 1186 / 18 |
+| 1,000 | Isolated | 174 / 85 | 922 / 71 | 935 / 73 | 1167 / 291 | 1097 / 24 |
+| 1,000 | Competing | 175 / 91 | 918 / 72 | 929 / 79 | 1271 / 564 | 1172 / 32 |
+| 10,000 | Isolated | 2047 / 612 | 1695 / 487 | 1594 / 479 | 1425 / 158 | 1966 / 194 |
+| 10,000 | Competing | 2200 / 679 | 1724 / 509 | 1580 / 477 | 2123 / 279 | 1931 / 197 |
+
+The 240-node browser case passed both times. On the first isolated 10,000-node run, the click wait took 29 ms, submission 28 ms, time to headers 1171 ms including 966 ms in the worker, download 1 ms and the subsequent update 195 ms. Peak traced allocations in CPython 3.14.10 were 0.21 MiB for both 240-node methods, 0.86 MiB at 1,000 and 6.81 MiB at 10,000.
+
+#### Windows Server 2025
+
+AMD EPYC 9V45, 4 logical CPUs, 16.0 GiB RAM, Windows build 26100. Archive SHA-256 `988ce2c839f1f927330d583c03124bce32ad315ecfbd8fc1e7268a85091cbe27`.
+
+| Nodes | Workload | Native open | Native first | Native repeat | Chromium first | Chromium repeat |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 240 | Isolated | 81 / 37 | 1304 / 26 | 1280 / 24 | 1731 / 58 | 1608 / 54 |
+| 240 | Competing | 90 / 32 | 1737 / 27 | 1819 / 18 | 1801 / 67 | 1958 / 92 |
+| 1,000 | Isolated | 138 / 73 | 1163 / 104 | 1141 / 96 | 1743 / 190 | 1826 / 232 |
+| 1,000 | Competing | 155 / 71 | 1609 / 104 | 1684 / 100 | 1942 / 381 | 1921 / 410 |
+| 10,000 | Isolated | 2266 / 773 | 2749 / 1102 | 2691 / 1089 | 4761 / 2000 | 4684 / 2229 |
+| 10,000 | Competing | 2875 / 872 | 3511 / 1122 | 3469 / 1122 | 5362 / 2578 | 4968 / 2579 |
+
+The 240-node browser fixture passed in both conditions. Traced Python peaks matched Ubuntu. The isolated first 10,000-node application spent 33 ms waiting for the click, 22 ms submitting, 1825 ms to headers (1555 ms in the worker), 16 ms downloading and 2865 ms after download. The 2000 ms gap began 2646 ms after measurement started, well after transfer completed. The competing repeat stalled for 2579 ms. Use smaller or filtered graphs for interactive exploration. Allow several seconds for large layout changes, even when the worker finishes quickly. These hosted numbers cannot predict hardware-accelerated performance on a personal Windows PC.

@@ -62,11 +62,12 @@ jobs:
         working-directory: apps/desktop
         run: |
           cargo fmt --check
-          cargo clippy --locked --release -- -D warnings
+          cargo clippy --locked --release --all-targets -- -D warnings
+          cargo test --locked --release --bin install
           cargo build --locked --release
           cd ../..
           npm run build
-      - name: Assemble portable runtime and write checksum
+      - name: Assemble portable runtime, installer and checksums
         env:
           INCLUDE_ML: ${{ inputs.include_ml }}
         run: |
@@ -80,8 +81,10 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             xvfb-run -a python -m scripts.smoke_desktop dist/*.tar.gz --full
+            xvfb-run -a python -m scripts.smoke_install dist/*-setup.run
           else
             python -m scripts.smoke_desktop dist/*.zip --full
+            python -m scripts.smoke_install dist/*-setup.exe
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -89,6 +92,9 @@ jobs:
           path: |
             dist/*.tar.gz
             dist/*.zip
+            dist/*-setup.run
+            dist/*-setup.exe
+            dist/*.json
             dist/*.sha256
           if-no-files-found: error
           compression-level: 0

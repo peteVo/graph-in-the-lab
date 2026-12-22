@@ -28,6 +28,37 @@ def checksum(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+# Some published crate archives omit the enclosing repository's license.
+# Pin fallbacks to reviewed package versions so updates require a new check.
+EXTRA_NOTICES = {
+    ("alloc-stdlib", "0.3.0"): "rust-alloc-no-stdlib.txt",
+    ("dlopen2", "0.8.2"): "dlopen2.txt",
+    ("dlopen2_derive", "0.4.3"): "dlopen2.txt",
+    ("libappindicator-sys", "0.10.0"): "libappindicator.txt",
+    ("selectors", "0.41.0"): "MPL-2.0.txt",
+    ("webview2-com", "0.39.1"): "webview2-rs.txt",
+    ("webview2-com-macros", "0.8.1"): "webview2-rs.txt",
+    ("webview2-com-sys", "0.39.1"): "webview2-rs.txt",
+}
+
+
+def crate_notices(crate: dict[str, str]) -> list[Path]:
+    notices = [
+        path
+        for path in sorted(Path(crate["manifest_path"]).parent.iterdir())
+        if path.is_file()
+        and path.name.upper().startswith(("LICENSE", "LICENCE", "NOTICE", "COPYING"))
+    ]
+    supplement = EXTRA_NOTICES.get((crate["name"], crate["version"]))
+    if supplement:
+        notices.append(DESKTOP / "notices" / supplement)
+    if (crate["name"], crate["version"]) == ("webview2-com-sys", "0.39.1"):
+        notices.append(DESKTOP / "notices/WebView2Loader.txt")
+    if not notices or not any(path.stat().st_size for path in notices):
+        raise ValueError(f"Check license for {crate['name']} {crate['version']}")
+    return notices
+
+
 def rust_notices(destination: Path) -> None:
     version = subprocess.check_output(["rustc", "-vV"], text=True)
     target = next(
@@ -53,13 +84,12 @@ def rust_notices(destination: Path) -> None:
                 continue
             print(crate["name"], crate["version"], crate["license"], file=output)
             print(crate["repository"], file=output)
-            for path in sorted(Path(crate["manifest_path"]).parent.iterdir()):
-                if path.is_file() and path.name.upper().startswith(
-                    ("LICENSE", "NOTICE", "COPYING")
-                ):
-                    print(
-                        path.read_text(encoding="utf-8", errors="replace"), file=output
-                    )
+            print(
+                f"https://crates.io/crates/{crate['name']}/{crate['version']}",
+                file=output,
+            )
+            for path in crate_notices(crate):
+                print(path.read_text(encoding="utf-8", errors="replace"), file=output)
 
 
 def runtime(bundle: Path, cache: Path, ml: bool) -> Path:
@@ -152,6 +182,40 @@ def runtime(bundle: Path, cache: Path, ml: bool) -> Path:
     return site
 
 
+def package_installer(archive: Path, name: str) -> None:
+    extension = ".exe" if WINDOWS else ".run"
+    bootstrap = DESKTOP / "target/release" / ("install.exe" if WINDOWS else "install")
+    setup = archive.with_name(name + "-setup" + extension)
+    digest = checksum(archive)
+    with setup.open("wb") as target:
+        for path in (bootstrap, archive):
+            with path.open("rb") as source:
+                shutil.copyfileobj(source, target)
+        target.write(bytes.fromhex(digest))
+        target.write(archive.stat().st_size.to_bytes(8, "little"))
+    setup.chmod(0o755)
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
+    dirty = bool(
+        subprocess.check_output(
+            ["git", "status", "--porcelain"], cwd=ROOT, text=True
+        ).strip()
+    )
+    hashes = {archive.name: digest, setup.name: checksum(setup)}
+    for file, value in hashes.items():
+        archive.with_name(file + ".sha256").write_text(
+            f"{value}  {file}\n", encoding="ascii", newline="\n"
+        )
+        print(file, value)
+    archive.with_name(name + ".json").write_text(
+        json.dumps({"commit": revision, "dirty": dirty, "sha256": hashes}, indent=2)
+        + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
 def build(ml: bool) -> None:
     if sys.platform not in {"linux", "win32"} or platform.machine().lower() not in {
         "amd64",
@@ -187,7 +251,10 @@ def build(ml: bool) -> None:
             raise SystemExit("Include the desktop entry point in the source checkout")
         shutil.copytree(ROOT / "apps/web/dist", package / "web")
         shutil.copy2(DESKTOP / "target/release" / EXE, bundle / EXE)
+        (bundle / "apps/desktop/notices").mkdir(parents=True)
+        shutil.copy2(DESKTOP / "notices/README.md", bundle / "apps/desktop/notices")
         shutil.copy2(ROOT / "LICENSE", bundle)
+        shutil.copy2(ROOT / "scripts/install_desktop.py", bundle / "install.py")
         shutil.copy2(DESKTOP / "sigma-LICENSE.txt", bundle)
         shutil.copy2(package / "web/web-licenses.md", bundle)
         readme = (bundle / "docs/DESKTOP.md").read_text(encoding="utf-8")
@@ -218,11 +285,7 @@ def build(ml: bool) -> None:
             archive = dist / (name + ".tar.gz")
             with tarfile.open(archive, "w:gz", compresslevel=3) as tar:
                 tar.add(bundle, arcname=bundle.name)
-        digest = checksum(archive)
-        Path(str(archive) + ".sha256").write_text(
-            f"{digest}  {archive.name}\n", encoding="ascii"
-        )
-        print(archive, digest)
+        package_installer(archive, name)
 
 
 if __name__ == "__main__":

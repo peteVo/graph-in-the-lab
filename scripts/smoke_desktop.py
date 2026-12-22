@@ -30,6 +30,24 @@ def unpack(archive: Path, dest: Path) -> Path:
     bundle = dest / "graph-in-the-lab"
     if (bundle / "LICENSE").read_bytes() != (ROOT / "LICENSE").read_bytes():
         raise ValueError("Project license differs from the checkout")
+    runtime = bundle / "runtime"
+    if not any(
+        p.is_file() and p.stat().st_size
+        for p in (runtime / "LICENSE.txt", *runtime.glob("lib/python*/LICENSE.txt"))
+    ):
+        raise ValueError("Missing Python license")
+    wheels = list(runtime.rglob("*.dist-info"))
+    if not wheels:
+        raise ValueError("Missing Python package metadata")
+    for wheel in wheels:
+        if not any(
+            p.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "NOTICE"))
+            and p.is_file()
+            and p.stat().st_size
+            for p in wheel.rglob("*")
+        ):
+            raise ValueError(f"Check license for {wheel.name}")
+    print(f"Checked Python runtime and {len(wheels)} wheel notices", flush=True)
     for notice in (
         "rust-notices.txt",
         "web-licenses.md",

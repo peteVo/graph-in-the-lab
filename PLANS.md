@@ -164,7 +164,7 @@ Record each finding with severity, steps and screenshots. Fix blockers, compare 
 
 Have a reviewer independent of the original implementation check each area. Record the reviewer, reference calculation, fixtures, tolerances and discrepancies. Reproduce key results without calling the workbench routine under review. Resolve findings that could change a conclusion and add regression tests. Identify any areas still awaiting independent review.
 
-### M35 — Performance and stability (IN PROGRESS)
+### M35 — Performance and stability (DONE)
 
 **Critical · Depends on M32.** Investigate the [observed rendering stalls](docs/PERFORMANCE.md) by separating input delay, layout execution, transfer and rendering. Repeat the 240, 1,000 and 10,000-node sparse fixtures on documented Windows and Linux hardware. Compare cold and warm runs, isolated and competing workloads, and browser and native behavior. Exercise cancellation, interrupted batches and recovery.
 
@@ -172,7 +172,7 @@ Have a reviewer independent of the original implementation check each area. Reco
 
 Publish before-and-after timings, frame gaps, memory measurements and failures with the hardware and build identifiers. Meet the existing baseline and memory budgets, verify saved work survives interruption and document practical limits on larger graphs.
 
-### M36 — Installers, signing and durable distribution (TODO)
+### M36 — Installers, signing and durable distribution (IN PROGRESS)
 
 **High · Depends on M33–M35.** Prepare Windows and Linux installers alongside portable builds. Include the owner-approved Apache-2.0 license for project code, check third-party notices, arrange signing outside the repository and prepare GitHub Releases assets, checksums, release notes and rollback instructions.
 
@@ -180,7 +180,7 @@ Publish before-and-after timings, frame gaps, memory measurements and failures w
 
 On physical Windows and Linux systems, verify the candidate's signatures and checksums, clean install, offline launch, save and reopen, update, backup restore and uninstall. Record any missing credentials or hardware explicitly. Use the tested candidate for the pilot and defer public release until the M38 decision.
 
-### M37 — Real-world datasets and guided projects (TODO)
+### M37 — Real-world datasets and guided projects (IN PROGRESS)
 
 **High · Depends on M33–M35.** Select small, appropriately licensed datasets for guided network science, biology and ML projects. Build on the [offline labs](docs/TUTORIALS.md). Give each project a research question, source version, license, checksum, preprocessing steps, expected result and interpretation limits.
 
@@ -230,6 +230,8 @@ Revisit these ideas after pilot feedback. They have no assigned milestone or rel
 
 M00–M32 are done. Application revision `7215283550755dd8714f1194da87491896d76c08` passed source, core package and optional CPU package checks on Windows and Ubuntu. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
 
-M33 [usability review](docs/UX-AUDIT.md) and M34 [independent review](docs/SCIENCE.md#m34-independent-review) passed CI and portable builds at `389727a`. M35 [Linux measurements](docs/PERFORMANCE.md#m35-instrumented-measurements) include both a virtual display and an Omarchy session. Verify the hosted Windows and Ubuntu comparisons next.
+M33 [usability review](docs/UX-AUDIT.md) and M34 [independent review](docs/SCIENCE.md#m34-independent-review) passed CI and portable builds at `389727a`. M35 [performance and stability](docs/PERFORMANCE.md#hosted-packages-at-8f86ea2) passed at `8f86ea2`. Larger graphs still have visible stalls.
 
-M36–M40 remain planned. Test the installer locally on Omarchy. The owner deferred physical Windows testing to a second PC. Release signing has no confirmed signer yet. The owner may recruit a pilot participant later. No pilot data or publication approval is available.
+M36 [installation and release preparation](docs/DISTRIBUTION.md) passed local Omarchy upgrade, recovery and uninstall checks with unsigned development builds. M37 [guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) passed source and Linux package checks. Verify both on fresh hosted checkouts and packaged builds, then stage the matching assets.
+
+The owner deferred physical Windows testing to a second PC. Release signing has no confirmed signer yet. The owner may recruit a pilot participant later. The [pilot field guide](docs/PILOT.md) is ready. No pilot data or publication approval is available. M38–M40 await their prerequisites.

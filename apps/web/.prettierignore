@@ -2,3 +2,5 @@ node_modules
 dist
 playwright-report
 test-results
+# Generated from the pinned Census file by scripts/prepare_counties.py
+src/editor/vermont.json

@@ -4,9 +4,13 @@ Build a network, step through an algorithm and test how the network changes unde
 
 **Try it in two minutes.** Open **Examples → Weighted routes → Algorithms**. Choose Station as the target and run breadth-first search from Depot. Follow the steps, then repeat with Dijkstra. The direct trip takes one hop, but going via Bridge saves 4 km. Continue with [four offline labs](docs/TUTORIALS.md) on routes, robustness, biological evidence and prediction.
 
-## Open a portable build
+Try the [three guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) with Vermont counties, Iris flowers and Wine classification.
+
+## Open a desktop build
 
 Visit [Portable builds](https://github.com/peteVo/graph-in-the-lab/actions/workflows/portable.yml), choose a successful run on `master` and scroll to **Artifacts**. Choose `graph-in-the-lab-ubuntu-24.04-…` for x86-64 Linux or `graph-in-the-lab-windows-2025-…` for x64 Windows. GitHub may require sign-in for artifact downloads. Artifacts expire after 14 days.
+
+For a menu shortcut, use the [per-user installer](docs/DESKTOP.md#install-for-your-account). For a portable copy, follow these steps.
 
 1. Extract the outer Actions download. [Verify the checksum](docs/DESKTOP.md#verify-a-package) of the inner tarball or ZIP, then extract that archive into a fresh folder. These builds are unsigned.
 2. On Linux, run `./graph-in-the-lab` with GTK 3 and WebKitGTK 4.1. On Windows, run `graph-in-the-lab.exe` with Edge WebView2 Runtime.
@@ -49,4 +53,4 @@ These are teaching and research tools. Treat biological associations, synthetic 
 - [Changes](docs/CHANGELOG.md) · [Product goal](GOAL.md) · [Roadmap](PLANS.md) · [Development log](docs/DEVELOPMENT-LOG.md)
 - [Shared agent instructions](AGENTS.md) · [Orchestration protocol](ORCHESTRATOR.md) · [Google agent entry point](GEMINI.md)
 
-The project's own code is licensed under the [Apache License 2.0](LICENSE). [Iris and Wine credits and terms](backend/ml/data/README.md) and third-party notices apply separately.
+The project's own code is licensed under the [Apache License 2.0](LICENSE). [Vermont county data](docs/projects/vermont.md) and [Iris and Wine credits and terms](backend/ml/data/README.md) and third-party notices apply separately.
