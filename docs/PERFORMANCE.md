@@ -171,3 +171,5 @@ The 240-node browser fixture passed in both conditions. Traced Python peaks matc
 ## Omarchy package retest on 2026-12-22
 
 The 240-node test in the clean Linux package at `3dd395a` missed the 600 ms limit once on battery power. Chromium 160.0.8195.19 recorded a 962.4 ms gap starting 241.2 ms into the 2558.5 ms sample, while the 2414.5 ms worker request was outstanding. Only 81.1 ms elapsed after download. A repeat on the same binaries recorded a 211.5 ms maximum gap and 1805.4 ms elapsed. Both runs delivered 99 frames. This remains an intermittent responsiveness risk. The measurements do not identify a cause. Keep the 600 ms check and record outliers as well as successful runs.
+
+The separate production web test also recorded a 727.9 ms gap during the 240-node worker request. Three isolated repeats of that test measured 17.5, 35.0 and 33.2 ms. The 10,000-node test allows 20 seconds to observe the updated graph, matching the canvas readiness check. It still records the entire wait in elapsed time.

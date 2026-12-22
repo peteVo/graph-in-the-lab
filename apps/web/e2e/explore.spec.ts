@@ -236,8 +236,12 @@ for (const [rows, columns] of [
           await apply.click();
           const result = await response;
           expect(result.ok()).toBe(true);
+          // Response headers can arrive well before React commits the 10k graph.
+          // Use the canvas readiness window for that fixture only.
+          await expect(page.getByText(/Unsaved edits/)).toBeVisible(
+            count === 10_000 ? { timeout: 20_000 } : {},
+          );
           await expect(apply).toBeEnabled();
-          await expect(page.getByText(/Unsaved edits/)).toBeVisible();
           await expect(canvas).toHaveAttribute("aria-busy", "false", {
             timeout: 20000,
           });

@@ -230,7 +230,7 @@ Revisit these ideas after pilot feedback. They have no assigned milestone or rel
 
 M00–M32 are done. Application revision `7215283550755dd8714f1194da87491896d76c08` passed source, core package and optional CPU package checks on Windows and Ubuntu. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
 
-M33 [usability review](docs/UX-AUDIT.md) and M34 [independent review](docs/SCIENCE.md#m34-independent-review) passed CI and portable builds at `389727a`. M35 [performance and stability](docs/PERFORMANCE.md#hosted-packages-at-8f86ea2) passed at `8f86ea2`. Larger graphs still have visible stalls.
+M33 [usability review](docs/UX-AUDIT.md) and M34 [independent review](docs/SCIENCE.md#m34-independent-review) passed CI and portable builds at `389727a`. M35 [performance and stability](docs/PERFORMANCE.md#hosted-packages-at-8f86ea2) passed at `8f86ea2`. Larger graphs still have visible stalls. The [Omarchy retest](docs/PERFORMANCE.md#omarchy-package-retest-on-2026-12-22) also recorded intermittent baseline outliers.
 
 M37 [guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) passed from source and packaged builds. At `906cfb4`, all Windows and Ubuntu source, core and optional CPU jobs passed. The [staging check](https://github.com/peteVo/graph-in-the-lab/actions/runs/51172699264) verified all 22 unsigned files. A separate local build passed the offline Omarchy installation and recovery checks.
 
