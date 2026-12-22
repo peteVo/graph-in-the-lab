@@ -31,6 +31,8 @@ def unpack(archive: Path, dest: Path) -> Path:
     if (bundle / "LICENSE").read_bytes() != (ROOT / "LICENSE").read_bytes():
         raise ValueError("Project license differs from the checkout")
     runtime = bundle / "runtime"
+    if any(runtime.rglob("ImageMath.py")) or any(runtime.rglob("_imagingmath.*")):
+        raise ValueError("Unexpected Pillow ImageMath module in packaged runtime")
     if not any(
         p.is_file() and p.stat().st_size
         for p in (runtime / "LICENSE.txt", *runtime.glob("lib/python*/LICENSE.txt"))

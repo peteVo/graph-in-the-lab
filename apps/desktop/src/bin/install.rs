@@ -42,18 +42,18 @@ struct Staging(PathBuf);
 impl Staging {
     fn create() -> io::Result<Self> {
         let base = env::temp_dir();
+        let builder = &mut DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
         for attempt in 0..32_u32 {
             let now = SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap_or_default()
                 .as_nanos();
             let path = base.join(format!("gitli-{}-{now}-{attempt}", std::process::id()));
-            let mut builder = DirBuilder::new();
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::DirBuilderExt;
-                builder.mode(0o700);
-            }
             match builder.create(&path) {
                 Ok(()) => {
                     return Ok(Self(path));

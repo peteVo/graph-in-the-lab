@@ -22,6 +22,8 @@ Staging checks both platforms, commit labels, the clean-build flag and each arch
 
 ## Sign outside this repository
 
+Run `uv audit --locked` without exceptions before signing. Resolve the [Pillow advisory](SECURITY.md#pillow-imagemath-advisory) and repeat the package checks on the updated lockfile.
+
 Use an owner-approved release identity on a separate signing machine. Obtain the expected complete fingerprint through an independent, trusted channel. The signer reviews and verifies the staged hashes before signing the complete manifest. These examples use GnuPG with `--assert-signer` support and an already verified public key. See the [GnuPG signing and verification commands](https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html).
 
 ```sh

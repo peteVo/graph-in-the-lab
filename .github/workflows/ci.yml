@@ -42,7 +42,8 @@ jobs:
         run: |
           python -m scripts.check_secrets
           npm audit --audit-level=high
-          uv audit --locked
+          # Unused ImageMath is excluded from packages. See docs/SECURITY.md.
+          uv audit --locked --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
       - name: Verify the API
         run: |
           uv run --locked ruff check

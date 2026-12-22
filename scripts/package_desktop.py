@@ -179,6 +179,12 @@ def runtime(bundle: Path, cache: Path, ml: bool) -> Path:
         ],
         check=True,
     )
+    # GHSA-rr9w-vmjp-9cg9. Omit the unused ImageMath wrapper and native
+    # extension from the private runtime. The original wheels stay intact.
+    pil = site / "PIL"
+    (pil / "ImageMath.py").unlink()
+    for extension in pil.glob("_imagingmath.*"):
+        extension.unlink()
     return site
 
 

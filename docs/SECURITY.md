@@ -22,6 +22,12 @@ Only import the documented [graph formats](GRAPH-FILES.md) or JSON project bundl
 
 CSV node exports prefix formula-like labels with an apostrophe and record that transformation in `gitl_label_escaped`. Importing both files with the default mapping restores those labels. Use JSON for lossless sharing. Treat unfamiliar spreadsheets as untrusted and import external text as text. Inspect scripts and notebooks before running them. The repository's export smoke test executes files it creates from controlled fixtures.
 
+## Pillow ImageMath advisory
+
+On 2026-12-22, [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) affected Pillow 13.0.0, installed through Matplotlib. The advisory covers integer arithmetic on image pixels. The workbench accepts graph data and draws figures from numeric results. It has no image upload or ImageMath operation. The research export tests exercise both experiment types with the Python wrapper and native extension unavailable.
+
+The desktop build omits both modules from its private runtime and the archive check verifies their absence. Source installs still contain them. While the advisory lists no fix, source CI uses `uv audit --locked --ignore-until-fixed GHSA-rr9w-vmjp-9cg9`. This exception expires when the audit service lists a fix. Reassess before adding image processing. Upgrade the locked dependency, remove the exception and repeat package checks before signing.
+
 ## Checks and limitations
 
 Run `npm audit`, `uv audit --locked` and `python -m scripts.check_secrets` from the repository root. Auditing sends package metadata to advisory services. The pattern check looks for common token and private key formats in tracked files without printing matching text. Neither check guarantees that all private content or vulnerabilities will be found. Review staged changes manually as well.

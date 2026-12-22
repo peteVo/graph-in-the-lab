@@ -68,7 +68,13 @@ def complete(client: TestClient, model: str) -> str:
 
 
 @pytest.mark.parametrize("model", ["robustness", "sir"])
-def test_export_bundle_and_run_program(tmp_path: Path, model: str) -> None:
+def test_export_bundle_and_run_program(
+    tmp_path: Path, model: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Keep figure exports independent of Pillow's ImageMath (GHSA-rr9w-vmjp-9cg9).
+    for module in ("PIL.ImageMath", "PIL._imagingmath"):
+        assert module not in sys.modules
+        monkeypatch.setitem(sys.modules, module, None)
     with TestClient(create_app(tmp_path / "data")) as client:
         url = complete(client, model)
         options = {"reference": 1, "resamples": 1000}

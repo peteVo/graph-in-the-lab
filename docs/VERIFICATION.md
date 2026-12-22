@@ -43,6 +43,8 @@ npm run test:e2e
 git diff --check
 ```
 
+Keep the full audit result for release review. For development CI only, see the [temporary ImageMath exception](SECURITY.md#pillow-imagemath-advisory).
+
 On Linux, use `npm exec -- playwright install --with-deps chromium` if system browser libraries are missing. The tests use ports 8001 and 5174 and their own temporary library. Review screenshots under `apps/web/test-results/` and the report in `apps/web/playwright-report/`. The standalone [notebook check](RESEARCH-EXPORT.md#maintainer-verification) executes only its own generated fixtures.
 
 The core suite intentionally skips tests requiring optional packages. Run the following separately in a shell using the same checkout.
