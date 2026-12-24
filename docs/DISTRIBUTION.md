@@ -2,9 +2,11 @@
 
 **Release status is hold.** The owner selected Apache-2.0 for the project's own code. The unfiltered dependency audit, approved external signing identity, signed physical-device checks and pilot remain open. No workflow publishes a release or accesses signing credentials.
 
-## Verified rehearsal on 2026-12-22
+## Verified rehearsal on 2026-12-24
 
-The [verification run](https://github.com/peteVo/graph-in-the-lab/actions/runs/51172699264) used commit `906cfb48a54d48773a9dc73ffe8f4b84aaab5607`, [core run 51168319227](https://github.com/peteVo/graph-in-the-lab/actions/runs/51168319227) and [CPU run 51168320792](https://github.com/peteVo/graph-in-the-lab/actions/runs/51168320792). All 22 files matched. The SHA-256 digest of the unsigned `SHA256SUMS` was `c54bd41f5d6593ab950408a12fa09451c960b1e354bf7c780a7525ed20e60c3a`. The runner discarded the staging directory. The original build runs retain their own artifacts for 14 days. Any rebuild requires a fresh check and its own manifest.
+The [verification run](https://github.com/peteVo/graph-in-the-lab/actions/runs/51659135406) used commit `51db33a9e75f91b70444553e925fa1f1da80cf83`, [core run 51180208366](https://github.com/peteVo/graph-in-the-lab/actions/runs/51180208366) and [CPU run 51180208849](https://github.com/peteVo/graph-in-the-lab/actions/runs/51180208849). The runner and the local staging directory matched all 22 files. Both produced the same SHA-256 digest of the unsigned `SHA256SUMS`, `d299f92bd352dbea7b407b59aba832041ead0a707b6f3906ab0fe6afd14fcc83`. The original build runs retain their own artifacts for 14 days. Any rebuild requires a fresh check and its own manifest.
+
+Both Linux installers from this set passed offline checks on Omarchy, including launching from their installed desktop entries and upgrading from the earlier local builds. Both Windows variants passed on hosted Windows Server 2025. Verification of signatures and testing on a physical Windows PC remain outstanding. See the [device record](DEVELOPMENT-LOG.md#2026-12-24--unsigned-distribution-rehearsal).
 
 ## Assemble the candidate
 

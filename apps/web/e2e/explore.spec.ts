@@ -96,6 +96,19 @@ test("redraw coordinates on layout and undo while preserving styling and topolog
   ).toHaveCount(12);
 });
 
+// One worker still reuses Chromium across specs. A previous widget's deferred
+// compositor shutdown can block this page during the frame measurement.
+const layoutTest = test.extend({
+  browser: async ({ playwright, browserName, launchOptions }, use) => {
+    const isolated = await playwright[browserName].launch(launchOptions);
+    try {
+      await use(isolated);
+    } finally {
+      await isolated.close();
+    }
+  },
+});
+
 for (const [rows, columns] of [
   [15, 16],
   [25, 40],
@@ -103,13 +116,13 @@ for (const [rows, columns] of [
 ]) {
   const count = rows * columns;
   const baseline = count === 240;
-  test(
+  layoutTest(
     baseline
       ? "the browser stays responsive during a bounded force layout"
       : `render a sparse hierarchical layout with ${count} nodes`,
     async ({ page, request, browser }, testInfo) => {
       if (count === 10_000 || process.env.GRAPH_IN_THE_LAB_PROFILE === "1")
-        test.slow();
+        layoutTest.slow();
       const name = `Layout CPU fixture ${count}`;
       const nodes = Array.from({ length: count }, (_, i) => ({ id: `n${i}` }));
       const edges = nodes.flatMap(({ id }, i) =>
