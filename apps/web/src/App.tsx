@@ -1,3 +1,11 @@
+import {
+  languages,
+  LanguageProvider,
+  useLanguage,
+  useMessages,
+  type Locale,
+} from "./locale";
+import { shellMessages } from "./editor/shellMessages";
 import { useEffect, useState } from "react";
 import GraphWorkspace from "./editor/GraphWorkspace";
 import {
@@ -15,6 +23,15 @@ const messages: Record<Connection, string> = {
 };
 
 export default function App() {
+  return (
+    <LanguageProvider>
+      <Workbench />
+    </LanguageProvider>
+  );
+}
+function Workbench() {
+  const { locale, choose: changeLanguage } = useLanguage();
+  const { t } = useMessages(shellMessages);
   const [connection, setConnection] = useState<Connection>("checking");
   const [attempt, setAttempt] = useState(0);
   const { theme, preference, choose } = useWorkbenchTheme();
@@ -64,20 +81,35 @@ export default function App() {
         <h1>graph-in-the-lab</h1>
         <div className="lab-header-controls">
           <label className="theme-control">
-            <span>{text.appearance}</span>
+            <span>{t("Language")}</span>
+            <select
+              value={locale}
+              onChange={(event) =>
+                changeLanguage(event.currentTarget.value as Locale)
+              }
+            >
+              {Object.entries(languages).map(([id, label]) => (
+                <option key={id} lang={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="theme-control">
+            <span>{t(text.appearance)}</span>
             <select
               value={preference}
               onChange={(event) =>
                 choose(event.currentTarget.value as ThemePreference)
               }
             >
-              <option value="system">{text.system}</option>
-              <option value="light">{text.light}</option>
-              <option value="dark">{text.dark}</option>
+              <option value="system">{t(text.system)}</option>
+              <option value="light">{t(text.light)}</option>
+              <option value="dark">{t(text.dark)}</option>
             </select>
           </label>
           <p className="connection" data-state={connection} role="status">
-            {messages[connection]}
+            {t(messages[connection])}
           </p>
         </div>
       </header>
@@ -85,13 +117,13 @@ export default function App() {
       {connection === "unavailable" && (
         <main className="connection-help">
           <section aria-labelledby="connection-heading">
-            <h2 id="connection-heading">Start the local API</h2>
+            <h2 id="connection-heading">{t("Start the local API")}</h2>
             <p>
-              Start the API with <code>npm run dev:api</code> and check the
-              connection again.
+              {t("Start the API with")} <code>npm run dev:api</code>{" "}
+              {t("and check the connection again.")}
             </p>
             <button type="button" className="primary" onClick={retry}>
-              Check again
+              {t("Check again")}
             </button>
           </section>
         </main>

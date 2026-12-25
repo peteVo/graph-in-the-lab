@@ -4,6 +4,8 @@ import type {
   SimulationFrame,
 } from "@graph-in-the-lab/contracts";
 import type { Graph } from "./graph";
+import { useMessages } from "../locale";
+import simulationMessages from "./simulationMessages";
 
 export type DiffusionModel = DiffusionSettingsInput["model"];
 
@@ -61,6 +63,7 @@ export function DiffusionControls({
   model: DiffusionModel;
   graph: Graph;
 }) {
+  const { t } = useMessages(simulationMessages);
   const options = graph.nodes.map(({ id, label }) => (
     <option key={id} value={id}>
       {label ? `${label} (${id})` : id}
@@ -70,7 +73,7 @@ export function DiffusionControls({
     <>
       {model !== "walk" && (
         <label className="edit-field">
-          <span>{parameters[model].label}</span>
+          <span>{t(parameters[model].label)}</span>
           <input
             key={model}
             type="number"
@@ -84,7 +87,7 @@ export function DiffusionControls({
         </label>
       )}
       <label className="edit-field">
-        <span>Initial nodes</span>
+        <span>{t("Initial nodes")}</span>
         <select
           multiple
           size={3}
@@ -96,16 +99,17 @@ export function DiffusionControls({
         </select>
       </label>
       <label className="edit-field">
-        <span>Exclude nodes</span>
+        <span>{t("Exclude nodes")}</span>
         <select multiple size={3} name="excluded">
           {options}
         </select>
       </label>
       <div className="model-note">
-        <p>{notes[model]}</p>
+        <p>{t(notes[model])}</p>
         <p>
-          Excluded nodes stay outside the process. Each distinct neighbor counts
-          once. Weights and loops are ignored.
+          {t(
+            "Excluded nodes stay outside the process. Each distinct neighbor counts once. Weights and loops are ignored.",
+          )}
         </p>
       </div>
     </>
@@ -125,14 +129,17 @@ const metricLabels: Record<string, string> = {
   coherence: "Phase coherence",
   phase_range: "Range in radians",
 };
-const format = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
-
-function nodeValue(node: SimulationFrame["states"][string]) {
-  if (node.excluded) return "Excluded";
+function nodeValue(
+  node: SimulationFrame["states"][string],
+  t: (key: string) => string,
+  number: (value: number, digits?: number) => string,
+) {
+  if (node.excluded) return t("Excluded");
   if (typeof node.walkers === "number")
-    return `${node.walkers} · ${node.visits} visits`;
-  if (typeof node.value === "number") return format.format(node.value);
-  return node.new ? "Newly active" : node.active ? "Active" : "Inactive";
+    return `${number(node.walkers)} · ${number(Number(node.visits ?? 0))}${t(" visits")}`;
+  if (typeof node.value === "number")
+    return number(Number(node.value.toFixed(4)));
+  return t(node.new ? "Newly active" : node.active ? "Active" : "Inactive");
 }
 
 export function DiffusionReport({
@@ -142,41 +149,47 @@ export function DiffusionReport({
   process: DiffusionSettingsOutput;
   frame: SimulationFrame;
 }) {
+  const { t, number } = useMessages(simulationMessages);
   const { model } = process;
   return (
     <>
-      <p>{notes[model]}</p>
-      <dl className="analytics-summary" aria-label="Diffusion metrics">
+      <p>{t(notes[model])}</p>
+      <dl className="analytics-summary" aria-label={t("Diffusion metrics")}>
         {Object.entries(frame.metrics).map(([key, value]) => (
           <div key={key}>
-            <dt>{metricLabels[key]}</dt>
-            <dd>{format.format(value)}</dd>
+            <dt>{t(metricLabels[key])}</dt>
+            <dd>{number(Number(value.toFixed(4)))}</dd>
           </div>
         ))}
       </dl>
       <details className="structure-section">
-        <summary>Model settings</summary>
-        <p>Initial nodes · {process.initial.join(", ")}</p>
-        <p>Excluded · {process.excluded.join(", ") || "None"}</p>
+        <summary>{t("Model settings")}</summary>
+        <p>
+          {t("Initial nodes")} · {process.initial.join(", ")}
+        </p>
+        <p>
+          {t("Excluded")} · {process.excluded.join(", ") || t("None")}
+        </p>
         {model !== "walk" && (
           <p>
-            {parameters[model].label} · {process[parameters[model].key]}
+            {t(parameters[model].label)} ·{" "}
+            {number(process[parameters[model].key])}
           </p>
         )}
       </details>
       <div className="structure-scroll">
-        <table aria-label="Diffusion by node">
+        <table aria-label={t("Diffusion by node")}>
           <thead>
             <tr>
-              <th>Node</th>
+              <th>{t("Node")}</th>
               <th>
                 {model === "phase"
-                  ? "Radians"
+                  ? t("Radians")
                   : model === "walk"
-                    ? "Walkers · visits"
+                    ? t("Walkers · visits")
                     : model === "opinion"
-                      ? "Opinion"
-                      : "State"}
+                      ? t("Opinion")
+                      : t("State")}
               </th>
             </tr>
           </thead>
@@ -184,7 +197,7 @@ export function DiffusionReport({
             {Object.entries(frame.states).map(([id, node]) => (
               <tr key={id}>
                 <th scope="row">{id}</th>
-                <td>{nodeValue(node)}</td>
+                <td>{nodeValue(node, t, number)}</td>
               </tr>
             ))}
           </tbody>

@@ -32,6 +32,10 @@ export function compartmentColors(theme: CanvasTheme): Record<string, string> {
 export function simulationAppearance(
   frame: SimulationFrame | undefined,
   theme: CanvasTheme,
+  display?: {
+    t: (key: string) => string;
+    number: (value: number, digits: number) => string;
+  },
 ): Appearance | undefined {
   if (!frame || "fraction_removed" in frame.metrics) return undefined;
   const { category, dot } = graphPalette[theme];
@@ -56,7 +60,7 @@ export function simulationAppearance(
         const level = fraction < 1 / 3 ? 0 : fraction < 2 / 3 ? 1 : 2;
         label = ["Lower third", "Middle third", "Upper third"][level];
         color = category[[2, 0, 1][level]];
-        mark = node.value.toFixed(2);
+        mark = display ? display.number(node.value, 2) : node.value.toFixed(2);
         size = 8 + 6 * fraction;
       } else if (typeof node.walkers === "number") {
         label = node.walkers ? "Occupied" : "Empty";
@@ -66,7 +70,8 @@ export function simulationAppearance(
       } else {
         label = node.new ? "Newly active" : node.active ? "Active" : "Inactive";
         color = node.new ? category[1] : node.active ? category[0] : dot;
-        mark = node.new ? "New" : node.active ? "On" : "Off";
+        const state = node.new ? "New" : node.active ? "On" : "Off";
+        mark = display ? display.t(state) : state;
         size = node.new ? 15 : node.active ? 11 : 8;
       }
       entries.set(label, color);

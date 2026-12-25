@@ -14,7 +14,7 @@ export function communityColors(groups: string[][], theme: CanvasTheme) {
       colorLabels.set(id, `G${index + 1}`);
     }
     if (index < category.length)
-      entries.push({ label: `Group ${index + 1}`, color });
+      entries.push({ label: "Group {index}", group: index + 1, color });
   }
   if (groups.length > category.length)
     entries.push({ label: "Other groups", color: other });

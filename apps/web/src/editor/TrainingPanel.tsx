@@ -15,6 +15,8 @@ import type { ModelPanelProps } from "./useModelPreview";
 import DatasetFields, { type DatasetForm } from "./DatasetFields";
 import TaskResults from "./TaskResults";
 import TrainingResults from "./TrainingResults";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 
 export default function TrainingPanel({
   onPreview,
@@ -25,6 +27,7 @@ export default function TrainingPanel({
   source: DatasetForm;
   onChange: (source: DatasetForm) => void;
 }) {
+  const { t, number } = useMessages(scienceMessages);
   const [task, setTask] = useState<"nodes" | TaskRequest["model"]>("nodes");
   const nodes = task === "nodes";
   const [packages, setPackages] = useState<MlPackages | null>(null);
@@ -79,7 +82,7 @@ export default function TrainingPanel({
       setIssue(
         error instanceof Error
           ? error.message
-          : "Could not change training status.",
+          : t("Could not change training status."),
       );
     } finally {
       setBusy(false);
@@ -122,31 +125,35 @@ export default function TrainingPanel({
             className="analytics-controls training-controls"
             disabled={running || busy}
           >
-            <legend>New training run</legend>
+            <legend>{t("New training run")}</legend>
             <label className="edit-field">
-              Prediction task
+              {t("Prediction task")}
               <select
                 value={task}
                 onChange={(event) => setTask(event.target.value as typeof task)}
               >
-                <option value="nodes">Node classification</option>
-                <option value="autoencoder">Link prediction</option>
-                <option value="graph_classifier">Graph classification</option>
+                <option value="nodes">{t("Node classification")}</option>
+                <option value="autoencoder">{t("Link prediction")}</option>
+                <option value="graph_classifier">
+                  {t("Graph classification")}
+                </option>
               </select>
             </label>
             {!nodes && (
               <>
                 {task === "autoencoder" && (
                   <label className="edit-field">
-                    Network
+                    {t("Network")}
                     <select name="network">
-                      <option value="clustered">Clustered blocks</option>
-                      <option value="cross_group">Cross-group blocks</option>
+                      <option value="clustered">{t("Clustered blocks")}</option>
+                      <option value="cross_group">
+                        {t("Cross-group blocks")}
+                      </option>
                     </select>
                   </label>
                 )}
                 <label className="edit-field">
-                  Split seed
+                  {t("Split seed")}
                   <input
                     required
                     type="number"
@@ -162,16 +169,16 @@ export default function TrainingPanel({
               <>
                 <DatasetFields source={source} onChange={onChange} />
                 <label className="edit-field">
-                  Model
+                  {t("Model")}
                   <select name="model">
-                    <option value="gcn">GCN</option>
-                    <option value="sage">GraphSAGE</option>
+                    <option value="gcn">{t("GCN")}</option>
+                    <option value="sage">{t("GraphSAGE")}</option>
                   </select>
                 </label>
               </>
             )}
             <label className="edit-field">
-              Weight seed
+              {t("Weight seed")}
               <input
                 name="weights"
                 min={0}
@@ -183,7 +190,7 @@ export default function TrainingPanel({
             </label>
             {nodes && (
               <label className="edit-field">
-                Hidden channels
+                {t("Hidden channels")}
                 <input
                   name="hidden"
                   min={4}
@@ -195,7 +202,7 @@ export default function TrainingPanel({
               </label>
             )}
             <label className="edit-field">
-              Epochs
+              {t("Epochs")}
               <input
                 name="epochs"
                 min={1}
@@ -208,7 +215,7 @@ export default function TrainingPanel({
             {nodes && (
               <>
                 <label className="edit-field">
-                  Learning rate
+                  {t("Learning rate")}
                   <input
                     name="rate"
                     min={0.0001}
@@ -220,49 +227,61 @@ export default function TrainingPanel({
                   />
                 </label>
                 <label className="edit-field">
-                  Device
+                  {t("Device")}
                   <select name="device">
-                    <option value="cpu">CPU</option>
+                    <option value="cpu">{t("CPU")}</option>
                     <option
                       value="cuda"
                       disabled={packages.torch.includes("+cpu")}
                     >
-                      CUDA
+                      {t("CUDA")}
                     </option>
                   </select>
                 </label>
               </>
             )}
             <button type="submit" className="primary">
-              {task === "autoencoder"
-                ? "Train autoencoder"
-                : "Train classifier"}
+              {t(
+                task === "autoencoder"
+                  ? "Train autoencoder"
+                  : "Train classifier",
+              )}
             </button>
           </fieldset>
           <p className="inspector-hint">
             {task === "autoencoder"
-              ? "Reconstruct missing edges with a GCN autoencoder. Only training edges carry messages. CPU · rate 0.01."
+              ? t(
+                  "Reconstruct missing edges with a GCN autoencoder. Only training edges carry messages. CPU · rate 0.01.",
+                )
               : task === "graph_classifier"
-                ? "Classify 60 distinct graphs with two GCN layers and mean pooling. The split holds out whole graphs. CPU · rate 0.01."
+                ? t(
+                    "Classify 60 distinct graphs with two GCN layers and mean pooling. The split holds out whole graphs. CPU · rate 0.01.",
+                  )
                 : source.protocol === "inductive"
-                  ? "Unseen nodes only receive messages from training neighbors at evaluation."
-                  : "All nodes exchange messages. Only training labels guide the optimizer."}{" "}
-            The API keeps the latest completed run. Download it before replacing
-            it.
+                  ? t(
+                      "Unseen nodes only receive messages from training neighbors at evaluation.",
+                    )
+                  : t(
+                      "All nodes exchange messages. Only training labels guide the optimizer.",
+                    )}{" "}
+            {t(
+              "The API keeps the latest completed run. Download it before replacing it.",
+            )}
           </p>
         </form>
       ) : packages ? (
         <p>
-          Neural networks need PyTorch and PyG. Restart the API from the
-          repository with{" "}
+          {t(
+            "Neural networks need PyTorch and PyG. Restart the API from the repository with",
+          )}{" "}
           <code>
             uv run --locked --extra ml uvicorn backend.app:app --host 127.0.0.1
             --port 8000
           </code>
-          . Baselines and embeddings work without them.
+          {t(". Baselines and embeddings work without them.")}
         </p>
       ) : (
-        !issue && <p>Checking installed ML packages…</p>
+        !issue && <p>{t("Checking installed ML packages…")}</p>
       )}
       {issue && (
         <p role="alert">
@@ -274,7 +293,7 @@ export default function TrainingPanel({
               setRefresh((value) => value + 1);
             }}
           >
-            Refresh status
+            {t("Refresh status")}
           </button>
         </p>
       )}
@@ -283,23 +302,22 @@ export default function TrainingPanel({
         <div className="button-pair">
           <span role="status">
             {job.latest
-              ? "Epoch " +
-                job.latest.epoch +
-                " of " +
-                job.request.epochs +
-                " · validation loss " +
-                job.latest.validation.toFixed(4)
-              : "Starting " +
-                {
-                  sage: "GraphSAGE",
-                  gcn: "GCN",
-                  autoencoder: "graph autoencoder",
-                  graph_classifier: "graph classifier",
-                }[job.request.model] +
-                "…"}
+              ? t("Epoch {current} of {total} · validation loss {loss}", {
+                  current: number(job.latest.epoch),
+                  total: number(job.request.epochs),
+                  loss: number(job.latest.validation, 4),
+                })
+              : t("Starting {model}…", {
+                  model: {
+                    sage: "GraphSAGE",
+                    gcn: "GCN",
+                    autoencoder: "graph autoencoder",
+                    graph_classifier: "graph classifier",
+                  }[job.request.model],
+                })}
           </span>
           <progress
-            aria-label="Training epochs"
+            aria-label={t("Training epochs")}
             max={job.request.epochs}
             value={job.latest?.epoch ?? 0}
           />
@@ -308,11 +326,13 @@ export default function TrainingPanel({
             disabled={busy}
             onClick={() => void update(() => cancelTraining(job.id))}
           >
-            Cancel training
+            {t("Cancel training")}
           </button>
         </div>
       )}
-      {job?.status === "cancelled" && <p role="status">Training cancelled.</p>}
+      {job?.status === "cancelled" && (
+        <p role="status">{t("Training cancelled.")}</p>
+      )}
       {report &&
         ("result" in report ? (
           <TaskResults

@@ -22,6 +22,14 @@ The offline examples use local fixtures. Live biology requests pass through the 
 - Change the Python models and route together. Run `npm run contracts` from the root to regenerate `packages/contracts/openapi.json` and the TypeScript definitions. Check the resulting diff and use the generated types in the client. Keep editor commands and keyboard alternatives aligned.
 - Add a browser journey in `apps/web/e2e`. Run `npm run build` then `npm run test:e2e -- graph-api.spec.ts` for the revision example. Check [the full verification sequence](VERIFICATION.md) before integration.
 
+## Workbench languages
+
+`apps/web/src/locale.tsx` sets the document language and stores the preference under `graph-in-the-lab.language` for the current origin. An unsupported or unreadable preference selects English. Switching languages preserves the mounted editor, including unsaved edits and playback state. Biology and simulation panels load their local code and resources on demand.
+
+Use the panel's `useMessages` catalog for visible and accessible text. English keys map to German and Vietnamese entries in that order. Pass names and IDs as named substitutions. Keep option values, model keys, user text, API payloads and export data independent of the displayed label. Use the display formatter for decimal values and preserve each view's fixed, significant or exponential precision.
+
+The API keeps its English diagnostics. Map recognized validation messages in `validation.ts` and algorithm explanations in `editor/traceMessages.ts`. Preserve the original text for unknown messages. Run the [language checks](VERIFICATION.md#check-the-workbench-languages) when changing copy or scientific output.
+
 ## Native window
 
 The Rust entry point under `apps/desktop/src` starts the packaged Python interpreter in isolated mode, waits for its readiness line and opens the returned loopback origin in Tauri. Navigation stays on that origin. Closing the window closes the input pipe, which asks the service to shut down. The shell waits up to eight seconds before terminating a stuck service. Browser mode runs the service directly. See [build and smoke commands](DESKTOP.md).

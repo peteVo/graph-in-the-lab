@@ -7,37 +7,41 @@ import type {
 import { download } from "./api";
 import type { ModelPanelProps } from "./useModelPreview";
 import { LossCurve, LossHistory } from "./TrainingResults";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 
 function Confidence({ value }: { value: number }) {
+  const { t, number } = useMessages(scienceMessages);
   return (
     <span className="model-score">
-      <meter min={0} max={1} value={value} aria-label="Model score" />
-      {value.toFixed(3)}
+      <meter min={0} max={1} value={value} aria-label={t("Model score")} />
+      {number(value, 3)}
     </span>
   );
 }
 
 function LinkMetrics({ scores }: { scores: LinkScores }) {
+  const { t, number } = useMessages(scienceMessages);
   const methods = {
-    autoencoder: "GCN autoencoder",
-    common: "Common neighbors",
-    jaccard: "Jaccard",
+    autoencoder: t("GCN autoencoder"),
+    common: t("Common neighbors"),
+    jaccard: t("Jaccard"),
   };
   return (
-    <table aria-label="Link ranking">
+    <table aria-label={t("Link ranking")}>
       <thead>
         <tr>
-          <th>Method</th>
-          <th>ROC AUC</th>
-          <th>Avg. precision</th>
+          <th>{t("Method")}</th>
+          <th>{t("ROC AUC")}</th>
+          <th>{t("Avg. precision")}</th>
         </tr>
       </thead>
       <tbody>
         {(Object.keys(methods) as Array<keyof typeof methods>).map((key) => (
           <tr key={key}>
             <th scope="row">{methods[key]}</th>
-            <td>{scores[key].auc.toFixed(3)}</td>
-            <td>{scores[key].average_precision.toFixed(3)}</td>
+            <td>{number(scores[key].auc, 3)}</td>
+            <td>{number(scores[key].average_precision, 3)}</td>
           </tr>
         ))}
       </tbody>
@@ -46,26 +50,27 @@ function LinkMetrics({ scores }: { scores: LinkScores }) {
 }
 
 function GraphMetrics({ scores }: { scores: GraphScores }) {
+  const { t, number } = useMessages(scienceMessages);
   const methods = {
-    pooled: "Pooled GCN",
-    degree: "Max degree",
-    majority: "Majority",
+    pooled: t("Pooled GCN"),
+    degree: t("Max degree"),
+    majority: t("Majority"),
   };
   return (
-    <table aria-label="Graph classification scores">
+    <table aria-label={t("Graph classification scores")}>
       <thead>
         <tr>
-          <th>Method</th>
-          <th>Accuracy</th>
-          <th>Macro F1</th>
+          <th>{t("Method")}</th>
+          <th>{t("Accuracy")}</th>
+          <th>{t("Macro F1")}</th>
         </tr>
       </thead>
       <tbody>
         {(Object.keys(methods) as Array<keyof typeof methods>).map((key) => (
           <tr key={key}>
             <th scope="row">{methods[key]}</th>
-            <td>{(scores[key].accuracy * 100).toFixed(1)}%</td>
-            <td>{scores[key].macro_f1.toFixed(3)}</td>
+            <td>{number(scores[key].accuracy * 100, 1)}%</td>
+            <td>{number(scores[key].macro_f1, 3)}</td>
           </tr>
         ))}
       </tbody>
@@ -78,6 +83,7 @@ export default function TaskResults({
   onUse,
   onPreview,
 }: ModelPanelProps & { report: TaskReport }) {
+  const { t, number } = useMessages(scienceMessages);
   const { request, result } = report;
   const [part, setPart] = useState<"validation" | "test">("validation");
   const [index, setIndex] = useState(0);
@@ -95,16 +101,20 @@ export default function TaskResults({
       <p role="status">
         <strong>
           {result.method === "gcn-autoencoder-1"
-            ? "Link reconstruction"
-            : "Graph classification"}{" "}
-          completed
+            ? t("Link reconstruction")
+            : t("Graph classification")}{" "}
+          {t("completed")}
         </strong>{" "}
         ·{" "}
         {result.method === "gcn-autoencoder-1"
-          ? graph.name + " · " + graph.edges.length + " edges"
-          : "60 graphs · 36 train · 12 validation · 12 test"}{" "}
-        · Split seed {request.split_seed} · Weight seed {request.seed} ·{" "}
-        {request.epochs} epochs
+          ? graph.name +
+            " · " +
+            number(graph.edges.length) +
+            " " +
+            t("Edges").toLowerCase()
+          : t("60 graphs · 36 train · 12 validation · 12 test")}{" "}
+        · {t("Split seed")} {request.split_seed} · {t("Weight seed")}{" "}
+        {request.seed} · {number(request.epochs)} {t("Epochs").toLowerCase()}
       </p>
       <div className="training-summary">
         <LossCurve report={report} />
@@ -112,7 +122,7 @@ export default function TaskResults({
           <div
             className="button-pair"
             role="group"
-            aria-label="Evaluation split"
+            aria-label={t("Evaluation split")}
           >
             <button
               type="button"
@@ -122,7 +132,7 @@ export default function TaskResults({
                 setPart("validation");
               }}
             >
-              Validation scores
+              {t("Validation scores")}
             </button>
             <button
               type="button"
@@ -132,12 +142,13 @@ export default function TaskResults({
                 setPart("test");
               }}
             >
-              Show test scores
+              {t("Show test scores")}
             </button>
           </div>
           <p>
-            Compare validation scores first. Reserve the test set for a final
-            check.
+            {t(
+              "Compare validation scores first. Reserve the test set for a final check.",
+            )}
           </p>
           <div className="structure-scroll">
             {"candidates" in scores ? (
@@ -148,14 +159,16 @@ export default function TaskResults({
           </div>
           {"candidates" in scores ? (
             <p>
-              {scores.candidates.length / 2} held-out edges and the same number
-              of sampled nonedges. AUC measures ranking, with half credit for
-              ties.
+              {t(
+                "{count} held-out edges and the same number of sampled nonedges. AUC measures ranking, with half credit for ties.",
+                { count: number(scores.candidates.length / 2) },
+              )}
             </p>
           ) : (
             <p>
-              Each graph has 16 nodes and 24 edges. A maximum degree above three
-              identifies the hub class by construction.
+              {t(
+                "Each graph has 16 nodes and 24 edges. A maximum degree above three identifies the hub class by construction.",
+              )}
             </p>
           )}
         </div>
@@ -163,19 +176,20 @@ export default function TaskResults({
       {"candidates" in scores ? (
         <>
           <p>
-            Ranked {part} pairs · A high reconstruction score does not establish
-            a link. The preview contains only training edges and eight latent
-            coordinates per node.
+            {t(
+              "Ranked {part} pairs · A high reconstruction score does not establish a link. The preview contains only training edges and eight latent coordinates per node.",
+              { part: t(part === "validation" ? "Validation" : "Test") },
+            )}
           </p>
           <div className="structure-scroll task-cases">
-            <table aria-label="Ranked pairs">
+            <table aria-label={t("Ranked pairs")}>
               <thead>
                 <tr>
-                  <th>Pair</th>
-                  <th>Actual</th>
-                  <th>Reconstruction</th>
-                  <th>Common neighbors</th>
-                  <th>Jaccard</th>
+                  <th>{t("Pair")}</th>
+                  <th>{t("Actual")}</th>
+                  <th>{t("Reconstruction")}</th>
+                  <th>{t("Common neighbors")}</th>
+                  <th>{t("Jaccard")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -186,7 +200,7 @@ export default function TaskResults({
                       <th scope="row">
                         {row.source} – {row.target}
                       </th>
-                      <td>{row.present ? "Edge" : "Nonedge"}</td>
+                      <td>{row.present ? t("Edge") : t("Nonedge")}</td>
                       <td>
                         <Confidence value={row.score} />
                       </td>
@@ -201,17 +215,19 @@ export default function TaskResults({
       ) : (
         <>
           <p>
-            Inspect a {part} graph. Confidence is the highest softmax score and
-            may be poorly calibrated.
+            {t(
+              "Inspect a {part} graph. Confidence is the highest softmax score and may be poorly calibrated.",
+              { part: t(part === "validation" ? "Validation" : "Test") },
+            )}
           </p>
           <div className="structure-scroll task-cases">
-            <table aria-label="Graph predictions">
+            <table aria-label={t("Graph predictions")}>
               <thead>
                 <tr>
-                  <th>Preview graph</th>
-                  <th>Actual</th>
-                  <th>Prediction</th>
-                  <th>Confidence</th>
+                  <th>{t("Preview graph")}</th>
+                  <th>{t("Actual")}</th>
+                  <th>{t("Prediction")}</th>
+                  <th>{t("Confidence")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -240,8 +256,9 @@ export default function TaskResults({
       )}
       <LossHistory report={report} />
       <p className="inspector-hint">
-        The report includes both evaluation splits and numeric weights. Scores
-        apply to these synthetic examples and this seed only.
+        {t(
+          "The report includes both evaluation splits and numeric weights. Scores apply to these synthetic examples and this seed only.",
+        )}
       </p>
       <div className="button-pair">
         <button
@@ -254,10 +271,14 @@ export default function TaskResults({
             )
           }
         >
-          Download checkpoint and scores
+          {t("Download checkpoint and scores")}
         </button>
         <button type="button" onClick={onUse}>
-          {"candidates" in scores ? "Use training graph" : "Use selected graph"}
+          {t(
+            "candidates" in scores
+              ? "Use training graph"
+              : "Use selected graph",
+          )}
         </button>
       </div>
     </>

@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { modelMessages } from "./modelMessages";
 import { useId, useState } from "react";
 import type {
   Variable,
@@ -27,6 +29,8 @@ function Diagram({
   links: Link[];
   title: string;
 }) {
+  const { t } = useMessages(modelMessages);
+
   const marker = useId();
   const xy = (name: string) => {
     const angle =
@@ -40,7 +44,9 @@ function Diagram({
       className="causal-diagram"
       role="img"
       aria-label={
-        title + ". " + (present.map(describe).join(", ") || "No links")
+        title +
+        ". " +
+        (present.map((link) => t(describe(link))).join(", ") || t("No links"))
       }
       viewBox="0 0 300 204"
     >
@@ -108,50 +114,61 @@ function Findings({
   report: CausalReport;
   onUse: () => void;
 }) {
+  const { t, number } = useMessages(modelMessages);
+
   const { request: r, equivalent_dags: count } = report;
   const names = variables.slice(0, r.count);
   const condition = r.given.length
-    ? " given " + r.given.join(", ")
-    : " without conditioning";
+    ? t(" given {variables}", { variables: r.given.join(", ") })
+    : t(" without conditioning");
   return (
     <>
       <p role="status">
         <strong>
-          {r.left} and {r.right} are{" "}
-          {report.separated ? "d-separated" : "d-connected"}
-          {condition}.
+          {t("{left} and {right} are {relation}{condition}.", {
+            left: r.left,
+            right: r.right,
+            relation: t(report.separated ? "d-separated" : "d-connected"),
+            condition,
+          })}
         </strong>{" "}
         {report.separated
-          ? "The specified graph implies conditional independence under the Markov assumption."
-          : "An active path permits dependence."}
+          ? t(
+              "The specified graph implies conditional independence under the Markov assumption.",
+            )
+          : t("An active path permits dependence.")}
       </p>
       <h4>
-        Intervention on {r.intervene} · set to {r.value}
+        {t("Intervention on {variable} · set to {value}", {
+          variable: r.intervene,
+          value: number(r.value),
+        })}
       </h4>
       <p>
-        The intervention replaces the equation for {r.intervene}. Both samples
-        use the same noise. The model shift is the exact change in population
-        mean under the specified equations.
+        {t(
+          "The intervention replaces the equation for {variable}. Both samples use the same noise. The model shift is the exact change in population mean under the specified equations.",
+          { variable: r.intervene },
+        )}
       </p>
       <div className="structure-scroll">
-        <table aria-label="Intervention means">
+        <table aria-label={t("Intervention means")}>
           <thead>
             <tr>
-              <th>Variable</th>
-              <th>Observed</th>
-              <th>Intervened</th>
-              <th>Sample shift</th>
-              <th>Model shift</th>
+              <th>{t("Variable")}</th>
+              <th>{t("Observed")}</th>
+              <th>{t("Intervened")}</th>
+              <th>{t("Sample shift")}</th>
+              <th>{t("Model shift")}</th>
             </tr>
           </thead>
           <tbody>
             {report.summaries.map((row) => (
               <tr key={row.variable}>
                 <th scope="row">{row.variable}</th>
-                <td>{row.observed.toFixed(3)}</td>
-                <td>{row.intervened.toFixed(3)}</td>
-                <td>{(row.intervened - row.observed).toFixed(3)}</td>
-                <td>{row.model_shift.toFixed(3)}</td>
+                <td>{number(row.observed, 3)}</td>
+                <td>{number(row.intervened, 3)}</td>
+                <td>{number(row.intervened - row.observed, 3)}</td>
+                <td>{number(row.model_shift, 3)}</td>
               </tr>
             ))}
           </tbody>
@@ -159,10 +176,10 @@ function Findings({
       </div>
       <div className="training-summary causal-comparison">
         <div>
-          <strong>Specified DAG</strong>
+          <strong>{t("Specified DAG")}</strong>
           <Diagram
             names={names}
-            title="Specified DAG"
+            title={t("Specified DAG")}
             links={report.pairs.map((row) => ({
               ...row,
               direction: row.actual,
@@ -171,11 +188,16 @@ function Findings({
         </div>
         <div>
           <strong>
-            PC estimate · {count} compatible {count === 1 ? "DAG" : "DAGs"}
+            {t(
+              count === 1
+                ? "PC estimate · {count} compatible DAG"
+                : "PC estimate · {count} compatible DAGs",
+              { count },
+            )}
           </strong>
           <Diagram
             names={names}
-            title="Estimated equivalence class"
+            title={t("Estimated equivalence class")}
             links={report.pairs.map((row) => ({
               ...row,
               direction: row.estimated,
@@ -185,19 +207,24 @@ function Findings({
       </div>
       <p>
         {count
-          ? "Dashed lines are reversible. Arrows agree across compatible DAGs."
-          : "No DAG agrees with the inferred colliders. Dashed lines show unresolved adjacencies."}{" "}
-        Discovery uses observational rows only. Stability counts how often a
-        link was retained in 40 bootstrap samples.
+          ? t(
+              "Dashed lines are reversible. Arrows agree across compatible DAGs.",
+            )
+          : t(
+              "No DAG agrees with the inferred colliders. Dashed lines show unresolved adjacencies.",
+            )}{" "}
+        {t(
+          "Discovery uses observational rows only. Stability counts how often a link was retained in 40 bootstrap samples.",
+        )}
       </p>
       <div className="structure-scroll">
-        <table aria-label="Causal graph comparison">
+        <table aria-label={t("Causal graph comparison")}>
           <thead>
             <tr>
-              <th>Pair</th>
-              <th>Specified</th>
-              <th>PC estimate</th>
-              <th>Stability</th>
+              <th>{t("Pair")}</th>
+              <th>{t("Specified")}</th>
+              <th>{t("PC estimate")}</th>
+              <th>{t("Stability")}</th>
             </tr>
           </thead>
           <tbody>
@@ -206,8 +233,8 @@ function Findings({
                 <th scope="row">
                   {row.left}, {row.right}
                 </th>
-                <td>{describe({ ...row, direction: row.actual })}</td>
-                <td>{describe({ ...row, direction: row.estimated })}</td>
+                <td>{t(describe({ ...row, direction: row.actual }))}</td>
+                <td>{t(describe({ ...row, direction: row.estimated }))}</td>
                 <td>{row.retained} / 40</td>
               </tr>
             ))}
@@ -215,29 +242,31 @@ function Findings({
         </table>
       </div>
       <p className="inspector-hint">
-        PC assumes independent samples, a faithful linear Gaussian DAG, no
-        latent confounding and no selection bias. Sampling error and cancelling
-        effects can change the result. Stability measures resampling
-        consistency. Observed associations alone cannot establish causation.
+        {t(
+          "PC assumes independent samples, a faithful linear Gaussian DAG, no latent confounding and no selection bias. Sampling error and cancelling effects can change the result. Stability measures resampling consistency. Observed associations alone cannot establish causation.",
+        )}
       </p>
       <details className="run-details">
         <summary>
-          Inspect {report.checks.length} conditional independence tests
+          {t("Inspect {count} conditional independence tests", {
+            count: report.checks.length,
+          })}
         </summary>
         <p>
-          The search removes a link at the first p-value above {r.alpha}. This
-          threshold is exploratory and applies per test. A large p-value cannot
-          prove independence.
+          {t(
+            "The search removes a link at the first p-value above {alpha}. This threshold is exploratory and applies per test. A large p-value cannot prove independence.",
+            { alpha: number(r.alpha) },
+          )}
         </p>
         <div className="structure-scroll">
-          <table aria-label="Partial correlations">
+          <table aria-label={t("Partial correlations")}>
             <thead>
               <tr>
-                <th>Pair</th>
-                <th>Given</th>
-                <th>Partial r</th>
-                <th>p-value</th>
-                <th>Decision</th>
+                <th>{t("Pair")}</th>
+                <th>{t("Given")}</th>
+                <th>{t("Partial r")}</th>
+                <th>{t("p-value")}</th>
+                <th>{t("Decision")}</th>
               </tr>
             </thead>
             <tbody>
@@ -246,13 +275,17 @@ function Findings({
                   <th scope="row">
                     {row.left}, {row.right}
                   </th>
-                  <td>{row.given.join(", ") || "None"}</td>
-                  <td>{row.correlation.toFixed(4)}</td>
+                  <td>{row.given.join(", ") || t("None")}</td>
+                  <td>{number(row.correlation, 4)}</td>
                   <td>
-                    {row.p_value < 0.0001 ? "< 0.0001" : row.p_value.toFixed(4)}
+                    {row.p_value < 0.0001
+                      ? "< " + number(0.0001)
+                      : number(row.p_value, 4)}
                   </td>
                   <td>
-                    {row.p_value > r.alpha ? "Remove" : "Retain at this step"}
+                    {row.p_value > r.alpha
+                      ? t("Remove")
+                      : t("Retain at this step")}
                   </td>
                 </tr>
               ))}
@@ -271,10 +304,10 @@ function Findings({
             )
           }
         >
-          Download model and samples
+          {t("Download model and samples")}
         </button>
         <button type="button" onClick={onUse}>
-          Use specified DAG
+          {t("Use specified DAG")}
         </button>
       </div>
     </>
@@ -282,6 +315,8 @@ function Findings({
 }
 
 export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
+  const { t } = useMessages(modelMessages);
+
   const { report, issue, pending, clear, run } = useModelPreview(
     studyCausalGraph,
     onPreview,
@@ -305,9 +340,9 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
   return (
     <>
       <p>
-        Build a synthetic directed acyclic graph (DAG). Each variable adds its
-        parents’ weighted values to independent standard normal noise. An arrow
-        describes an assumption you set.
+        {t(
+          "Build a synthetic directed acyclic graph (DAG). Each variable adds its parents’ weighted values to independent standard normal noise. An arrow describes an assumption you set.",
+        )}
       </p>
       <form
         onChange={clear}
@@ -338,7 +373,7 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
         <div className="training-summary causal-editor">
           <div>
             <label className="edit-field">
-              Variables
+              {t("Variables")}
               <select
                 value={count}
                 onChange={(event) => {
@@ -365,15 +400,15 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
                 ))}
               </select>
             </label>
-            <Diagram names={names} title="Graph editor" links={pairs} />
+            <Diagram names={names} title={t("Graph editor")} links={pairs} />
           </div>
           <div className="structure-scroll task-cases">
-            <table aria-label="Edit causal arrows">
+            <table aria-label={t("Edit causal arrows")}>
               <thead>
                 <tr>
-                  <th>Pair</th>
-                  <th>Direction</th>
-                  <th>Coefficient</th>
+                  <th>{t("Pair")}</th>
+                  <th>{t("Direction")}</th>
+                  <th>{t("Coefficient")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -386,7 +421,7 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
                       </th>
                       <td>
                         <select
-                          aria-label={"Direction " + id}
+                          aria-label={t("Direction") + " " + id}
                           value={p.direction}
                           onChange={(event) =>
                             setDirections({
@@ -395,7 +430,7 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
                             })
                           }
                         >
-                          <option value="absent">None</option>
+                          <option value="absent">{t("None")}</option>
                           <option value="forward">
                             {p.left} → {p.right}
                           </option>
@@ -406,7 +441,7 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
                       </td>
                       <td>
                         <input
-                          aria-label={"Coefficient " + id}
+                          aria-label={t("Coefficient") + " " + id}
                           disabled={p.direction === "absent"}
                           name={id}
                           type="number"
@@ -426,7 +461,7 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
         </div>
         <div className="analytics-controls training-controls">
           <label className="edit-field">
-            From
+            {t("From")}
             <select
               value={left}
               onChange={(event) => setLeft(event.target.value as Variable)}
@@ -435,7 +470,7 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
             </select>
           </label>
           <label className="edit-field">
-            To
+            {t("To")}
             <select
               value={right}
               onChange={(event) => setRight(event.target.value as Variable)}
@@ -444,7 +479,7 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
             </select>
           </label>
           <fieldset className="causal-given">
-            <legend>Condition on</legend>
+            <legend>{t("Condition on")}</legend>
             {names
               .filter((name) => name !== left && name !== right)
               .map((name) => (
@@ -455,13 +490,13 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
               ))}
           </fieldset>
           <label className="edit-field">
-            Intervene on
+            {t("Intervene on")}
             <select name="intervene" key={count}>
               {options}
             </select>
           </label>
           <label className="edit-field">
-            Set value
+            {t("Set value")}
             <input
               type="number"
               min={-5}
@@ -473,7 +508,7 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <label className="edit-field">
-            Samples
+            {t("Samples")}
             <input
               type="number"
               min={100}
@@ -484,7 +519,7 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <label className="edit-field">
-            Seed
+            {t("Seed")}
             <input
               type="number"
               min={0}
@@ -495,7 +530,7 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <label className="edit-field">
-            PC threshold
+            {t("PC threshold")}
             <input
               type="number"
               min={0.001}
@@ -507,16 +542,16 @@ export default function CausalPanel({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <button type="submit" className="primary" disabled={pending}>
-            Study causal graph
+            {t("Study causal graph")}
           </button>
         </div>
         <p className="inspector-hint">
-          Conditioning tests paths in the original DAG. Intervention sets one
-          variable to a constant in a separate simulation. The PC algorithm
-          estimates possible graph structures from observations.
+          {t(
+            "Conditioning tests paths in the original DAG. Intervention sets one variable to a constant in a separate simulation. The PC algorithm estimates possible graph structures from observations.",
+          )}
         </p>
       </form>
-      {issue && <p role="alert">{issue}</p>}
+      {issue && <p role="alert">{t(issue)}</p>}
       {report && <Findings report={report} onUse={onUse} />}
     </>
   );

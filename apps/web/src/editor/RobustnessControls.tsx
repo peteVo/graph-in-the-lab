@@ -6,6 +6,8 @@ import type {
 import type { Graph } from "./graph";
 import { graphPalette } from "./graphPalette";
 import type { CanvasTheme } from "./useWorkbenchTheme";
+import { useMessages } from "../locale";
+import simulationMessages from "./simulationMessages";
 
 type Settings = RobustnessSettingsOutput;
 
@@ -22,6 +24,7 @@ export function robustnessInput(fields: FormData): Settings {
 }
 
 export function RobustnessControls({ graph }: { graph: Graph }) {
+  const { t } = useMessages(simulationMessages);
   const [target, setTarget] = useState("node");
   const [strategy, setStrategy] = useState("random");
   const [recovery, setRecovery] = useState("none");
@@ -32,54 +35,54 @@ export function RobustnessControls({ graph }: { graph: Graph }) {
   return (
     <>
       <label className="edit-field">
-        <span>Remove</span>
+        <span>{t("Remove")}</span>
         <select
           name="target"
           value={target}
           onChange={(event) => setTarget(event.currentTarget.value)}
         >
-          <option value="node">Nodes</option>
+          <option value="node">{t("Nodes")}</option>
           <option value="edge" disabled={!graph.edges.length}>
-            Edges
+            {t("Edges")}
           </option>
         </select>
       </label>
       <label className="edit-field">
-        <span>Removal order</span>
+        <span>{t("Removal order")}</span>
         <select
           name="strategy"
           value={strategy}
           onChange={(event) => setStrategy(event.currentTarget.value)}
         >
-          <option value="random">Random</option>
-          <option value="degree">Highest degree</option>
-          <option value="betweenness">Highest betweenness</option>
+          <option value="random">{t("Random")}</option>
+          <option value="degree">{t("Highest degree")}</option>
+          <option value="betweenness">{t("Highest betweenness")}</option>
         </select>
       </label>
       {strategy !== "random" && (
         <label className="edit-field">
-          <span>Ranking</span>
+          <span>{t("Ranking")}</span>
           <select name="ranking">
-            <option value="static">Static</option>
-            <option value="adaptive">Adaptive</option>
+            <option value="static">{t("Static")}</option>
+            <option value="adaptive">{t("Adaptive")}</option>
           </select>
         </label>
       )}
       <label className="edit-field">
-        <span>Recovery</span>
+        <span>{t("Recovery")}</span>
         <select
           name="recovery"
           value={recovery}
           onChange={(event) => setRecovery(event.currentTarget.value)}
         >
-          <option value="none">None</option>
-          <option value="reverse">Reverse order</option>
-          <option value="degree">Original degree</option>
-          <option value="random">Random</option>
+          <option value="none">{t("None")}</option>
+          <option value="reverse">{t("Reverse order")}</option>
+          <option value="degree">{t("Original degree")}</option>
+          <option value="random">{t("Random")}</option>
         </select>
       </label>
       <label className="edit-field">
-        <span>Removals</span>
+        <span>{t("Removals")}</span>
         <input
           key={target}
           name="removals"
@@ -91,15 +94,13 @@ export function RobustnessControls({ graph }: { graph: Graph }) {
         />
       </label>
       <p className="model-note">
-        Use a simple undirected graph with up to 150 nodes and 500 edges. Each
-        step removes or restores one element. Adaptive ranking updates after
-        each removal. Distances use hops.
+        {t(
+          "Use a simple undirected graph with up to 150 nodes and 500 edges. Each step removes or restores one element. Adaptive ranking updates after each removal. Distances use hops.",
+        )}
       </p>
     </>
   );
 }
-
-const ratio = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
 
 function PercolationPlot({
   frames,
@@ -112,6 +113,7 @@ function PercolationPlot({
   removals: number;
   theme: CanvasTheme;
 }) {
+  const { t, number } = useMessages(simulationMessages);
   const [metric, setMetric] = useState("largest_original");
   const { category } = graphPalette[theme];
   const extent =
@@ -122,23 +124,30 @@ function PercolationPlot({
   const recovery = frames.length > removals + 1;
   return (
     <figure className="counts-plot">
-      <figcaption>Percolation curve</figcaption>
+      <figcaption>{t("Percolation curve")}</figcaption>
       <label className="edit-field">
-        <span>Measure</span>
+        <span>{t("Measure")}</span>
         <select
           value={metric}
           onChange={(event) => setMetric(event.currentTarget.value)}
         >
-          <option value="largest_original">Largest / original</option>
-          <option value="largest_remaining">Largest / remaining</option>
-          <option value="efficiency_original">Efficiency · original</option>
-          <option value="efficiency_remaining">Efficiency · remaining</option>
+          <option value="largest_original">{t("Largest / original")}</option>
+          <option value="largest_remaining">{t("Largest / remaining")}</option>
+          <option value="efficiency_original">
+            {t("Efficiency · original")}
+          </option>
+          <option value="efficiency_remaining">
+            {t("Efficiency · remaining")}
+          </option>
         </select>
       </label>
       <svg
         viewBox="0 0 220 130"
         role="img"
-        aria-label={`Percolation curve at step ${frame.step}, ${ratio.format(frame.metrics[metric])}`}
+        aria-label={t("Percolation curve at step {step}, {value}", {
+          step: number(frame.step),
+          value: number(Number(frame.metrics[metric].toFixed(3))),
+        })}
       >
         <path d="M22 10 V103 H208" fill="none" stroke="currentColor" />
         <text x="7" y="15">
@@ -151,10 +160,10 @@ function PercolationPlot({
           0
         </text>
         <text x="115" y="121" textAnchor="middle">
-          Fraction absent
+          {t("Fraction absent")}
         </text>
         <text x="208" y="121" textAnchor="end">
-          {ratio.format(extent)}
+          {number(Number(extent.toFixed(3)))}
         </text>
         <polyline
           points={frames
@@ -179,8 +188,10 @@ function PercolationPlot({
         )}
         <circle cx={x(frame)} cy={y(frame)} r={3.5} fill="currentColor" />
       </svg>
-      <span style={{ color: category[0] }}>━ Removal</span>
-      {recovery && <span style={{ color: category[1] }}> ┄ Recovery</span>}
+      <span style={{ color: category[0] }}>━ {t("Removal")}</span>
+      {recovery && (
+        <span style={{ color: category[1] }}> ┄ {t("Recovery")}</span>
+      )}
     </figure>
   );
 }
@@ -196,6 +207,7 @@ export function RobustnessReport({
   frame: SimulationFrame;
   theme: CanvasTheme;
 }) {
+  const { t, number } = useMessages(simulationMessages);
   const m = frame.metrics;
   const missing = Object.entries(frame.states).sort(
     (a, b) => Number(a[1].removed_at) - Number(b[1].removed_at),
@@ -209,15 +221,14 @@ export function RobustnessReport({
   return (
     <>
       <p>
-        {phase} · {m.missing} {process.target}
-        {m.missing === 1 ? "" : "s"} absent
+        {t(phase)} · {number(m.missing)}{" "}
+        {t(process.target === "node" ? "Absent nodes" : "Absent edges")}
       </p>
       <p>
         {process.strategy === "random"
-          ? "Random"
-          : (process.adaptive ? "Adaptive " : "Static ") +
-            process.strategy}{" "}
-        · Recovery {process.recovery}
+          ? t("Random")
+          : `${t(process.adaptive ? "Adaptive" : "Static")} ${t(process.strategy)}`}{" "}
+        · {t("Recovery")} {t(process.recovery)}
       </p>
       <PercolationPlot
         frame={frame}
@@ -225,61 +236,65 @@ export function RobustnessReport({
         removals={process.removals}
         theme={theme}
       />
-      <dl className="analytics-summary" aria-label="Robustness metrics">
+      <dl className="analytics-summary" aria-label={t("Robustness metrics")}>
         <div>
-          <dt>Fraction absent</dt>
-          <dd>{ratio.format(m.fraction_removed)}</dd>
+          <dt>{t("Fraction absent")}</dt>
+          <dd>{number(Number(m.fraction_removed.toFixed(3)))}</dd>
         </div>
         <div>
-          <dt>Connected</dt>
-          <dd>{m.connected ? "Yes" : "No"}</dd>
+          <dt>{t("Connected")}</dt>
+          <dd>{t(m.connected ? "Yes" : "No")}</dd>
         </div>
         <div>
-          <dt>Components</dt>
-          <dd>{m.components}</dd>
+          <dt>{t("Components")}</dt>
+          <dd>{number(m.components)}</dd>
         </div>
         <div>
-          <dt>Largest component</dt>
-          <dd>{m.largest}</dd>
+          <dt>{t("Largest component")}</dt>
+          <dd>{number(m.largest)}</dd>
         </div>
       </dl>
       <table
         className="denominators"
-        aria-label="Original and remaining denominators"
+        aria-label={t("Original and remaining denominators")}
       >
         <thead>
           <tr>
-            <th>Basis</th>
-            <th>Largest share</th>
-            <th>Efficiency</th>
+            <th>{t("Basis")}</th>
+            <th>{t("Largest share")}</th>
+            <th>{t("Efficiency")}</th>
           </tr>
         </thead>
         <tbody>
           {["original", "remaining"].map((key) => (
             <tr key={key}>
               <th scope="row">
-                {key === "original" ? "Original" : "Remaining"}
+                {t(key === "original" ? "Original" : "Remaining")}
               </th>
-              <td>{ratio.format(m["largest_" + key])}</td>
-              <td>{ratio.format(m["efficiency_" + key])}</td>
+              <td>{number(Number(m["largest_" + key].toFixed(3)))}</td>
+              <td>{number(Number(m["efficiency_" + key].toFixed(3)))}</td>
             </tr>
           ))}
         </tbody>
       </table>
       {missing.length > 0 && (
         <div className="structure-scroll">
-          <table aria-label="Removed elements">
+          <table aria-label={t("Removed elements")}>
             <thead>
               <tr>
-                <th>Absent {process.target}</th>
-                <th>Removed at</th>
+                <th>
+                  {t(
+                    process.target === "node" ? "Absent nodes" : "Absent edges",
+                  )}
+                </th>
+                <th>{t("Removed at")}</th>
               </tr>
             </thead>
             <tbody>
               {missing.map(([id, state]) => (
                 <tr key={id}>
                   <th scope="row">{id}</th>
-                  <td>{state.removed_at}</td>
+                  <td>{number(Number(state.removed_at ?? 0))}</td>
                 </tr>
               ))}
             </tbody>

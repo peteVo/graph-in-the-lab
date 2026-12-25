@@ -13,6 +13,8 @@ import {
   runBaselines,
 } from "./api";
 import { type ModelPanelProps, useModelPreview } from "./useModelPreview";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 
 import DatasetFields, { names, initialSource } from "./DatasetFields";
 const TrainingPanel = lazy(() => import("./TrainingPanel"));
@@ -26,6 +28,7 @@ const tasks = [
   "Causal graphs",
 ] as const;
 function PackageStatus() {
+  const { t } = useMessages(scienceMessages);
   const [info, setInfo] = useState<MlPackages | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -41,13 +44,18 @@ function PackageStatus() {
   }, []);
   return (
     <p className="inspector-hint">
-      Baselines run locally with NumPy.{" "}
+      {t("Baselines run locally with NumPy.")}{" "}
       {failed
-        ? "Optional package status unavailable."
+        ? t("Optional package status unavailable.")
         : info
           ? info.torch && info.pyg
-            ? "Installed · PyTorch " + info.torch + " · PyG " + info.pyg
-            : "Optional ML packages are absent. All three baselines remain available."
+            ? t("Installed · PyTorch {torch} · PyG {pyg}", {
+                torch: info.torch,
+                pyg: info.pyg,
+              })
+            : t(
+                "Optional ML packages are absent. All three baselines remain available.",
+              )
           : ""}
     </p>
   );
@@ -60,6 +68,7 @@ function BaselineResults({
   report: BaselineReport;
   onUse: () => void;
 }) {
+  const { t, number } = useMessages(scienceMessages);
   const [part, setPart] = useState<"validation" | "test">("validation");
   const { graph, counts, baselines } = report;
   const rows = graph.nodes.filter((n) => n.attributes.split === part);
@@ -88,58 +97,77 @@ function BaselineResults({
   return (
     <>
       <p role="status">
-        {graph.nodes.length} nodes · {graph.edges.length} edges · {counts.train}{" "}
-        train · {counts.validation} validation · {counts.test} test
+        {t(
+          "{nodes} nodes · {edges} edges · {train} train · {validation} validation · {test} test",
+          {
+            nodes: number(graph.nodes.length),
+            edges: number(graph.edges.length),
+            train: number(counts.train),
+            validation: number(counts.validation),
+            test: number(counts.test),
+          },
+        )}
       </p>
       <p>
         {graph.attributes.credit} · {graph.attributes.license}
       </p>
       <p>
-        {graph.attributes.topology}. During fitting, {report.fit_nodes} nodes
-        and {report.fit_edges} edges are visible. Only {counts.train} training
-        labels are used.
+        {t(
+          "{topology}. During fitting, {nodes} nodes and {edges} edges are visible. Only {train} training labels are used.",
+          {
+            topology: String(graph.attributes.topology),
+            nodes: number(report.fit_nodes),
+            edges: number(report.fit_edges),
+            train: number(counts.train),
+          },
+        )}
       </p>
-      <div className="button-pair" role="group" aria-label="Evaluation split">
+      <div
+        className="button-pair"
+        role="group"
+        aria-label={t("Evaluation split")}
+      >
         <button
           type="button"
           aria-pressed={part === "validation"}
           onClick={() => setPart("validation")}
         >
-          Validation scores
+          {t("Validation scores")}
         </button>
         <button
           type="button"
           aria-pressed={part === "test"}
           onClick={() => setPart("test")}
         >
-          Show test scores
+          {t("Show test scores")}
         </button>
       </div>
       <p className="inspector-hint">
-        Use validation for comparison. Reserve the test set for a final check.
-        These scores describe one split.
+        {t(
+          "Use validation for comparison. Reserve the test set for a final check. These scores describe one split.",
+        )}
       </p>
       <div className="structure-scroll">
         <table
-          aria-label={
-            part === "validation" ? "Validation scores" : "Test scores"
-          }
+          aria-label={t(
+            part === "validation" ? "Validation scores" : "Test scores",
+          )}
         >
           <thead>
             <tr>
-              <th>Baseline</th>
-              <th>Nodes</th>
-              <th>Accuracy</th>
-              <th>Macro F1</th>
+              <th>{t("Baseline")}</th>
+              <th>{t("Nodes")}</th>
+              <th>{t("Accuracy")}</th>
+              <th>{t("Macro F1")}</th>
             </tr>
           </thead>
           <tbody>
             {baselines.map((model) => (
               <tr key={model.method}>
                 <th scope="row">{names[model.method]}</th>
-                <td>{model[part].count}</td>
-                <td>{(100 * model[part].accuracy).toFixed(1)}%</td>
-                <td>{model[part].macro_f1.toFixed(3)}</td>
+                <td>{number(model[part].count)}</td>
+                <td>{number(100 * model[part].accuracy, 1)}%</td>
+                <td>{number(model[part].macro_f1, 3)}</td>
               </tr>
             ))}
           </tbody>
@@ -147,33 +175,31 @@ function BaselineResults({
       </div>
       {irisPetalSummary && (
         <details className="run-details">
-          <summary>Describe Iris petal lengths</summary>
+          <summary>{t("Describe Iris petal lengths")}</summary>
           <p>
-            Descriptive summaries of raw petal length values for all 150
-            flowers. This activity opens with the test-score view so the
-            descriptive labels are not shown during validation comparisons.
-            These values describe this dataset and do not establish a biological
-            rule or identify an unknown flower.
+            {t(
+              "Descriptive summaries of raw petal length values for all 150 flowers. This activity opens with the test-score view so the descriptive labels are not shown during validation comparisons. These values describe this dataset and do not establish a biological rule or identify an unknown flower.",
+            )}
           </p>
           <div className="structure-scroll">
-            <table aria-label="Iris petal length summaries in centimeters">
+            <table aria-label={t("Iris petal length summaries in centimeters")}>
               <thead>
                 <tr>
-                  <th scope="col">Species</th>
-                  <th scope="col">Flowers</th>
-                  <th scope="col">Mean (cm)</th>
-                  <th scope="col">Minimum (cm)</th>
-                  <th scope="col">Maximum (cm)</th>
+                  <th scope="col">{t("Species")}</th>
+                  <th scope="col">{t("Flowers")}</th>
+                  <th scope="col">{t("Mean (cm)")}</th>
+                  <th scope="col">{t("Minimum (cm)")}</th>
+                  <th scope="col">{t("Maximum (cm)")}</th>
                 </tr>
               </thead>
               <tbody>
                 {irisPetalSummary.map((summary) => (
                   <tr key={summary.species}>
                     <th scope="row">{summary.species}</th>
-                    <td>{summary.count}</td>
-                    <td>{summary.mean.toFixed(3)}</td>
-                    <td>{summary.minimum.toFixed(1)}</td>
-                    <td>{summary.maximum.toFixed(1)}</td>
+                    <td>{number(summary.count)}</td>
+                    <td>{number(summary.mean, 3)}</td>
+                    <td>{number(summary.minimum, 1)}</td>
+                    <td>{number(summary.maximum, 1)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -182,18 +208,22 @@ function BaselineResults({
         </details>
       )}
       <p>
-        Neighbor voting uses training neighbors only, falling back to the
-        majority class. Nearest centroid uses standardized features alone. Macro
-        F1 gives every class equal weight.
+        {t(
+          "Neighbor voting uses training neighbors only, falling back to the majority class. Nearest centroid uses standardized features alone. Macro F1 gives every class equal weight.",
+        )}
       </p>
       <details className="run-details">
-        <summary>Inspect {part} predictions</summary>
+        <summary>
+          {t("Inspect {part} predictions", {
+            part: t(part === "validation" ? "Validation" : "Test"),
+          })}
+        </summary>
         <div className="structure-scroll">
-          <table aria-label="Held-out predictions">
+          <table aria-label={t("Held-out predictions")}>
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Actual</th>
+                <th>{t("Actual")}</th>
                 {baselines.map((b) => (
                   <th key={b.method}>{names[b.method]}</th>
                 ))}
@@ -208,7 +238,7 @@ function BaselineResults({
                     <td key={b.method}>
                       {b.predictions[row.id]}
                       {row.attributes.target !== b.predictions[row.id]
-                        ? " (miss)"
+                        ? " (" + t("miss") + ")"
                         : ""}
                     </td>
                   ))}
@@ -219,30 +249,30 @@ function BaselineResults({
         </div>
       </details>
       <details className="run-details">
-        <summary>Training statistics and source</summary>
+        <summary>{t("Training statistics and source")}</summary>
         <p>
           {graph.attributes.source} · SHA-256 {graph.attributes.source_hash}
         </p>
         <p>
-          Each feature is centered and scaled using the training rows. Equal
-          measurement vectors stay in the same split. The target, node ID and
-          split are excluded from the features.
+          {t(
+            "Each feature is centered and scaled using the training rows. Equal measurement vectors stay in the same split. The target, node ID and split are excluded from the features.",
+          )}
         </p>
         <div className="structure-scroll">
-          <table aria-label="Feature scaling">
+          <table aria-label={t("Feature scaling")}>
             <thead>
               <tr>
-                <th>Feature</th>
-                <th>Mean</th>
-                <th>Divisor</th>
+                <th>{t("Feature")}</th>
+                <th>{t("Mean")}</th>
+                <th>{t("Divisor")}</th>
               </tr>
             </thead>
             <tbody>
               {report.measurements.map((name, i) => (
                 <tr key={name}>
                   <th scope="row">{name}</th>
-                  <td>{report.mean[i].toPrecision(5)}</td>
-                  <td>{report.scale[i].toPrecision(5)}</td>
+                  <td>{number(report.mean[i], 5)}</td>
+                  <td>{number(report.scale[i], 5)}</td>
                 </tr>
               ))}
             </tbody>
@@ -250,8 +280,9 @@ function BaselineResults({
         </div>
       </details>
       <p className="inspector-hint">
-        The graph includes the original labels and split assignments. The JSON
-        report also includes both evaluation sets and their predictions.
+        {t(
+          "The graph includes the original labels and split assignments. The JSON report also includes both evaluation sets and their predictions.",
+        )}
       </p>
       <div className="button-pair">
         <button
@@ -264,10 +295,10 @@ function BaselineResults({
             )
           }
         >
-          Download baseline report
+          {t("Download baseline report")}
         </button>
         <button type="button" onClick={onUse}>
-          Use dataset graph
+          {t("Use dataset graph")}
         </button>
       </div>
     </>
@@ -285,6 +316,14 @@ export default function GraphLearning({
   onUse,
   onClose,
 }: ModelPanelProps & { theme: CanvasTheme; onClose: () => void }) {
+  const { t } = useMessages(scienceMessages);
+  const taskLabels = {
+    Baselines: t("Baselines"),
+    Embeddings: t("Embeddings"),
+    "Neural networks": t("Neural networks"),
+    Navigation: t("Navigation"),
+    "Causal graphs": t("Causal graphs"),
+  };
   const [source, setSource] = useState(initialSource);
   const { dataset, protocol } = source;
   const [task, setTask] = useState<(typeof tasks)[number]>("Baselines");
@@ -299,15 +338,15 @@ export default function GraphLearning({
       id="graph-learning"
     >
       <header className="project-header">
-        <h3 id="graph-learning-title">Graph learning</h3>
+        <h3 id="graph-learning-title">{t("Graph learning")}</h3>
         <button type="button" onClick={onClose}>
-          Close graph learning
+          {t("Close graph learning")}
         </button>
       </header>
       <div
         className="button-pair learning-modes"
         role="group"
-        aria-label="Learning task"
+        aria-label={t("Learning task")}
       >
         {tasks.map((item) => (
           <button
@@ -323,20 +362,22 @@ export default function GraphLearning({
               }
             }}
           >
-            {item}
+            {taskLabels[item]}
           </button>
         ))}
       </div>
       {task === "Causal graphs" ? (
-        <Suspense fallback={<p role="status">Loading causal graphs…</p>}>
+        <Suspense fallback={<p role="status">{t("Loading causal graphs…")}</p>}>
           <CausalPanel onUse={onUse} onPreview={onPreview} />
         </Suspense>
       ) : task === "Navigation" ? (
-        <Suspense fallback={<p role="status">Loading navigation…</p>}>
+        <Suspense fallback={<p role="status">{t("Loading navigation…")}</p>}>
           <NavigationPanel onUse={onUse} onPreview={onPreview} />
         </Suspense>
       ) : task === "Neural networks" ? (
-        <Suspense fallback={<p role="status">Loading training tools…</p>}>
+        <Suspense
+          fallback={<p role="status">{t("Loading training tools…")}</p>}
+        >
           <TrainingPanel
             onPreview={onPreview}
             onUse={onUse}
@@ -371,31 +412,44 @@ export default function GraphLearning({
               <DatasetFields source={source} onChange={setSource} />
               {embedding && <EmbeddingFields />}
               <button type="submit" className="primary" disabled={pending}>
-                {embedding ? "Compare embeddings" : "Compare baselines"}
+                {t(embedding ? "Compare embeddings" : "Compare baselines")}
               </button>
             </div>
             {embedding ? (
               <p>
                 {protocol === "inductive"
-                  ? "Only training nodes are embedded."
-                  : "All nodes are embedded."}{" "}
-                Neither method assigns coordinates to new nodes. Walks start
-                eight times per node. Lower p favors returns and lower q favors
-                exploration. The seed controls splitting, walks and clustering.
+                  ? t("Only training nodes are embedded.")
+                  : t("All nodes are embedded.")}{" "}
+                {t(
+                  "Neither method assigns coordinates to new nodes. Walks start eight times per node. Lower p favors returns and lower q favors exploration. The seed controls splitting, walks and clustering.",
+                )}
               </p>
             ) : (
               <p>
                 {dataset === "iris" || dataset === "wine"
-                  ? "Predict the " +
-                    (dataset === "iris" ? "species" : "cultivar") +
-                    " on a graph built from five nearest neighbors. Edges encode feature similarity."
-                  : "Predict synthetic group labels. Links are more likely " +
-                    (dataset === "clustered"
-                      ? "within groups."
-                      : "between groups.")}{" "}
+                  ? t(
+                      "Predict the {target} on a graph built from five nearest neighbors. Edges encode feature similarity.",
+                      {
+                        target: t(dataset === "iris" ? "species" : "cultivar"),
+                      },
+                    )
+                  : t(
+                      "Predict synthetic group labels. Links are more likely {relationship}",
+                      {
+                        relationship: t(
+                          dataset === "clustered"
+                            ? "within groups."
+                            : "between groups.",
+                        ),
+                      },
+                    )}{" "}
                 {protocol === "inductive"
-                  ? "Unseen nodes join training neighbors only at prediction time."
-                  : "All nodes and links are visible during training. Held-out labels stay hidden from the models."}
+                  ? t(
+                      "Unseen nodes join training neighbors only at prediction time.",
+                    )
+                  : t(
+                      "All nodes and links are visible during training. Held-out labels stay hidden from the models.",
+                    )}
               </p>
             )}
           </form>

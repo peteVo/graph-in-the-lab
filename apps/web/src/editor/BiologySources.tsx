@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { previewBiology } from "./api";
 import Interactions from "./Interactions";
 import type { Graph } from "./graph";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 
 const providers = {
   string: {
@@ -36,6 +38,7 @@ const providers = {
 };
 
 function Provenance({ result }: { result: BiologyPreview }) {
+  const { t, number } = useMessages(scienceMessages);
   const { graph, live, cached, mapping } = result;
   const info = graph.attributes;
   return (
@@ -43,11 +46,12 @@ function Provenance({ result }: { result: BiologyPreview }) {
       <p role="status">
         {live
           ? cached
-            ? "Cached result"
-            : "Public records"
-          : "Offline example"}{" "}
-        · {graph.nodes.length} nodes · {graph.edges.length} edges ·{" "}
-        {!live && "Example context · "}
+            ? t("Cached result")
+            : t("Public records")
+          : t("Offline example")}{" "}
+        · {number(graph.nodes.length)} {t("Nodes").toLowerCase()} ·{" "}
+        {number(graph.edges.length)} {t("Edges").toLowerCase()} ·{" "}
+        {!live && t("Example context · ")}
         {info.organism} ({result.taxon})
       </p>
       {result.warnings.map((w) => (
@@ -55,37 +59,39 @@ function Provenance({ result }: { result: BiologyPreview }) {
           {w}
         </p>
       ))}
-      <p>{info.interpretation} Associations do not establish causation.</p>
+      <p>
+        {info.interpretation} {t("Associations do not establish causation.")}
+      </p>
       <details className="run-details">
-        <summary>Source and identifier mapping</summary>
+        <summary>{t("Source and identifier mapping")}</summary>
         <p>
           {info.attribution} · {info.source_version} · {info.license}
         </p>
         {live && (
           <p>
             <a href={String(info.source_url)} target="_blank" rel="noreferrer">
-              Source
+              {t("Source")}
             </a>{" "}
             ·{" "}
             <a href={String(info.license_url)} target="_blank" rel="noreferrer">
-              License terms
+              {t("License terms")}
             </a>
           </p>
         )}
         <p>
           {info.retrieved_at} ·{" "}
           {live
-            ? "Provider response sequence"
-            : "Original example before metadata"}{" "}
+            ? t("Provider response sequence")
+            : t("Original example before metadata")}{" "}
           SHA-256 {info.source_digest}
         </p>
         <div className="structure-scroll">
-          <table aria-label="Identifier mapping">
+          <table aria-label={t("Identifier mapping")}>
             <thead>
               <tr>
-                <th>Input</th>
-                <th>Record ID</th>
-                <th>Label</th>
+                <th>{t("Input")}</th>
+                <th>{t("Record ID")}</th>
+                <th>{t("Label")}</th>
               </tr>
             </thead>
             <tbody>
@@ -102,16 +108,16 @@ function Provenance({ result }: { result: BiologyPreview }) {
       </details>
       {graph.edges.length > 0 && (
         <details className="run-details">
-          <summary>Evidence and confidence</summary>
+          <summary>{t("Evidence and confidence")}</summary>
           <div className="structure-scroll">
-            <table aria-label="Evidence records">
+            <table aria-label={t("Evidence records")}>
               <thead>
                 <tr>
-                  <th>From</th>
-                  <th>To</th>
-                  <th>Evidence</th>
-                  <th>Confidence</th>
-                  <th>Publication</th>
+                  <th>{t("From")}</th>
+                  <th>{t("To")}</th>
+                  <th>{t("Evidence")}</th>
+                  <th>{t("Confidence")}</th>
+                  <th>{t("Publication")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -124,7 +130,7 @@ function Provenance({ result }: { result: BiologyPreview }) {
                         `${edge.attributes.interaction_type} · `}
                       {edge.attributes.evidence}
                     </td>
-                    <td>{edge.attributes.confidence ?? "Unscored"}</td>
+                    <td>{edge.attributes.confidence ?? t("Unscored")}</td>
                     <td>{edge.attributes.publication ?? "—"}</td>
                   </tr>
                 ))}
@@ -146,6 +152,7 @@ export default function BiologySources({
   onPreview: (graph: Graph | null, groups?: string[][]) => void;
   onUse: () => void;
 }) {
+  const { t } = useMessages(scienceMessages);
   const exploreButton = useRef<HTMLButtonElement>(null);
   const [exploring, setExploring] = useState(false);
   const [source, setSource] = useState<BiologyQuery["source"]>("string");
@@ -186,7 +193,7 @@ export default function BiologySources({
     } catch (error) {
       if (!controller.signal.aborted)
         setIssue(
-          error instanceof Error ? error.message : "Could not load records.",
+          error instanceof Error ? error.message : t("Could not load records."),
         );
     } finally {
       if (!controller.signal.aborted) setPending(false);
@@ -219,7 +226,7 @@ export default function BiologySources({
               ref={exploreButton}
               onClick={() => setExploring(true)}
             >
-              Explore current graph
+              {t("Explore current graph")}
             </button>
             <span>{graph.name}</span>
           </div>
@@ -233,7 +240,7 @@ export default function BiologySources({
         >
           <div className="analytics-controls">
             <label className="edit-field">
-              Database
+              {t("Database")}
               <select
                 value={source}
                 onChange={(e) => {
@@ -243,21 +250,21 @@ export default function BiologySources({
               >
                 {Object.entries(providers).map(([id, item]) => (
                   <option key={id} value={id}>
-                    {item.title}
+                    {t(item.title)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="edit-field">
-              Organism
+              {t("Organism")}
               <select
                 value={taxon}
                 onChange={(e) =>
                   setTaxon(e.target.value === "9606" ? "9606" : "10090")
                 }
               >
-                <option value="9606">Human · 9606</option>
-                <option value="10090">Mouse · 10090</option>
+                <option value="9606">{t("Human · 9606")}</option>
+                <option value="10090">{t("Mouse · 10090")}</option>
               </select>
             </label>
             <label className="start-paused">
@@ -266,19 +273,20 @@ export default function BiologySources({
                 checked={live}
                 onChange={(e) => setLive(e.target.checked)}
               />
-              Use live source
+              {t("Use live source")}
             </label>
           </div>
           <p>{provider.note}</p>
           {live ? (
             <>
               <p className="analytics-notice">
-                Only public identifiers and the organism selection go to{" "}
-                {provider.title} ({provider.terms}). Results are cached for 15
-                minutes. Keep private data out of this field.
+                {t(
+                  "Only public identifiers and the organism selection go to {provider} ({terms}). Results are cached for 15 minutes. Keep private data out of this field.",
+                  { provider: provider.title, terms: provider.terms },
+                )}
               </p>
               <label key={source + taxon} className="edit-field">
-                {provider.input}
+                {t(provider.input)}
                 <input
                   required
                   name="ids"
@@ -289,28 +297,29 @@ export default function BiologySources({
                       ? provider.example
                       : source === "reactome"
                         ? "R-MMU-…"
-                        : "Comma-separated identifiers"
+                        : t("Comma-separated identifiers")
                   }
                 />
               </label>
             </>
           ) : (
             <p className="inspector-hint">
-              The offline example uses fictional records. It makes no external
-              requests.
+              {t(
+                "The offline example uses fictional records. It makes no external requests.",
+              )}
             </p>
           )}
           <div className="button-pair">
             <button className="primary" type="submit" disabled={pending}>
               {pending
-                ? "Loading…"
+                ? t("Loading…")
                 : live
-                  ? `Query ${provider.title}`
-                  : "Preview example"}
+                  ? t("Query {provider}", { provider: t(provider.title) })
+                  : t("Preview example")}
             </button>
             {pending && (
               <button type="button" onClick={clear}>
-                Cancel preview
+                {t("Cancel preview")}
               </button>
             )}
             {result && eligible && (
@@ -319,12 +328,12 @@ export default function BiologySources({
                 ref={exploreButton}
                 onClick={() => setExploring(true)}
               >
-                Explore interactions
+                {t("Explore interactions")}
               </button>
             )}
             {result && (
               <button type="button" onClick={onUse}>
-                Use this graph
+                {t("Use this graph")}
               </button>
             )}
           </div>

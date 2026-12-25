@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { graphMessages } from "./graphMessages";
 import type {
   CsvColumnMapping,
   Diagnostic,
@@ -187,16 +189,17 @@ function FormatField({
   format: Format;
   onChange: (format: Format) => void;
 }) {
+  const { t } = useMessages(graphMessages);
   return (
     <label className="edit-field">
-      <span>Format</span>
+      <span>{t("Format")}</span>
       <select
         value={format}
         onChange={(event) => onChange(event.currentTarget.value as Format)}
       >
         {Object.entries(formats).map(([id, label]) => (
           <option key={id} value={id}>
-            {label}
+            {t(label)}
           </option>
         ))}
       </select>
@@ -205,20 +208,22 @@ function FormatField({
 }
 
 function DelimiterField() {
+  const { t } = useMessages(graphMessages);
   return (
     <label className="edit-field">
-      <span>Delimiter</span>
+      <span>{t("Delimiter")}</span>
       <select name="delimiter" defaultValue=",">
-        <option value=",">Comma</option>
-        <option value={"\t"}>Tab</option>
-        <option value=";">Semicolon</option>
-        <option value="|">Pipe</option>
+        <option value=",">{t("Comma")}</option>
+        <option value={"\t"}>{t("Tab")}</option>
+        <option value=";">{t("Semicolon")}</option>
+        <option value="|">{t("Pipe")}</option>
       </select>
     </label>
   );
 }
 
 function CsvFields({ hasNodes }: { hasNodes: boolean }) {
+  const { t } = useMessages(graphMessages);
   const required = [
     ...edgeMapping.slice(0, 3),
     ...(hasNodes ? nodeMapping.slice(0, 2) : []),
@@ -229,15 +234,17 @@ function CsvFields({ hasNodes }: { hasNodes: boolean }) {
   ];
   return (
     <details className="file-mapping" open>
-      <summary>CSV column mapping</summary>
+      <summary>{t("CSV column mapping")}</summary>
       <p className="generator-description">
-        Use the exact header names. Leave optional fields blank when absent.
+        {t(
+          "Use the exact header names. Leave optional fields blank when absent.",
+        )}
       </p>
       <div className="generator-parameters">
         <DelimiterField />
         {required.map((field) => (
           <label className="edit-field" key={field.key}>
-            <span>{field.label}</span>
+            <span>{t(field.label)}</span>
             <input
               name={field.key}
               defaultValue={field.initial}
@@ -249,32 +256,32 @@ function CsvFields({ hasNodes }: { hasNodes: boolean }) {
         ))}
       </div>
       <details className="file-advanced">
-        <summary>Identifiers, positions and attributes</summary>
+        <summary>{t("Identifiers, positions and attributes")}</summary>
         <div className="generator-parameters">
           {optional.map((field) => (
             <label className="edit-field" key={field.key}>
-              <span>{field.label}</span>
+              <span>{t(field.label)}</span>
               <input name={field.key} defaultValue={field.initial} />
             </label>
           ))}
           <label className="edit-field generator-wide">
-            <span>Additional edge attributes</span>
+            <span>{t("Additional edge attributes")}</span>
             <textarea
               name="edge_attributes"
               rows={2}
-              placeholder="interaction=Type"
+              placeholder={t("interaction=Type")}
             />
-            <small>Write one attribute=column mapping per line.</small>
+            <small>{t("Write one attribute=column mapping per line.")}</small>
           </label>
           {hasNodes && (
             <label className="edit-field generator-wide">
-              <span>Additional node attributes</span>
+              <span>{t("Additional node attributes")}</span>
               <textarea
                 name="node_attributes"
                 rows={2}
-                placeholder="group=Category"
+                placeholder={t("group=Category")}
               />
-              <small>Write one attribute=column mapping per line.</small>
+              <small>{t("Write one attribute=column mapping per line.")}</small>
             </label>
           )}
         </div>
@@ -284,12 +291,13 @@ function CsvFields({ hasNodes }: { hasNodes: boolean }) {
 }
 
 function ImportSettings() {
+  const { t } = useMessages(graphMessages);
   return (
     <details className="file-mapping">
-      <summary>Graph interpretation</summary>
+      <summary>{t("Graph interpretation")}</summary>
       <div className="generator-parameters">
         <label className="edit-field">
-          <span>Graph name</span>
+          <span>{t("Graph name")}</span>
           <input
             name="graph_name"
             maxLength={120}
@@ -297,32 +305,32 @@ function ImportSettings() {
           />
         </label>
         <label className="edit-field">
-          <span>Duplicate edges</span>
+          <span>{t("Duplicate edges")}</span>
           <select name="duplicate_policy" defaultValue="error">
-            <option value="error">Report an error</option>
-            <option value="skip">Keep the first edge</option>
-            <option value="allow_parallel">Keep parallel edges</option>
+            <option value="error">{t("Report an error")}</option>
+            <option value="skip">{t("Keep the first edge")}</option>
+            <option value="allow_parallel">{t("Keep parallel edges")}</option>
           </select>
         </label>
         <label className="edit-field">
-          <span>Weights</span>
+          <span>{t("Weights")}</span>
           <select name="weighted" defaultValue="">
-            <option value="">Detect from data</option>
-            <option value="weighted">Weighted</option>
-            <option value="unweighted">Unweighted</option>
+            <option value="">{t("Detect from data")}</option>
+            <option value="weighted">{t("Weighted")}</option>
+            <option value="unweighted">{t("Unweighted")}</option>
           </select>
         </label>
         <label className="edit-field">
-          <span>Weight unit (optional)</span>
+          <span>{t("Weight unit (optional)")}</span>
           <input name="weight_unit" maxLength={128} />
         </label>
         <label className="check-field">
           <input type="checkbox" name="directed" />
-          Directed edges
+          {t("Directed edges")}
         </label>
         <label className="check-field">
           <input type="checkbox" name="allow_self_loops" />
-          Allow self-loops
+          {t("Allow self-loops")}
         </label>
       </div>
     </details>
@@ -330,28 +338,29 @@ function ImportSettings() {
 }
 
 function Diagnostics({ items }: { items: Diagnostic[] | undefined }) {
+  const { t, number } = useMessages(graphMessages);
   if (!items?.length) return null;
   return (
     <ul
       className="file-diagnostics"
-      aria-label="File diagnostics"
+      aria-label={t("File diagnostics")}
       aria-live="polite"
     >
       {items.map((item, index) => (
         <li key={`${item.code}-${index}`} data-severity={item.severity}>
           <strong>
             {item.severity === "error"
-              ? "Error"
+              ? t("Error")
               : item.severity === "warning"
-                ? "Warning"
-                : "Note"}
+                ? t("Warning")
+                : t("Note")}
           </strong>
           {item.line
-            ? ` on line ${item.line}`
+            ? ` ${t("on line {line}", { line: number(item.line) })}`
             : item.record
-              ? ` in record ${item.record}`
+              ? ` ${t("in record {record}", { record: item.record })}`
               : ""}
-          <span>{item.message}</span>
+          <span>{t(item.message)}</span>
         </li>
       ))}
     </ul>
@@ -373,6 +382,7 @@ export default function GraphFiles({
   onUse,
   onClose,
 }: Props) {
+  const { t } = useMessages(graphMessages);
   const [mode, setMode] = useState<Mode>("import");
   const [format, setFormat] = useState<Format>("json");
   const [exportFormat, setExportFormat] = useState<Format>("json");
@@ -478,29 +488,29 @@ export default function GraphFiles({
       aria-labelledby="graph-files-title"
     >
       <div className="generator-header">
-        <h3 id="graph-files-title">Graph files</h3>
+        <h3 id="graph-files-title">{t("Graph files")}</h3>
         <button type="button" onClick={onClose}>
-          Close files
+          {t("Close files")}
         </button>
       </div>
       <div
         className="view-options file-options"
         role="group"
-        aria-label="File operation"
+        aria-label={t("File operation")}
       >
         <button
           type="button"
           aria-pressed={mode === "import"}
           onClick={() => selectMode("import")}
         >
-          Import
+          {t("Import")}
         </button>
         <button
           type="button"
           aria-pressed={mode === "export"}
           onClick={() => selectMode("export")}
         >
-          Export
+          {t("Export")}
         </button>
       </div>
       {mode === "import" ? (
@@ -519,11 +529,11 @@ export default function GraphFiles({
               }}
             />
             <label className="edit-field">
-              <span>File encoding</span>
+              <span>{t("File encoding")}</span>
               <select name="encoding" defaultValue="utf-8-sig">
                 {Object.entries(encodings).map(([id, label]) => (
                   <option key={id} value={id}>
-                    {label}
+                    {t(label)}
                   </option>
                 ))}
               </select>
@@ -532,7 +542,9 @@ export default function GraphFiles({
           <div className="file-source-fields" key={format}>
             <div className="file-source">
               <label className="edit-field">
-                <span>{format === "csv" ? "Edge CSV file" : "Graph file"}</span>
+                <span>
+                  {t(format === "csv" ? "Edge CSV file" : "Graph file")}
+                </span>
                 <input
                   type="file"
                   name="data"
@@ -552,14 +564,14 @@ export default function GraphFiles({
                     invalidate();
                   }}
                 >
-                  Clear graph file
+                  {t("Clear graph file")}
                 </button>
               )}
             </div>
             {format === "csv" && (
               <div className="file-source">
                 <label className="edit-field">
-                  <span>Node CSV file (optional)</span>
+                  <span>{t("Node CSV file (optional)")}</span>
                   <input
                     type="file"
                     name="nodes"
@@ -580,14 +592,15 @@ export default function GraphFiles({
                       invalidate();
                     }}
                   >
-                    Clear node file
+                    {t("Clear node file")}
                   </button>
                 )}
               </div>
             )}
             <label className="edit-field generator-wide" hidden={hasPrimary}>
               <span>
-                Or paste {format === "csv" ? "the edge CSV" : "graph data"}
+                {t("Or paste")}{" "}
+                {t(format === "csv" ? "the edge CSV" : "graph data")}
               </span>
               <textarea
                 name="paste"
@@ -608,11 +621,11 @@ export default function GraphFiles({
               className={preview ? undefined : "primary"}
               disabled={loading}
             >
-              {loading ? "Reading…" : "Preview import"}
+              {t(loading ? "Reading…" : "Preview import")}
             </button>
             {preview && (
               <button type="button" className="primary" onClick={onUse}>
-                Use imported graph
+                {t("Use imported graph")}
               </button>
             )}
           </div>
@@ -634,7 +647,7 @@ export default function GraphFiles({
               className={outgoing ? undefined : "primary"}
               disabled={loading}
             >
-              {loading ? "Preparing…" : "Prepare export"}
+              {t(loading ? "Preparing…" : "Prepare export")}
             </button>
             {outgoing && (
               <button
@@ -648,7 +661,7 @@ export default function GraphFiles({
                   )
                 }
               >
-                Download {outgoing.filename}
+                {t("Download {filename}", { filename: outgoing.filename })}
               </button>
             )}
             {outgoing?.companion_filename &&
@@ -664,7 +677,9 @@ export default function GraphFiles({
                     )
                   }
                 >
-                  Download {outgoing.companion_filename}
+                  {t("Download {filename}", {
+                    filename: outgoing.companion_filename,
+                  })}
                 </button>
               )}
           </div>
@@ -672,7 +687,7 @@ export default function GraphFiles({
       )}
       {issue && (
         <p className="graph-issue generator-error" role="alert">
-          {issue}
+          {t(issue)}
         </p>
       )}
     </section>

@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { graphMessages } from "./graphMessages";
 import type {
   Analytics,
   DegreeBin,
@@ -23,12 +25,12 @@ const columns = [
 type Metric = (typeof columns)[number][0];
 type PathMode = Analytics["path_mode"];
 
-const numberFormat = new Intl.NumberFormat(undefined, {
-  maximumSignificantDigits: 6,
-});
-
-function value(number: number | null) {
-  return number === null ? "Unavailable" : numberFormat.format(number);
+function value(
+  value: number | null,
+  format: (value: number) => string,
+  unavailable: string,
+) {
+  return value === null ? unavailable : format(value);
 }
 
 function Paging({
@@ -40,6 +42,7 @@ function Paging({
   total: number;
   onPage: (page: number) => void;
 }) {
+  const { t, number } = useMessages(graphMessages);
   if (total <= PAGE) return null;
   return (
     <div className="table-pages">
@@ -48,23 +51,25 @@ function Paging({
         disabled={page === 0}
         onClick={() => onPage(page - 1)}
       >
-        Previous
+        {t("Previous")}
       </button>
       <span aria-live="polite">
-        {page * PAGE + 1}–{Math.min((page + 1) * PAGE, total)} of {total}
+        {number(page * PAGE + 1)}–{number(Math.min((page + 1) * PAGE, total))}{" "}
+        {t("of {total}", { total: number(total) })}
       </span>
       <button
         type="button"
         disabled={(page + 1) * PAGE >= total}
         onClick={() => onPage(page + 1)}
       >
-        Next
+        {t("Next")}
       </button>
     </div>
   );
 }
 
 function DegreePlot({ analytics }: { analytics: Analytics }) {
+  const { t } = useMessages(graphMessages);
   const [series, setSeries] =
     useState<keyof Analytics["degree_distribution"]>("total");
   const [page, setPage] = useState(0);
@@ -72,10 +77,10 @@ function DegreePlot({ analytics }: { analytics: Analytics }) {
   const maximum = Math.max(1, ...bins.map(({ nodes }) => nodes));
   return (
     <section className="table-section" aria-labelledby="degree-plot-title">
-      <h3 id="degree-plot-title">Degree distribution</h3>
+      <h3 id="degree-plot-title">{t("Degree distribution")}</h3>
       {analytics.directed && (
         <label className="edit-field">
-          <span>Degree direction</span>
+          <span>{t("Degree direction")}</span>
           <select
             value={series}
             onChange={(event) => {
@@ -83,25 +88,28 @@ function DegreePlot({ analytics }: { analytics: Analytics }) {
               setPage(0);
             }}
           >
-            <option value="total">Total</option>
-            <option value="incoming">Incoming</option>
-            <option value="outgoing">Outgoing</option>
+            <option value="total">{t("Total")}</option>
+            <option value="incoming">{t("Incoming")}</option>
+            <option value="outgoing">{t("Outgoing")}</option>
           </select>
         </label>
       )}
       {bins.length ? (
         <>
           <div className="degree-axes" aria-hidden="true">
-            <span>Degree</span>
-            <span>Nodes</span>
+            <span>{t("Degree")}</span>
+            <span>{t("Nodes")}</span>
           </div>
-          <ol className="degree-bars" aria-label="Node counts by degree">
+          <ol className="degree-bars" aria-label={t("Node counts by degree")}>
             {bins
               .slice(page * PAGE, (page + 1) * PAGE)
               .map(({ degree, nodes }) => (
                 <li
                   key={degree}
-                  aria-label={`Degree ${degree}, ${nodes} nodes`}
+                  aria-label={t("Degree {degree}, {nodes} nodes", {
+                    degree,
+                    nodes,
+                  })}
                 >
                   <span>{degree}</span>
                   <span className="degree-track" aria-hidden="true">
@@ -114,7 +122,7 @@ function DegreePlot({ analytics }: { analytics: Analytics }) {
           <Paging page={page} total={bins.length} onPage={setPage} />
         </>
       ) : (
-        <p>The graph has no nodes.</p>
+        <p>{t("The graph has no nodes.")}</p>
       )}
     </section>
   );
@@ -130,6 +138,10 @@ function byMetric(a: NodeMetrics, b: NodeMetrics, metric: Metric) {
 }
 
 function NodeTable({ analytics }: { analytics: Analytics }) {
+  const { t, locale } = useMessages(graphMessages);
+  const metricFormat = new Intl.NumberFormat(locale, {
+    maximumSignificantDigits: 6,
+  });
   const [sort, setSort] = useState<Metric | "id">("id");
   const [page, setPage] = useState(0);
   const metrics = [...analytics.nodes].sort((a, b) =>
@@ -141,11 +153,11 @@ function NodeTable({ analytics }: { analytics: Analytics }) {
   );
   return (
     <section className="table-section" aria-labelledby="node-metrics-title">
-      <h3 id="node-metrics-title">Node metrics</h3>
+      <h3 id="node-metrics-title">{t("Node metrics")}</h3>
       {metrics.length ? (
         <>
           <label className="edit-field">
-            <span>Sort by</span>
+            <span>{t("Sort by")}</span>
             <select
               value={sort}
               onChange={(event) => {
@@ -153,10 +165,10 @@ function NodeTable({ analytics }: { analytics: Analytics }) {
                 setPage(0);
               }}
             >
-              <option value="id">Node ID</option>
+              <option value="id">{t("Node ID")}</option>
               {available.map(([key, label]) => (
                 <option key={key} value={key}>
-                  {label}
+                  {t(label)}
                 </option>
               ))}
             </select>
@@ -164,18 +176,20 @@ function NodeTable({ analytics }: { analytics: Analytics }) {
           <div
             className="table-scroll"
             role="region"
-            aria-label="Scrollable node metrics"
+            aria-label={t("Scrollable node metrics")}
             tabIndex={0}
           >
-            <table aria-label="Node metrics">
+            <table aria-label={t("Node metrics")}>
               <thead>
                 <tr>
-                  <th scope="col">Node</th>
-                  <th scope="col">Component</th>
-                  {analytics.directed && <th scope="col">Strong component</th>}
+                  <th scope="col">{t("Node")}</th>
+                  <th scope="col">{t("Component")}</th>
+                  {analytics.directed && (
+                    <th scope="col">{t("Strong component")}</th>
+                  )}
                   {available.map(([key, label]) => (
                     <th key={key} scope="col">
-                      {label}
+                      {t(label)}
                     </th>
                   ))}
                 </tr>
@@ -190,7 +204,13 @@ function NodeTable({ analytics }: { analytics: Analytics }) {
                     <td>{metric.component}</td>
                     {analytics.directed && <td>{metric.strong_component}</td>}
                     {available.map(([key]) => (
-                      <td key={key}>{value(metric[key])}</td>
+                      <td key={key}>
+                        {value(
+                          metric[key],
+                          metricFormat.format,
+                          t("Unavailable"),
+                        )}
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -200,26 +220,46 @@ function NodeTable({ analytics }: { analytics: Analytics }) {
           <Paging page={page} total={metrics.length} onPage={setPage} />
         </>
       ) : (
-        <p>No node metrics.</p>
+        <p>{t("No node metrics.")}</p>
       )}
     </section>
   );
 }
 
 function Results({ analytics }: { analytics: Analytics }) {
-  const distanceUnit = analytics.distance_unit;
+  const { t, number, locale } = useMessages(graphMessages);
+  const formatMetric = new Intl.NumberFormat(locale, {
+    maximumSignificantDigits: 6,
+  }).format;
+  const distanceUnit =
+    analytics.path_mode === "hops" ? t("hops") : analytics.distance_unit;
   const data = [
-    ["Density", value(analytics.density)],
-    ["Mean clustering", value(analytics.average_clustering)],
-    ["Assortativity", value(analytics.assortativity)],
-    ["Triangles", value(analytics.triangles)],
+    ["Density", value(analytics.density, formatMetric, t("Unavailable"))],
+    [
+      "Mean clustering",
+      value(analytics.average_clustering, formatMetric, t("Unavailable")),
+    ],
+    [
+      "Assortativity",
+      value(analytics.assortativity, formatMetric, t("Unavailable")),
+    ],
+    ["Triangles", value(analytics.triangles, formatMetric, t("Unavailable"))],
     [
       "Reachable pairs",
-      `${value(analytics.paths.reachable_pairs)} of ${value(analytics.paths.possible_pairs)}`,
+      `${value(analytics.paths.reachable_pairs, formatMetric, t("Unavailable"))} ${t("of {total}", { total: value(analytics.paths.possible_pairs, formatMetric, t("Unavailable")) })}`,
     ],
-    ["Mean reachable distance", value(analytics.paths.mean)],
-    ["Longest finite distance", value(analytics.paths.longest_finite)],
-    ["Diameter", value(analytics.paths.diameter)],
+    [
+      "Mean reachable distance",
+      value(analytics.paths.mean, formatMetric, t("Unavailable")),
+    ],
+    [
+      "Longest finite distance",
+      value(analytics.paths.longest_finite, formatMetric, t("Unavailable")),
+    ],
+    [
+      "Diameter",
+      value(analytics.paths.diameter, formatMetric, t("Unavailable")),
+    ],
   ];
   return (
     <>
@@ -228,31 +268,36 @@ function Results({ analytics }: { analytics: Analytics }) {
           className="table-section"
           aria-labelledby="network-summary-title"
         >
-          <h3 id="network-summary-title">Network summary</h3>
+          <h3 id="network-summary-title">{t("Network summary")}</h3>
           <dl className="analytics-summary">
             {data.map(([label, measured]) => (
               <div key={label}>
-                <dt>{label}</dt>
+                <dt>{t(label)}</dt>
                 <dd>{measured}</dd>
               </div>
             ))}
           </dl>
           <p>
-            {analytics.nodes.length}{" "}
-            {analytics.nodes.length === 1 ? "node" : "nodes"},{" "}
-            {analytics.projected_edges} distinct{" "}
-            {analytics.projected_edges === 1 ? "edge" : "edges"}
+            {number(analytics.nodes.length)}{" "}
+            {t(analytics.nodes.length === 1 ? "node" : "nodes")},{" "}
+            {number(analytics.projected_edges)} {t("distinct")}{" "}
+            {t(analytics.projected_edges === 1 ? "edge" : "edges")}
           </p>
           {(analytics.ignored_loops > 0 || analytics.collapsed_edges > 0) && (
             <p>
-              Analysis removed {analytics.ignored_loops} loops and collapsed{" "}
-              {analytics.collapsed_edges} parallel edges.
+              {t(
+                "Analysis removed {loops} loops and collapsed {edges} parallel edges.",
+                {
+                  loops: number(analytics.ignored_loops),
+                  edges: number(analytics.collapsed_edges),
+                },
+              )}
             </p>
           )}
           <p>
             {distanceUnit
-              ? `Distance unit is ${distanceUnit}.`
-              : "Distances use the input weights."}
+              ? t("Distance unit is {unit}.", { unit: distanceUnit })
+              : t("Distances use the input weights.")}
           </p>
         </section>
         <DegreePlot analytics={analytics} />
@@ -261,20 +306,20 @@ function Results({ analytics }: { analytics: Analytics }) {
         className="table-section"
         aria-labelledby="component-summary-title"
       >
-        <h3 id="component-summary-title">Components</h3>
+        <h3 id="component-summary-title">{t("Components")}</h3>
         <p>
           {analytics.components.length}{" "}
-          {analytics.directed ? "weakly connected" : "connected"}{" "}
-          {analytics.components.length === 1 ? "component" : "components"}
+          {t(analytics.directed ? "weakly connected" : "connected")}{" "}
+          {t(analytics.components.length === 1 ? "component" : "components")}
           {analytics.strong_components &&
-            ` · ${analytics.strong_components.length} strongly connected`}
+            ` · ${number(analytics.strong_components.length)} ${t("strongly connected")}`}
         </p>
-        <p>Component numbers group the member nodes in the table.</p>
+        <p>{t("Component numbers group the member nodes in the table.")}</p>
       </section>
       <NodeTable analytics={analytics} />
       {analytics.notices.map((notice) => (
         <p className="analytics-notice" key={notice}>
-          {notice}
+          {t(notice)}
         </p>
       ))}
     </>
@@ -290,6 +335,7 @@ export default function GraphAnalytics({
   visible: Graph;
   onClose: () => void;
 }) {
+  const { t } = useMessages(graphMessages);
   const [mode, setMode] = useState<PathMode>("hops");
   const [scope, setScope] = useState("full");
   const [pending, setPending] = useState(false);
@@ -325,7 +371,7 @@ export default function GraphAnalytics({
         setIssue(
           error instanceof Error
             ? error.message
-            : "Could not analyze the graph.",
+            : t("Could not analyze the graph."),
         );
     } finally {
       if (!controller.signal.aborted) setPending(false);
@@ -339,9 +385,9 @@ export default function GraphAnalytics({
       aria-labelledby="graph-analytics-title"
     >
       <div className="project-header">
-        <h3 id="graph-analytics-title">Graph analytics</h3>
+        <h3 id="graph-analytics-title">{t("Graph analytics")}</h3>
         <button type="button" onClick={onClose}>
-          Close analytics
+          {t("Close analytics")}
         </button>
       </div>
       <form
@@ -352,40 +398,40 @@ export default function GraphAnalytics({
         }}
       >
         <label className="edit-field">
-          <span>Graph scope</span>
+          <span>{t("Graph scope")}</span>
           <select
             value={scope}
             disabled={pending}
             onChange={(event) => setScope(event.currentTarget.value)}
           >
-            <option value="full">Full graph</option>
-            <option value="visible">Visible nodes and edges</option>
+            <option value="full">{t("Full graph")}</option>
+            <option value="visible">{t("Visible nodes and edges")}</option>
           </select>
         </label>
         <label className="edit-field">
-          <span>Path lengths</span>
+          <span>{t("Path lengths")}</span>
           <select
             value={pathMode}
             disabled={pending || !input.settings.weighted}
             onChange={(event) => setMode(event.currentTarget.value as PathMode)}
           >
-            <option value="hops">Unweighted hops</option>
-            <option value="distance">Edge weights as distances</option>
+            <option value="hops">{t("Unweighted hops")}</option>
+            <option value="distance">{t("Edge weights as distances")}</option>
           </select>
         </label>
         <button type="submit" className="primary" disabled={pending}>
-          {pending ? "Analyzing…" : "Analyze graph"}
+          {t(pending ? "Analyzing…" : "Analyze graph")}
         </button>
       </form>
       {issue && (
         <p className="graph-issue" role="alert">
-          {issue}
+          {t(issue)}
         </p>
       )}
       {result &&
         (result.graph !== input || result.data.path_mode !== pathMode) && (
           <p className="analytics-notice" aria-live="polite">
-            Run the analysis again to update these results.
+            {t("Run the analysis again to update these results.")}
           </p>
         )}
       {result &&
@@ -408,7 +454,7 @@ export default function GraphAnalytics({
               )
             }
           >
-            Download analysis JSON
+            {t("Download analysis JSON")}
           </button>
         )}
       {result && <Results key={result.run} analytics={result.data} />}

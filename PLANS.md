@@ -204,7 +204,7 @@ On 2026-12-24 the owner authorized M39 and M40 to proceed independently before t
 2. Add a language selector, English fallback and German and Vietnamese resources. Translate controls, validation and help across the workbench. Keep project contents and wire formats stable. Exercise language switching, long labels, keyboard navigation, seeded comparisons and machine-readable exports. Defer fluent-reader sign-off.
 3. Investigate remaining large-graph stalls using the M35 fixtures. Profile main-thread work separately from graph computation and browser teardown. Preserve scientific results, cancellation and timing budgets. Record remaining limitations.
 
-### M39 — Public website, demonstrations and tutorials (IN PROGRESS)
+### M39 — Public website, demonstrations and tutorials (BLOCKED)
 
 **Medium · Depends on M33 and M37.** Prepare a public site with a short demonstration, beginner and research tutorials, platform requirements, verified downloads, privacy information and known limitations.
 
@@ -212,7 +212,7 @@ On 2026-12-24 the owner authorized M39 and M40 to proceed independently before t
 
 Test accessible navigation on desktop and mobile, replay demonstrations against the named release and verify that download links and checksums match published assets.
 
-### M40 — German and Vietnamese localization (IN PROGRESS)
+### M40 — German and Vietnamese localization (BLOCKED)
 
 **Medium · Depends on M07 and M33.** Move remaining user-facing strings into translation resources. Review German and Vietnamese scientific terminology, labels, validation messages, help, numbers and units. Preserve stable identifiers and machine-readable data across locales.
 
@@ -238,6 +238,8 @@ M33 [usability review](docs/UX-AUDIT.md) and M34 [independent review](docs/SCIEN
 
 M37 [guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) passed from source and packaged builds. At `51db33a`, all Windows and Ubuntu source, core and optional CPU jobs passed. The [staging check](https://github.com/peteVo/graph-in-the-lab/actions/runs/51659135406) and local verification matched all 22 unsigned files. Both hosted Linux installers passed the offline Omarchy checks, including two menu launches, an edit after upgrade, preserved direction and labels, and separate restores of the original revision before and after rollback.
 
-M39 has a [local preview](docs/SITE.md) with the interactive bridge example and two tutorials. Published assets and replay on the selected release remain pending. M40 translations and automated language checks are in progress. Fluent review is deferred.
+M39 has a [local preview](docs/SITE.md) with the interactive bridge example and two tutorials. Source and portable checks passed on Windows and Ubuntu at `ad301fb`. Replay on the selected release, authorization to deploy and verification of published assets remain pending.
 
-**Hold the beta.** M36 needs a resolution for the [unfiltered dependency audit](docs/SECURITY.md#pillow-imagemath-advisory), an approved external signer and [signed verification on physical Linux and Windows](docs/DISTRIBUTION.md). The owner will set up signing and deferred physical Windows testing to a second PC. M38 needs M36 and consenting participants. The [pilot field guide](docs/PILOT.md) is ready. No pilot data or publication approval is available. M39 and M40 can proceed while these external checks wait.
+M40 adds English, German and Vietnamese to the workbench. Automated checks compare the seeded graph, exported analysis, experiment runs and replay cursor across all three languages. Unrecognized service diagnostics retain their original wording. [Fluent review](docs/VERIFICATION.md#check-the-workbench-languages) of both translations remains pending.
+
+**Hold the beta.** M36 needs a resolution for the [unfiltered dependency audit](docs/SECURITY.md#pillow-imagemath-advisory), an approved external signer and [signed verification on physical Linux and Windows](docs/DISTRIBUTION.md). The owner will set up signing and deferred physical Windows testing to a second PC. M38 needs M36 and consenting participants. The [pilot field guide](docs/PILOT.md) is ready. No pilot data or publication approval is available. Fluent review can proceed independently of the pilot.

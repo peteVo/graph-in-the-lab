@@ -38,6 +38,8 @@ import {
   robustnessInput,
 } from "./RobustnessControls";
 import { remainingGraph, type SimulationReplay } from "./simulationReplay";
+import { useMessages } from "../locale";
+import simulationMessages from "./simulationMessages";
 
 type Model = NonNullable<SimulationRequest["settings"]["process"]["model"]>;
 const models: Record<Model, string> = {
@@ -73,6 +75,7 @@ function RunHistory({
   open: (id: string) => void;
   disabled: boolean;
 }) {
+  const { t, number, locale } = useMessages(simulationMessages);
   const pageSize = 6;
   const [offset, setOffset] = useState(0);
   const [page, setPage] = useState<SimulationSummary[]>([]);
@@ -104,10 +107,12 @@ function RunHistory({
   }, [offset]);
   return (
     <section className="run-history" aria-labelledby="history-heading">
-      <h3 id="history-heading">Saved runs</h3>
-      {issue && <p role="alert">{issue}</p>}
+      <h3 id="history-heading">{t("Saved runs")}</h3>
+      {issue && <p role="alert">{t(issue)}</p>}
       {!page.length && !issue && (
-        <p className="inspector-hint">Runs from all graphs appear here.</p>
+        <p className="inspector-hint">
+          {t("Runs from all graphs appear here.")}
+        </p>
       )}
       <ul className="graph-list">
         {page.slice(0, pageSize).map((run) => (
@@ -120,12 +125,15 @@ function RunHistory({
             >
               <span>
                 {run.manifest.graph_name} ·{" "}
-                {models[run.manifest.settings.process.model]}
+                {t(models[run.manifest.settings.process.model])}
               </span>
               <small>
-                Seed {run.manifest.settings.seed} · {run.status}
+                {t("Seed {seed} · {status}", {
+                  seed: number(run.manifest.settings.seed),
+                  status: t(run.status),
+                })}
               </small>
-              <small>{new Date(run.created_at).toLocaleString()}</small>
+              <small>{new Date(run.created_at).toLocaleString(locale)}</small>
             </button>
           </li>
         ))}
@@ -137,14 +145,14 @@ function RunHistory({
             disabled={!offset}
             onClick={() => setOffset(offset - pageSize)}
           >
-            Newer
+            {t("Newer")}
           </button>
           <button
             type="button"
             disabled={page.length <= pageSize}
             onClick={() => setOffset(offset + pageSize)}
           >
-            Older
+            {t("Older")}
           </button>
         </div>
       )}
@@ -163,56 +171,60 @@ function RunDetails({
   run: SimulationSummary;
   frame: SimulationFrame | undefined;
 }) {
+  const { t, number } = useMessages(simulationMessages);
   const { manifest } = run;
   const { process, seed, mode } = manifest.settings;
   return (
     <div className="run-details">
       <p>
         {manifest.project
-          ? `Revision ${manifest.project.revision}`
-          : "Draft snapshot"}{" "}
-        · Seed {seed}
+          ? t("Revision {revision}", {
+              revision: number(manifest.project.revision),
+            })
+          : t("Draft snapshot")}{" "}
+        · {t("Seed")} {number(seed)}
       </p>
       {process.model === "token_walk" ? (
         <>
           {" "}
           <p>
-            {process.tokens} tokens from {process.source} ·{" "}
-            {mode === "step" ? "Synchronous" : "Event driven"}
+            {number(process.tokens)}{" "}
+            {t("tokens from {source} · ", { source: process.source })}{" "}
+            {t(mode === "step" ? "Synchronous" : "Event driven")}
           </p>
           {frame && (
             <>
-              <dl className="analytics-summary" aria-label="Frame metrics">
+              <dl className="analytics-summary" aria-label={t("Frame metrics")}>
                 <div>
-                  <dt>Model time</dt>
-                  <dd>{frame.time}</dd>
+                  <dt>{t("Model time")}</dt>
+                  <dd>{number(frame.time)}</dd>
                 </div>
                 <div>
-                  <dt>Total tokens</dt>
-                  <dd>{frame.metrics.total_tokens}</dd>
+                  <dt>{t("Total tokens")}</dt>
+                  <dd>{number(frame.metrics.total_tokens)}</dd>
                 </div>
                 <div>
-                  <dt>Occupied nodes</dt>
-                  <dd>{frame.metrics.occupied_nodes}</dd>
+                  <dt>{t("Occupied nodes")}</dt>
+                  <dd>{number(frame.metrics.occupied_nodes)}</dd>
                 </div>
                 <div>
-                  <dt>Moves this step</dt>
-                  <dd>{frame.metrics.moves}</dd>
+                  <dt>{t("Moves this step")}</dt>
+                  <dd>{number(frame.metrics.moves)}</dd>
                 </div>
               </dl>
               <div className="structure-scroll">
-                <table aria-label="Tokens by node">
+                <table aria-label={t("Tokens by node")}>
                   <thead>
                     <tr>
-                      <th>Node</th>
-                      <th>Tokens</th>
+                      <th>{t("Node")}</th>
+                      <th>{t("Tokens")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {Object.entries(frame.states).map(([id, state]) => (
                       <tr key={id}>
                         <th scope="row">{id}</th>
-                        <td>{state.tokens}</td>
+                        <td>{number(Number(state.tokens ?? 0))}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -243,30 +255,34 @@ function RunDetails({
         )
       )}
       <details className="structure-section">
-        <summary>Run record</summary>
+        <summary>{t("Run record")}</summary>
         <p>
-          Engine {manifest.engine_version} · Python {manifest.python_version}
+          {t("Engine")} {manifest.engine_version} · {t("Python")}{" "}
+          {manifest.python_version}
           {manifest.networkx_version && (
-            <> · NetworkX {manifest.networkx_version}</>
+            <>
+              {" "}
+              · {t("NetworkX")} {manifest.networkx_version}
+            </>
           )}
         </p>
         <p>
-          Random stream
+          {t("Random stream")}
           <br />
           {manifest.rng_version}
         </p>
         <p>
-          Graph SHA-256
+          {t("Graph SHA-256")}
           <br />
           <code>{manifest.graph_sha256}</code>
         </p>
         <p>
-          Parameters SHA-256
+          {t("Parameters SHA-256")}
           <br />
           <code>{manifest.parameters_sha256}</code>
         </p>
         <p>
-          Output SHA-256
+          {t("Output SHA-256")}
           <br />
           <code>{run.output_sha256}</code>
         </p>
@@ -281,6 +297,7 @@ function Playback({
   details,
   onReplay,
 }: ReplayProps & { initial: SimulationRun }) {
+  const { t, number } = useMessages(simulationMessages);
   const [run, setRun] = useState<SimulationSummary>(initial);
   const [frames, setFrames] = useState<SimulationFrame[]>([]);
   const [playing, setPlaying] = useState(false);
@@ -391,10 +408,11 @@ function Playback({
     <>
       <div className="run-progress">
         <span role="status">
-          {run.status} · {run.completed_steps} of {limit} transitions
+          {t(run.status)} · {number(run.completed_steps)} {t("of")}{" "}
+          {number(limit)} {t("transitions")}
         </span>
         <progress
-          aria-label="Job progress"
+          aria-label={t("Job progress")}
           max={limit}
           value={run.completed_steps}
         />
@@ -407,25 +425,25 @@ function Playback({
                 void act(run.status === "paused" ? "resume" : "pause")
               }
             >
-              {run.status === "paused" ? "Resume job" : "Pause job"}
+              {t(run.status === "paused" ? "Resume job" : "Pause job")}
             </button>
             <button
               type="button"
               disabled={pending}
               onClick={() => void act("cancel")}
             >
-              Cancel job
+              {t("Cancel job")}
             </button>
           </>
         )}
       </div>
       {run.status === "completed" && run.completed_steps < limit && (
-        <p className="analytics-notice">No more events are scheduled.</p>
+        <p className="analytics-notice">{t("No more events are scheduled.")}</p>
       )}
       {run.issue && <p role="alert">{run.issue}</p>}
       {issue && (
         <p role="alert">
-          {issue}{" "}
+          {t(issue)}{" "}
           <button
             type="button"
             onClick={() => {
@@ -433,7 +451,7 @@ function Playback({
               setRefresh((value) => value + 1);
             }}
           >
-            Reload timeline
+            {t("Reload timeline")}
           </button>
         </p>
       )}
@@ -441,7 +459,7 @@ function Playback({
         <div
           className="trace-controls"
           role="group"
-          aria-label="Simulation playback"
+          aria-label={t("Simulation playback")}
         >
           <button
             type="button"
@@ -451,28 +469,31 @@ function Playback({
               setPlaying(!playing);
             }}
           >
-            {playing ? "Pause replay" : "Play replay"}
+            {t(playing ? "Pause replay" : "Play replay")}
           </button>
           <button
             type="button"
             disabled={cursor === 0}
             onClick={() => seek(cursor - 1)}
           >
-            Previous step
+            {t("Previous step")}
           </button>
           <button
             type="button"
             disabled={cursor >= last}
             onClick={() => seek(cursor + 1)}
           >
-            Next step
+            {t("Next step")}
           </button>
           <label className="edit-field trace-seek">
             <span>
-              Step {cursor} of {last}
+              {t("Step {step} of {total}", {
+                step: number(cursor),
+                total: number(last),
+              })}
             </span>
             <input
-              aria-label="Simulation timeline"
+              aria-label={t("Simulation timeline")}
               type="range"
               min={0}
               max={last}
@@ -481,7 +502,7 @@ function Playback({
             />
           </label>
           <label className="edit-field">
-            <span>Speed</span>
+            <span>{t("Speed")}</span>
             <select
               value={speed}
               onChange={(event) => setSpeed(Number(event.currentTarget.value))}
@@ -518,6 +539,7 @@ export default function GraphSimulation({
   project: SimulationGraphRef | null;
   close: () => void;
 }) {
+  const { t } = useMessages(simulationMessages);
   const [record, setRecord] = useState<ExperimentRecord | null>(null);
   const [run, setRun] = useState<SimulationRun | null>(null);
   const [model, setModel] = useState<Model>("token_walk");
@@ -557,23 +579,26 @@ export default function GraphSimulation({
     >
       <header className="project-header">
         <h3 id="simulation-title">
-          {experiments && !run ? "Experiment designer" : models[displayed]}
+          {experiments && !run
+            ? t("Experiment designer")
+            : t(models[displayed])}
         </h3>
         <div className="button-pair">
           {run && (
             <button type="button" onClick={() => setRun(null)}>
-              {experiments ? "Back to experiment" : "Back to setup"}
+              {t(experiments ? "Back to experiment" : "Back to setup")}
             </button>
           )}
           <button type="button" onClick={close}>
-            {experiments ? "Close experiments" : "Close simulation"}
+            {t(experiments ? "Close experiments" : "Close simulation")}
           </button>
         </div>
       </header>
       {["si", "sis", "sir", "seir"].includes(displayed) && (
         <p className="analytics-notice">
-          Synthetic classroom model · One step is one model tick. Probabilities
-          are illustrative, with no clinical interpretation.
+          {t(
+            "Synthetic classroom model · One step is one model tick. Probabilities are illustrative, with no clinical interpretation.",
+          )}
         </p>
       )}
       {run ? (
@@ -595,8 +620,9 @@ export default function GraphSimulation({
         <>
           {!supported && (
             <p className="analytics-notice">
-              Use a graph with 1–500 nodes and at most 4,000 edges, or reopen a
-              saved run.
+              {t(
+                "Use a graph with 1–500 nodes and at most 4,000 edges, or reopen a saved run.",
+              )}
             </p>
           )}
           {supported && (
@@ -635,7 +661,7 @@ export default function GraphSimulation({
                 }}
               >
                 <label className="edit-field">
-                  <span>Model</span>
+                  <span>{t("Model")}</span>
                   <select
                     value={model}
                     onChange={(event) =>
@@ -644,7 +670,7 @@ export default function GraphSimulation({
                   >
                     {Object.entries(models).map(([key, name]) => (
                       <option key={key} value={key}>
-                        {name}
+                        {t(name)}
                       </option>
                     ))}
                   </select>
@@ -652,7 +678,7 @@ export default function GraphSimulation({
                 {model === "token_walk" ? (
                   <>
                     <label className="edit-field">
-                      <span>Update rule</span>
+                      <span>{t("Update rule")}</span>
                       <select
                         value={mode}
                         onChange={(event) =>
@@ -663,12 +689,12 @@ export default function GraphSimulation({
                           )
                         }
                       >
-                        <option value="step">Synchronous</option>
-                        <option value="event">Event driven</option>
+                        <option value="step">{t("Synchronous")}</option>
+                        <option value="event">{t("Event driven")}</option>
                       </select>
                     </label>
                     <label className="edit-field">
-                      <span>Source node</span>
+                      <span>{t("Source node")}</span>
                       <select name="source" required>
                         {graph.nodes.map(({ id, label }) => (
                           <option key={id} value={id}>
@@ -678,7 +704,7 @@ export default function GraphSimulation({
                       </select>
                     </label>
                     <label className="edit-field">
-                      <span>Tokens</span>
+                      <span>{t("Tokens")}</span>
                       <input
                         type="number"
                         name="tokens"
@@ -698,7 +724,7 @@ export default function GraphSimulation({
                 )}
                 {model !== "robustness" && (
                   <label className="edit-field">
-                    <span>Transitions</span>
+                    <span>{t("Transitions")}</span>
                     <input
                       type="number"
                       name="transitions"
@@ -713,7 +739,7 @@ export default function GraphSimulation({
                   </label>
                 )}
                 <label className="edit-field">
-                  <span>Seed</span>
+                  <span>{t("Seed")}</span>
                   <input
                     type="number"
                     name="seed"
@@ -724,18 +750,22 @@ export default function GraphSimulation({
                   />
                 </label>
                 <label className="start-paused">
-                  <input name="paused" type="checkbox" /> Start paused
+                  <input name="paused" type="checkbox" /> {t("Start paused")}
                 </label>
                 <button type="submit" className="primary" disabled={busy}>
-                  Run simulation
+                  {t("Run simulation")}
                 </button>
               </form>
               {model === "token_walk" && (
                 <p className="analytics-notice">
                   {mode === "step"
-                    ? "Each occupied node with an outgoing link sends one token per tick."
-                    : "One randomly chosen eligible node sends a token per event. The run ends when no moves remain."}{" "}
-                  Neighbors have equal chances. Edge weights are ignored.
+                    ? t(
+                        "Each occupied node with an outgoing link sends one token per tick.",
+                      )
+                    : t(
+                        "One randomly chosen eligible node sends a token per event. The run ends when no moves remain.",
+                      )}{" "}
+                  {t("Neighbors have equal chances. Edge weights are ignored.")}
                 </p>
               )}
             </>
@@ -749,7 +779,7 @@ export default function GraphSimulation({
       )}
       {issue && (
         <p role="alert" className="graph-issue">
-          {issue}
+          {t(issue)}
         </p>
       )}
     </section>

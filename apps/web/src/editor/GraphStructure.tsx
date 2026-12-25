@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { graphMessages } from "./graphMessages";
 import type {
   CommunityPartition,
   StructureAnalysis,
@@ -16,10 +18,6 @@ const names = {
   label_propagation: "Label propagation",
   leiden: "Leiden",
 };
-const number = new Intl.NumberFormat(undefined, {
-  maximumSignificantDigits: 5,
-});
-const integer = new Intl.NumberFormat();
 
 function saveMembership(
   result: StructureAnalysis,
@@ -44,45 +42,52 @@ function saveMembership(
 }
 
 function StructureDetails({ result }: { result: StructureAnalysis }) {
+  const { t, number } = useMessages(graphMessages);
   const articulation = result.nodes.filter(
     ({ articulation }) => articulation,
   ).length;
   return (
     <>
       <p>
-        {number.format(result.nodes.length)} nodes ·{" "}
-        {number.format(result.projected_edges)} projected links ·{" "}
-        {result.bipartite ? "Bipartite" : "Has an odd cycle"}
+        {t("{nodes} nodes · {edges} projected links · {status}", {
+          nodes: number(result.nodes.length),
+          edges: number(result.projected_edges),
+          status: t(result.bipartite ? "Bipartite" : "Has an odd cycle"),
+        })}
       </p>
       {(result.input_edges !== result.projected_edges ||
         result.directed_motifs) && (
         <p className="analytics-notice">
-          The simple undirected projection uses {result.projected_edges} of{" "}
-          {result.input_edges} links after merging parallel links and removing
-          loops.
-          {result.directed_motifs && " Triads preserve direction."}
+          {t(
+            "The simple undirected projection uses {projected} of {input} links after merging parallel links and removing loops.",
+            {
+              projected: number(result.projected_edges),
+              input: number(result.input_edges),
+            },
+          )}
+          {result.directed_motifs && ` ${t("Triads preserve direction.")}`}
         </p>
       )}
       <details className="structure-section">
         <summary>
-          Node structure and bridges · {articulation}{" "}
-          {articulation === 1 ? "articulation point" : "articulation points"} ·{" "}
-          {result.bridges.length}{" "}
-          {result.bridges.length === 1 ? "bridge" : "bridges"}
+          {t("Node structure and bridges")} · {number(articulation)}{" "}
+          {t(articulation === 1 ? "articulation point" : "articulation points")}{" "}
+          · {number(result.bridges.length)}{" "}
+          {t(result.bridges.length === 1 ? "bridge" : "bridges")}
         </summary>
         <div
           className="structure-scroll"
           tabIndex={0}
           role="region"
-          aria-label="Scrollable node structure"
+          aria-label={t("Scrollable node structure")}
         >
-          <table aria-label="Node structure">
+          <table aria-label={t("Node structure")}>
             <thead>
               <tr>
-                <th>Node</th>
-                <th>Core</th>
-                <th>Articulation</th>
-                {result.bipartite && <th>Bipartite set</th>}
+                <th>{t("Node")}</th>
+                <th>{t("Core")}</th>
+                <th>{t("Articulation")}</th>
+                {result.bipartite && <th>{t("Bipartite set")}</th>}
               </tr>
             </thead>
             <tbody>
@@ -90,7 +95,7 @@ function StructureDetails({ result }: { result: StructureAnalysis }) {
                 <tr key={node.id}>
                   <th scope="row">{node.label ?? node.id}</th>
                   <td>{node.core}</td>
-                  <td>{node.articulation ? "Yes" : "No"}</td>
+                  <td>{t(node.articulation ? "Yes" : "No")}</td>
                   {result.bipartite && (
                     <td>{node.bipartite_side === 0 ? "A" : "B"}</td>
                   )}
@@ -104,13 +109,13 @@ function StructureDetails({ result }: { result: StructureAnalysis }) {
             className="structure-scroll"
             tabIndex={0}
             role="region"
-            aria-label="Scrollable projection bridges"
+            aria-label={t("Scrollable projection bridges")}
           >
-            <table aria-label="Projected bridges">
+            <table aria-label={t("Projected bridges")}>
               <thead>
                 <tr>
-                  <th>Node pair</th>
-                  <th>Original edge IDs</th>
+                  <th>{t("Node pair")}</th>
+                  <th>{t("Original edge IDs")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -129,22 +134,24 @@ function StructureDetails({ result }: { result: StructureAnalysis }) {
       </details>
       <details className="structure-section">
         <summary>
-          {result.directed_motifs
-            ? "Directed triad census"
-            : "Three-node motifs"}
+          {t(
+            result.directed_motifs
+              ? "Directed triad census"
+              : "Three-node motifs",
+          )}
         </summary>
-        <table aria-label="Motif counts">
+        <table aria-label={t("Motif counts")}>
           <thead>
             <tr>
-              <th>Class</th>
-              <th>Count</th>
+              <th>{t("Class")}</th>
+              <th>{t("Count")}</th>
             </tr>
           </thead>
           <tbody>
             {Object.entries(result.motifs).map(([name, count]) => (
               <tr key={name}>
                 <th scope="row">{name}</th>
-                <td>{integer.format(count)}</td>
+                <td>{number(count)}</td>
               </tr>
             ))}
           </tbody>
@@ -165,6 +172,10 @@ export default function GraphStructure({
   onGroups: (groups: string[][] | null) => void;
   onClose: () => void;
 }) {
+  const { t, locale } = useMessages(graphMessages);
+  const metricFormat = new Intl.NumberFormat(locale, {
+    maximumSignificantDigits: 5,
+  });
   const [scope, setScope] = useState("full");
   const [seed, setSeed] = useState("1");
   const [resolution, setResolution] = useState("1");
@@ -235,7 +246,7 @@ export default function GraphStructure({
         setIssue(
           error instanceof Error
             ? error.message
-            : "Could not analyze graph structure.",
+            : t("Could not analyze graph structure."),
         );
     } finally {
       if (!controller.signal.aborted) setPending(false);
@@ -249,9 +260,9 @@ export default function GraphStructure({
       aria-labelledby="graph-structure-title"
     >
       <header className="project-header">
-        <h3 id="graph-structure-title">Communities and structure</h3>
+        <h3 id="graph-structure-title">{t("Communities and structure")}</h3>
         <button type="button" onClick={onClose}>
-          Close structure
+          {t("Close structure")}
         </button>
       </header>
       <form
@@ -262,18 +273,18 @@ export default function GraphStructure({
         }}
       >
         <label className="edit-field">
-          <span>Graph scope</span>
+          <span>{t("Graph scope")}</span>
           <select
             value={scope}
             disabled={pending}
             onChange={(event) => setScope(event.currentTarget.value)}
           >
-            <option value="full">Full graph</option>
-            <option value="visible">Visible nodes and edges</option>
+            <option value="full">{t("Full graph")}</option>
+            <option value="visible">{t("Visible nodes and edges")}</option>
           </select>
         </label>
         <label className="edit-field">
-          <span>Seed</span>
+          <span>{t("Seed")}</span>
           <input
             type="number"
             required
@@ -286,7 +297,7 @@ export default function GraphStructure({
           />
         </label>
         <label className="edit-field">
-          <span>Resolution</span>
+          <span>{t("Resolution")}</span>
           <input
             type="number"
             required
@@ -305,7 +316,7 @@ export default function GraphStructure({
             disabled={pending || !input.settings.weighted}
             onChange={(event) => setUseStrength(event.currentTarget.checked)}
           />
-          Use weights as strengths
+          {t("Use weights as strengths")}
         </label>
         {canUseLeiden && (
           <label className="check-field">
@@ -317,64 +328,66 @@ export default function GraphStructure({
                 setIncludeLeiden(event.currentTarget.checked)
               }
             />
-            Include Leiden
+            {t("Include Leiden")}
           </label>
         )}
         <button className="primary" type="submit" disabled={pending}>
-          {pending ? "Analyzing…" : "Analyze structure"}
+          {t(pending ? "Analyzing…" : "Analyze structure")}
         </button>
       </form>
       {issue && (
         <p className="graph-issue" role="alert">
-          {issue}
+          {t(issue)}
         </p>
       )}
       {stale && (
         <p className="analytics-notice" aria-live="polite">
-          Run the analysis again to update these results.
+          {t("Run the analysis again to update these results.")}
         </p>
       )}
       {result && partition && (
         <>
           <div className="structure-overview">
-            <table aria-label="Community methods">
+            <table aria-label={t("Community methods")}>
               <thead>
                 <tr>
-                  <th>Method</th>
-                  <th>Groups</th>
-                  <th>Modularity</th>
+                  <th>{t("Method")}</th>
+                  <th>{t("Groups")}</th>
+                  <th>{t("Modularity")}</th>
                 </tr>
               </thead>
               <tbody>
                 {result.partitions.map((entry) => (
                   <tr key={entry.method}>
-                    <th scope="row">{names[entry.method]}</th>
+                    <th scope="row">{t(names[entry.method])}</th>
                     <td>{entry.groups.length}</td>
                     <td>
                       {entry.modularity === null
-                        ? "Unavailable"
-                        : number.format(entry.modularity)}
+                        ? t("Unavailable")
+                        : metricFormat.format(entry.modularity)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <table aria-label="Partition agreement">
+            <table aria-label={t("Partition agreement")}>
               <thead>
                 <tr>
-                  <th>Comparison</th>
-                  <th>Adjusted Rand</th>
-                  <th>Normalized mutual information</th>
+                  <th>{t("Comparison")}</th>
+                  <th>{t("Adjusted Rand")}</th>
+                  <th>{t("Normalized mutual information")}</th>
                 </tr>
               </thead>
               <tbody>
                 {result.comparisons.map((pair) => (
                   <tr key={`${pair.first}-${pair.second}`}>
                     <th scope="row">
-                      {names[pair.first]} / {names[pair.second]}
+                      {t(names[pair.first])} / {t(names[pair.second])}
                     </th>
-                    <td>{number.format(pair.adjusted_rand)}</td>
-                    <td>{number.format(pair.normalized_mutual_information)}</td>
+                    <td>{metricFormat.format(pair.adjusted_rand)}</td>
+                    <td>
+                      {metricFormat.format(pair.normalized_mutual_information)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -382,7 +395,7 @@ export default function GraphStructure({
           </div>
           <div className="analytics-controls">
             <label className="edit-field">
-              <span>Community assignment</span>
+              <span>{t("Community assignment")}</span>
               <select
                 value={partition.method}
                 onChange={(event) =>
@@ -393,7 +406,7 @@ export default function GraphStructure({
               >
                 {result.partitions.map((entry) => (
                   <option key={entry.method} value={entry.method}>
-                    {names[entry.method]}
+                    {t(names[entry.method])}
                   </option>
                 ))}
               </select>
@@ -405,13 +418,13 @@ export default function GraphStructure({
                 disabled={Boolean(stale)}
                 onChange={(event) => setColor(event.currentTarget.checked)}
               />
-              Color by community
+              {t("Color by community")}
             </label>
             <button
               type="button"
               onClick={() => saveMembership(result, partition)}
             >
-              Download membership CSV
+              {t("Download membership CSV")}
             </button>
           </div>
           <StructureDetails result={result} />

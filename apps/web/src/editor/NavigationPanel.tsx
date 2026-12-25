@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { modelMessages } from "./modelMessages";
 import { useState } from "react";
 import type { NavigationReport, Policy } from "@graph-in-the-lab/contracts";
 import { download, learnNavigation } from "./api";
@@ -11,6 +13,8 @@ const policies: Record<Policy, string> = {
 type Results = { report: NavigationReport };
 
 function Rewards({ report }: Results) {
+  const { t, number } = useMessages(modelMessages);
+
   const means = report.block_means;
   const lo = Math.min(-2, Math.floor(Math.min(...means))),
     hi = Math.max(2, Math.ceil(Math.max(...means)));
@@ -19,10 +23,10 @@ function Rewards({ report }: Results) {
     means.length === 1 ? 198 : 32 + (330 * i) / (means.length - 1);
   return (
     <div className="loss-curve">
-      <strong>Training return · points per episode</strong>
+      <strong>{t("Training return · points per episode")}</strong>
       <svg
         role="img"
-        aria-label="Mean training return in blocks of up to 50 episodes"
+        aria-label={t("Mean training return in blocks of up to 50 episodes")}
         viewBox="0 0 380 170"
       >
         {[lo, 0, hi].map((v) => (
@@ -48,7 +52,7 @@ function Rewards({ report }: Results) {
         {means.map((v, i) => (
           <circle key={i} cx={x(i)} cy={y(v)} r={2.5} fill="var(--accent)">
             <title>
-              Block {i + 1} · {v.toFixed(2)}
+              {t("Block")} {i + 1} · {number(v, 2)}
             </title>
           </circle>
         ))}
@@ -61,12 +65,16 @@ function Rewards({ report }: Results) {
           {report.request.episodes}
         </text>
       </svg>
-      <p>Each point averages up to 50 episodes, including exploration.</p>
+      <p>
+        {t("Each point averages up to 50 episodes, including exploration.")}
+      </p>
     </div>
   );
 }
 
 function Replay({ report }: Results) {
+  const { t, number } = useMessages(modelMessages);
+
   const [policy, setPolicy] = useState(0);
   const [trial, setTrial] = useState(0);
   const [step, setStep] = useState(0);
@@ -82,12 +90,13 @@ function Replay({ report }: Results) {
     <div className="training-summary">
       <div className="loss-curve">
         <strong>
-          Evaluation replay · {policies[report.evaluations[policy].policy]}
+          {t("Evaluation replay ·")}{" "}
+          {t(policies[report.evaluations[policy].policy])}
         </strong>
         <svg
           viewBox="0 0 364 166"
           role="img"
-          aria-label={"Bridge and detour. Current node " + here}
+          aria-label={t("Bridge and detour. Current node ") + here}
         >
           {edges.map(({ id, source, target }) => {
             const active =
@@ -136,23 +145,29 @@ function Replay({ report }: Results) {
             </g>
           ))}
           <text x={265} y={30} fill="var(--danger)" textAnchor="middle">
-            {+(100 * report.request.failure).toFixed(2)}% failure
+            {number(+(100 * report.request.failure).toFixed(2))}
+            {t("% failure")}
           </text>
         </svg>
         <p aria-live="polite">
-          Step {step} of {moves.length} · {here} · {points} points.{" "}
+          {t("Step {step} of {total} · {location} · {points} points.", {
+            step,
+            total: moves.length,
+            location: here,
+            points,
+          })}{" "}
           {move &&
             (move.action !== here
-              ? "Crossing failed. Returned to Start."
-              : "Moved to " + here + ".")}{" "}
+              ? t("Crossing failed. Returned to Start.")
+              : t("Moved to ") + here + ".")}{" "}
           {step === moves.length &&
-            (journey.success ? "Goal reached." : "Time ran out.")}
+            (journey.success ? t("Goal reached.") : t("Time ran out."))}
         </p>
       </div>
       <div>
         <div className="analytics-controls">
           <label className="edit-field">
-            Policy
+            {t("Policy")}
             <select
               value={policy}
               onChange={(event) => {
@@ -162,13 +177,13 @@ function Replay({ report }: Results) {
             >
               {report.evaluations.map((e, i) => (
                 <option key={e.policy} value={i}>
-                  {policies[e.policy]}
+                  {t(policies[e.policy])}
                 </option>
               ))}
             </select>
           </label>
           <label className="edit-field">
-            Trial
+            {t("Trial")}
             <select
               value={trial}
               onChange={(event) => {
@@ -188,24 +203,24 @@ function Replay({ report }: Results) {
             disabled={!step}
             onClick={() => setStep(step - 1)}
           >
-            Back
+            {t("Back")}
           </button>
           <button
             type="button"
             disabled={step === moves.length}
             onClick={() => setStep(step + 1)}
           >
-            Next move
+            {t("Next move")}
           </button>
         </div>
         <div className="structure-scroll">
-          <table aria-label="Trial moves">
+          <table aria-label={t("Trial moves")}>
             <thead>
               <tr>
-                <th>Move</th>
-                <th>Choice</th>
-                <th>Arrival</th>
-                <th>Reward</th>
+                <th>{t("Move")}</th>
+                <th>{t("Choice")}</th>
+                <th>{t("Arrival")}</th>
+                <th>{t("Reward")}</th>
               </tr>
             </thead>
             <tbody>
@@ -231,32 +246,36 @@ function ResultsPanel({
   report,
   onUse,
 }: Results & Pick<ModelPanelProps, "onUse">) {
+  const { t, number } = useMessages(modelMessages);
+
   return (
     <>
       <p role="status">
-        Trained for {report.request.episodes} episodes · Evaluated each policy
-        on 100 paired trials
+        {t(
+          "Trained for {episodes} episodes · Evaluated each policy on 100 paired trials",
+          { episodes: report.request.episodes },
+        )}
       </p>
       <div className="training-summary">
         <Rewards report={report} />
         <div>
-          <strong>Evaluation with exploration off for Q-learning</strong>
+          <strong>{t("Evaluation with exploration off for Q-learning")}</strong>
           <div className="structure-scroll">
-            <table aria-label="Policy comparison">
+            <table aria-label={t("Policy comparison")}>
               <thead>
                 <tr>
-                  <th>Policy</th>
-                  <th>Mean points</th>
-                  <th>Mean moves</th>
-                  <th>Reached goal</th>
+                  <th>{t("Policy")}</th>
+                  <th>{t("Mean points")}</th>
+                  <th>{t("Mean moves")}</th>
+                  <th>{t("Reached goal")}</th>
                 </tr>
               </thead>
               <tbody>
                 {report.evaluations.map((e) => (
                   <tr key={e.policy}>
-                    <th scope="row">{policies[e.policy]}</th>
-                    <td>{e.mean_points.toFixed(2)}</td>
-                    <td>{e.mean_moves.toFixed(2)}</td>
+                    <th scope="row">{t(policies[e.policy])}</th>
+                    <td>{number(e.mean_points, 2)}</td>
+                    <td>{number(e.mean_moves, 2)}</td>
                     <td>{e.successes}%</td>
                   </tr>
                 ))}
@@ -264,30 +283,30 @@ function ResultsPanel({
             </table>
           </div>
           <p>
-            Fewest hops ignores bridge failures. Random chooses a neighbor
-            uniformly. All policies face the same random draws at each step of a
-            trial.
+            {t(
+              "Fewest hops ignores bridge failures. Random chooses a neighbor uniformly. All policies face the same random draws at each step of a trial.",
+            )}
           </p>
         </div>
       </div>
       <Replay report={report} />
       <details className="run-details">
-        <summary>Inspect action values and visits</summary>
+        <summary>{t("Inspect action values and visits")}</summary>
         <p>
-          Each row estimates the remaining points after choosing that neighbor.
-          The highest value guides the next move. Unvisited choices retain their
-          initial zero.
+          {t(
+            "Each row estimates the remaining points after choosing that neighbor. The highest value guides the next move. Unvisited choices retain their initial zero.",
+          )}
         </p>
         <div className="structure-scroll">
-          <table aria-label="Action values">
+          <table aria-label={t("Action values")}>
             <thead>
               <tr>
-                <th>Moves left</th>
-                <th>At</th>
-                <th>Choice</th>
-                <th>Value</th>
-                <th>Visits</th>
-                <th>Selected</th>
+                <th>{t("Moves left")}</th>
+                <th>{t("At")}</th>
+                <th>{t("Choice")}</th>
+                <th>{t("Value")}</th>
+                <th>{t("Visits")}</th>
+                <th>{t("Selected")}</th>
               </tr>
             </thead>
             <tbody>
@@ -296,9 +315,9 @@ function ResultsPanel({
                   <td>{row.remaining}</td>
                   <th scope="row">{row.node}</th>
                   <td>{row.action}</td>
-                  <td>{row.value.toFixed(3)}</td>
+                  <td>{number(row.value, 3)}</td>
                   <td>{row.visits}</td>
-                  <td>{row.greedy ? "Yes" : "—"}</td>
+                  <td>{row.greedy ? t("Yes") : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -306,13 +325,13 @@ function ResultsPanel({
         </div>
       </details>
       <details className="run-details">
-        <summary>Inspect training returns</summary>
+        <summary>{t("Inspect training returns")}</summary>
         <div className="structure-scroll">
-          <table aria-label="Training returns">
+          <table aria-label={t("Training returns")}>
             <thead>
               <tr>
-                <th>Episodes</th>
-                <th>Mean points</th>
+                <th>{t("Episodes")}</th>
+                <th>{t("Mean points")}</th>
               </tr>
             </thead>
             <tbody>
@@ -322,7 +341,7 @@ function ResultsPanel({
                     {i * 50 + 1}–
                     {Math.min(report.request.episodes, (i + 1) * 50)}
                   </th>
-                  <td>{v.toFixed(3)}</td>
+                  <td>{number(v, 3)}</td>
                 </tr>
               ))}
             </tbody>
@@ -330,8 +349,9 @@ function ResultsPanel({
         </div>
       </details>
       <p className="inspector-hint">
-        Results describe a single trained policy in this simulation. The report
-        includes all episodes, action values and evaluation traces.
+        {t(
+          "Results describe a single trained policy in this simulation. The report includes all episodes, action values and evaluation traces.",
+        )}
       </p>
       <div className="button-pair">
         <button
@@ -344,10 +364,10 @@ function ResultsPanel({
             )
           }
         >
-          Download navigation report
+          {t("Download navigation report")}
         </button>
         <button type="button" onClick={onUse}>
-          Use route graph
+          {t("Use route graph")}
         </button>
       </div>
     </>
@@ -355,6 +375,8 @@ function ResultsPanel({
 }
 
 export default function NavigationPanel({ onPreview, onUse }: ModelPanelProps) {
+  const { t } = useMessages(modelMessages);
+
   const { report, clear, run, pending, issue } = useModelPreview(
     learnNavigation,
     onPreview,
@@ -362,9 +384,9 @@ export default function NavigationPanel({ onPreview, onUse }: ModelPanelProps) {
   return (
     <>
       <p>
-        Reach Goal in eight moves. Take the bridge in two moves or the detour in
-        four. Each move costs one point and reaching Goal adds ten. A failed
-        crossing costs four points total and returns you to Start.
+        {t(
+          "Reach Goal in eight moves. Take the bridge in two moves or the detour in four. Each move costs one point and reaching Goal adds ten. A failed crossing costs four points total and returns you to Start.",
+        )}
       </p>
       <form
         onChange={clear}
@@ -382,7 +404,7 @@ export default function NavigationPanel({ onPreview, onUse }: ModelPanelProps) {
       >
         <div className="analytics-controls training-controls">
           <label className="edit-field">
-            Bridge failure (0–1)
+            {t("Bridge failure (0–1)")}
             <input
               type="number"
               name="failure"
@@ -394,7 +416,7 @@ export default function NavigationPanel({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <label className="edit-field">
-            Exploration (0–1)
+            {t("Exploration (0–1)")}
             <input
               type="number"
               name="exploration"
@@ -406,7 +428,7 @@ export default function NavigationPanel({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <label className="edit-field">
-            Episodes
+            {t("Episodes")}
             <input
               type="number"
               name="episodes"
@@ -417,7 +439,7 @@ export default function NavigationPanel({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <label className="edit-field">
-            Training seed
+            {t("Training seed")}
             <input
               name="train"
               type="number"
@@ -428,7 +450,7 @@ export default function NavigationPanel({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <label className="edit-field">
-            Evaluation seed
+            {t("Evaluation seed")}
             <input
               name="evaluation"
               type="number"
@@ -439,16 +461,16 @@ export default function NavigationPanel({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <button type="submit" className="primary" disabled={pending}>
-            Train Q-learning
+            {t("Train Q-learning")}
           </button>
         </div>
       </form>
       <p className="inspector-hint">
-        The policy chooses a neighbor based on location and moves left.
-        Exploration sets the chance of a random choice in training. Use a
-        different seed for evaluation.
+        {t(
+          "The policy chooses a neighbor based on location and moves left. Exploration sets the chance of a random choice in training. Use a different seed for evaluation.",
+        )}
       </p>
-      {issue && <p role="alert">{issue}</p>}
+      {issue && <p role="alert">{t(issue)}</p>}
       {report && <ResultsPanel report={report} onUse={onUse} />}
     </>
   );

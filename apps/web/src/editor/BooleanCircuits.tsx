@@ -6,8 +6,11 @@ import { useState } from "react";
 import { useModelPreview, type ModelPanelProps } from "./useModelPreview";
 import { download, simulateCircuit } from "./api";
 import type { Graph } from "./graph";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 
 function Diagram({ graph, state }: { graph: Graph; state: string }) {
+  const { t } = useMessages(scienceMessages);
   const gate = graph.nodes.length === 3;
   const points = gate
     ? [
@@ -23,7 +26,9 @@ function Diagram({ graph, state }: { graph: Graph; state: string }) {
     .map(
       (e) =>
         e.source +
-        (e.attributes.effect === "activation" ? " activates " : " inhibits ") +
+        (e.attributes.effect === "activation"
+          ? ` ${t("activates")} `
+          : ` ${t("inhibits")} `) +
         e.target,
     )
     .join(", ");
@@ -32,7 +37,7 @@ function Diagram({ graph, state }: { graph: Graph; state: string }) {
       className="boolean-wiring"
       viewBox="0 0 336 170"
       role="img"
-      aria-label={description + ". State " + state}
+      aria-label={t("{description}. State {state}", { description, state })}
     >
       {graph.edges.map((edge) => {
         const upper = edge.source === "A";
@@ -63,7 +68,7 @@ function Diagram({ graph, state }: { graph: Graph; state: string }) {
               strokeWidth={3}
             />
             <text x={gate ? 135 : 168} y={upper ? 18 : 160} fill={color}>
-              {activate ? "+ activates" : "− inhibits"}
+              {activate ? `+ ${t("activates")}` : `− ${t("inhibits")}`}
             </text>
           </g>
         );
@@ -86,7 +91,7 @@ function Diagram({ graph, state }: { graph: Graph; state: string }) {
               y={y + 5}
               fill={active ? "var(--on-accent)" : "var(--ink)"}
             >
-              {node.id} {active ? "on" : "off"}
+              {node.id} {active ? t("on") : t("off")}
             </text>
           </g>
         );
@@ -102,6 +107,7 @@ function CircuitResults({
   report: CircuitReport;
   onUse: () => void;
 }) {
+  const { t } = useMessages(scienceMessages);
   const [step, setStep] = useState(0);
   const { trajectory, graph, attractors, successors, query } = report;
   const state = trajectory[step];
@@ -114,7 +120,11 @@ function CircuitResults({
             {graph.nodes
               .map((node) => node.id + "′ = " + node.attributes.rule)
               .join(" · ")}
-            {query.hold && " · Held " + query.hold[0] + " = " + query.hold[1]}
+            {query.hold &&
+              t(" · Held {node} = {value}", {
+                node: query.hold[0],
+                value: query.hold[1],
+              })}
           </p>
           <div className="button-pair">
             <button
@@ -122,28 +132,28 @@ function CircuitResults({
               disabled={!step}
               onClick={() => setStep(step - 1)}
             >
-              Previous step
+              {t("Previous step")}
             </button>
-            <output aria-label="Current circuit state">
-              Step {step} · {state}
+            <output aria-label={t("Current circuit state")}>
+              {t("Step {step} · {state}", { step, state })}
             </output>
             <button
               type="button"
               disabled={step === trajectory.length - 1}
               onClick={() => setStep(step + 1)}
             >
-              Next step
+              {t("Next step")}
             </button>
           </div>
           <input
-            aria-label="Circuit step"
+            aria-label={t("Circuit step")}
             type="range"
             min={0}
             max={trajectory.length - 1}
             value={step}
             onChange={(event) => setStep(Number(event.target.value))}
           />
-          <p className="boolean-path" aria-label="Sampled path">
+          <p className="boolean-path" aria-label={t("Sampled path")}>
             {trajectory.map((bits, i) => (
               <span key={i} aria-current={i === step ? "step" : undefined}>
                 {bits}
@@ -152,13 +162,17 @@ function CircuitResults({
           </p>
         </div>
         <div>
-          <h4>Attractors across all {Object.keys(successors).length} states</h4>
-          <table aria-label="Circuit attractors">
+          <h4>
+            {t("Attractors across all {count} states", {
+              count: Object.keys(successors).length,
+            })}
+          </h4>
+          <table aria-label={t("Circuit attractors")}>
             <thead>
               <tr>
-                <th>States</th>
-                <th>Type</th>
-                <th>Reachable from {trajectory[0]}</th>
+                <th>{t("States")}</th>
+                <th>{t("Type")}</th>
+                <th>{t("Reachable from {state}", { state: trajectory[0] })}</th>
               </tr>
             </thead>
             <tbody>
@@ -167,28 +181,28 @@ function CircuitResults({
                   <th scope="row">{group.states.join(", ")}</th>
                   <td>
                     {group.states.length === 1
-                      ? "Fixed point"
+                      ? t("Fixed point")
                       : query.update === "synchronous"
-                        ? "Cycle"
-                        : "Recurrent set"}
+                        ? t("Cycle")
+                        : t("Recurrent set")}
                   </td>
-                  <td>{group.reachable ? "Yes" : "No"}</td>
+                  <td>{group.reachable ? t("Yes") : t("No")}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           <p>
-            Each set contains states that can reach one another and have no
-            exit. Reachable means at least one path can enter the set. The
-            displayed path shows one run.
+            {t(
+              "Each set contains states that can reach one another and have no exit. Reachable means at least one path can enter the set. The displayed path shows one run.",
+            )}
           </p>
           <details className="run-details">
-            <summary>All state transitions</summary>
-            <table aria-label="Circuit transitions">
+            <summary>{t("All state transitions")}</summary>
+            <table aria-label={t("Circuit transitions")}>
               <thead>
                 <tr>
-                  <th>From</th>
-                  <th>Possible next states</th>
+                  <th>{t("From")}</th>
+                  <th>{t("Possible next states")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -197,7 +211,7 @@ function CircuitResults({
                   .map((key) => (
                     <tr key={key}>
                       <th scope="row">{key}</th>
-                      <td>{successors[key].join(" or ")}</td>
+                      <td>{successors[key].join(t(" or "))}</td>
                     </tr>
                   ))}
               </tbody>
@@ -216,10 +230,10 @@ function CircuitResults({
             )
           }
         >
-          Download circuit report
+          {t("Download circuit report")}
         </button>
         <button type="button" onClick={onUse}>
-          Use signed graph
+          {t("Use signed graph")}
         </button>
       </div>
     </>
@@ -227,6 +241,7 @@ function CircuitResults({
 }
 
 export default function BooleanCircuits({ onPreview, onUse }: ModelPanelProps) {
+  const { t } = useMessages(scienceMessages);
   const [circuit, setCircuit] =
     useState<CircuitQueryInput["circuit"]>("mutual");
   const [update, setUpdate] =
@@ -239,9 +254,10 @@ export default function BooleanCircuits({ onPreview, onUse }: ModelPanelProps) {
   return (
     <>
       <p>
-        Explore a fictional model of gene regulation. Bits follow{" "}
-        {letters.join(", ")} in order. A 1 means on. Holding a switch overrides
-        its initial value and every update. Steps have no biological time scale.
+        {t(
+          "Explore a fictional model of gene regulation. Bits follow {letters} in order. A 1 means on. Holding a switch overrides its initial value and every update. Steps have no biological time scale.",
+          { letters: letters.join(", ") },
+        )}
       </p>
       <form
         onChange={clear}
@@ -260,32 +276,32 @@ export default function BooleanCircuits({ onPreview, onUse }: ModelPanelProps) {
       >
         <div className="analytics-controls">
           <label className="edit-field">
-            Circuit
+            {t("Circuit")}
             <select
               value={circuit}
               onChange={(event) =>
                 setCircuit(event.target.value as CircuitQueryInput["circuit"])
               }
             >
-              <option value="mutual">Mutual inhibition</option>
-              <option value="feedback">Negative feedback</option>
-              <option value="inputs">Two inputs</option>
+              <option value="mutual">{t("Mutual inhibition")}</option>
+              <option value="feedback">{t("Negative feedback")}</option>
+              <option value="inputs">{t("Two inputs")}</option>
             </select>
           </label>
           <label className="edit-field">
-            Update rule
+            {t("Update rule")}
             <select
               value={update}
               onChange={(event) =>
                 setUpdate(event.target.value as CircuitQueryInput["update"])
               }
             >
-              <option value="synchronous">Synchronous</option>
-              <option value="asynchronous">Asynchronous</option>
+              <option value="synchronous">{t("Synchronous")}</option>
+              <option value="asynchronous">{t("Asynchronous")}</option>
             </select>
           </label>
           <label className="edit-field">
-            Initial state
+            {t("Initial state")}
             <select name="initial" key={letters.length}>
               {Array.from({ length: 2 ** letters.length }, (_, i) => (
                 <option key={i}>
@@ -295,20 +311,20 @@ export default function BooleanCircuits({ onPreview, onUse }: ModelPanelProps) {
             </select>
           </label>
           <label className="edit-field">
-            Hold switch
+            {t("Hold switch")}
             <select name="hold" key={letters.length}>
-              <option value="">None</option>
+              <option value="">{t("None")}</option>
               {letters.flatMap((letter) =>
                 ["0", "1"].map((bit) => (
                   <option key={letter + bit} value={letter + bit}>
-                    {letter} {bit === "1" ? "on" : "off"}
+                    {letter} {bit === "1" ? t("on") : t("off")}
                   </option>
                 )),
               )}
             </select>
           </label>
           <label className="edit-field">
-            Steps
+            {t("Steps")}
             <input
               type="number"
               name="steps"
@@ -320,7 +336,7 @@ export default function BooleanCircuits({ onPreview, onUse }: ModelPanelProps) {
           </label>
           {update === "asynchronous" && (
             <label className="edit-field">
-              Seed
+              {t("Seed")}
               <input
                 type="number"
                 name="seed"
@@ -332,14 +348,16 @@ export default function BooleanCircuits({ onPreview, onUse }: ModelPanelProps) {
             </label>
           )}
           <button type="submit" className="primary" disabled={pending}>
-            Run circuit
+            {t("Run circuit")}
           </button>
         </div>
         <p className="inspector-hint">
           {update === "synchronous"
-            ? "Update all switches together from the same state."
-            : "Pick one switch uniformly from those that would change. The seed selects one path."}{" "}
-          A fixed point repeats.
+            ? t("Update all switches together from the same state.")
+            : t(
+                "Pick one switch uniformly from those that would change. The seed selects one path.",
+              )}{" "}
+          {t("A fixed point repeats.")}
         </p>
       </form>
       {issue && (

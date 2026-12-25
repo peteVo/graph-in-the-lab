@@ -16,6 +16,8 @@ import {
 import { readDesign, families, strategies } from "./experimentDesign";
 import ExperimentStatistics from "./ExperimentStatistics";
 import ExperimentForm from "./ExperimentForm";
+import { useMessages } from "../locale";
+import simulationMessages from "./simulationMessages";
 
 function message(error: unknown) {
   return error instanceof Error
@@ -32,6 +34,7 @@ function History({
   selected: ExperimentRecord | null;
   busy: boolean;
 }) {
+  const { t, number, locale } = useMessages(simulationMessages);
   const [page, setPage] = useState<ExperimentEntry[]>([]);
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState("");
@@ -63,10 +66,10 @@ function History({
   }, [offset, selected?.id, busy]);
   return (
     <section className="run-history">
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t(error)}</p>}
       {!page.length && !error && (
         <p className="inspector-hint">
-          Preview a design and queue it to save your first experiment.
+          {t("Preview a design and queue it to save your first experiment.")}
         </p>
       )}
       <ul className="graph-list">
@@ -96,13 +99,16 @@ function History({
               >
                 <span>{entry.name}</span>
                 <small>
-                  {entry.completed}/{entry.total} complete
-                  {entry.active > 0 && " · Active"}
-                  {entry.paused > 0 && " · Paused"}
+                  {number(entry.completed)}/{number(entry.total)}{" "}
+                  {t("complete")}
+                  {entry.active > 0 && t(" · Active")}
+                  {entry.paused > 0 && t(" · Paused")}
                   {entry.completed + entry.active + entry.paused <
-                    entry.total && " · Incomplete"}
+                    entry.total && t(" · Incomplete")}
                 </small>
-                <small>{new Date(entry.created_at).toLocaleString()}</small>
+                <small>
+                  {new Date(entry.created_at).toLocaleString(locale)}
+                </small>
               </button>
             </li>
           );
@@ -115,27 +121,28 @@ function History({
             disabled={!offset}
             onClick={() => setOffset(offset - size)}
           >
-            Newer
+            {t("Newer")}
           </button>
           <button
             type="button"
             disabled={page.length <= size}
             onClick={() => setOffset(offset + size)}
           >
-            Older
+            {t("Older")}
           </button>
         </div>
       )}
-      <h3>Local queue</h3>
+      <h3>{t("Local queue")}</h3>
       <p className="inspector-hint">
-        One run at a time. Each experiment allows up to 32 runs, 2,000
-        transitions and 100,000 node snapshots.
+        {t(
+          "One run at a time. Each experiment allows up to 32 runs, 2,000 transitions and 100,000 node snapshots.",
+        )}
       </p>
-      <h3>Network settings</h3>
+      <h3>{t("Network settings")}</h3>
       <p className="inspector-hint">
-        Erdős–Rényi uses twice as many edges as nodes. Watts–Strogatz uses four
-        neighbors and 0.2 rewiring. Barabási–Albert adds two links per new node.
-        Edge counts can differ.
+        {t(
+          "Erdős–Rényi uses twice as many edges as nodes. Watts–Strogatz uses four neighbors and 0.2 rewiring. Barabási–Albert adds two links per new node. Edge counts can differ.",
+        )}
       </p>
     </section>
   );
@@ -152,29 +159,30 @@ function RunTable({
   open: (id: string) => void;
   busy: boolean;
 }) {
+  const { t, number } = useMessages(simulationMessages);
   const { design, runs } = preview.plan;
   const sir = design.sweep.model === "sir";
   return (
     <>
       <div className="structure-scroll experiment-table">
-        <table aria-label="Experiment runs">
+        <table aria-label={t("Experiment runs")}>
           <thead>
             <tr>
-              <th>Family</th>
-              <th>Strategy</th>
-              <th>{sir ? "Vaccinated" : "Removed"}</th>
-              {sir && <th>Probability</th>}
-              <th>Repeat</th>
+              <th>{t("Family")}</th>
+              <th>{t("Strategy")}</th>
+              <th>{t(sir ? "Vaccinated" : "Removed")}</th>
+              {sir && <th>{t("Probability")}</th>}
+              <th>{t("Repeat")}</th>
               {record ? (
                 <>
-                  <th>Status</th>
-                  <th>{sir ? "Ever infectious" : "Largest share"}</th>
-                  <th>Run</th>
+                  <th>{t("Status")}</th>
+                  <th>{t(sir ? "Ever infectious" : "Largest share")}</th>
+                  <th>{t("Run")}</th>
                 </>
               ) : (
                 <>
-                  <th>Graph seed</th>
-                  <th>Process seed</th>
+                  <th>{t("Graph seed")}</th>
+                  <th>{t("Process seed")}</th>
                 </>
               )}
             </tr>
@@ -184,37 +192,45 @@ function RunTable({
               const result = record?.results[i];
               return (
                 <tr key={i}>
-                  <th scope="row">{families[job.cell.family]}</th>
-                  <td>{strategies[job.cell.strategy]}</td>
-                  <td>{job.cell.count}</td>
-                  {sir && <td>{job.cell.probability}</td>}
-                  <td>{job.repetition}</td>
+                  <th scope="row">{t(families[job.cell.family])}</th>
+                  <td>{t(strategies[job.cell.strategy])}</td>
+                  <td>{number(job.cell.count)}</td>
+                  {sir && (
+                    <td>
+                      {job.cell.probability === null
+                        ? "—"
+                        : number(job.cell.probability)}
+                    </td>
+                  )}
+                  <td>{number(job.repetition)}</td>
                   {result ? (
                     <>
                       <td>
-                        {result.status}
-                        {result.issue && " · " + result.issue}
+                        {t(result.status)}
+                        {result.issue && " · " + t(result.issue)}
                       </td>
                       <td>
                         {result.endpoint === null
                           ? "—"
-                          : Number(result.endpoint.toFixed(4))}
+                          : number(Number(result.endpoint.toFixed(4)))}
                       </td>
                       <td>
                         <button
                           type="button"
-                          aria-label={`Replay run ${i + 1}`}
+                          aria-label={t("Replay run {index}", {
+                            index: number(i + 1),
+                          })}
                           disabled={busy}
                           onClick={() => open(result.id)}
                         >
-                          Replay
+                          {t("Replay")}
                         </button>
                       </td>
                     </>
                   ) : (
                     <>
-                      <td>{job.graph_seed}</td>
-                      <td>{job.process_seed}</td>
+                      <td>{number(job.graph_seed)}</td>
+                      <td>{number(job.process_seed)}</td>
                     </>
                   )}
                 </tr>
@@ -224,20 +240,29 @@ function RunTable({
         </table>
       </div>
       <details className="run-details">
-        <summary>Plan and reproducibility</summary>
-        <p>Plan SHA-256 · {preview.plan_sha256}</p>
+        <summary>{t("Plan and reproducibility")}</summary>
+        <p>{t("Plan SHA-256 · {hash}", { hash: preview.plan_sha256 })}</p>
         <p>
-          Design {preview.plan.design_version} · Python{" "}
-          {runs[0].manifest.python_version} · NetworkX{" "}
-          {runs[0].manifest.networkx_version} · Engine{" "}
+          {t("Design {design} · Python ", {
+            design: preview.plan.design_version,
+          })}
+          {runs[0].manifest.python_version} · {t("NetworkX")}{" "}
+          {runs[0].manifest.networkx_version} · {t("Engine")}{" "}
           {runs[0].manifest.engine_version}
         </p>
         <pre>{JSON.stringify(design, null, 2)}</pre>
         {record &&
           record.results.map((result, i) => (
             <p key={result.id}>
-              Run {i + 1} · graph seed {runs[i].graph_seed} · process seed{" "}
-              {runs[i].process_seed} · output SHA-256 {result.output_sha256}
+              {t(
+                "Run {index} · graph seed {graph} · process seed {process} · output SHA-256 {hash}",
+                {
+                  index: number(i + 1),
+                  graph: number(runs[i].graph_seed),
+                  process: number(runs[i].process_seed),
+                  hash: result.output_sha256,
+                },
+              )}
             </p>
           ))}
       </details>
@@ -258,6 +283,7 @@ export default function GraphExperiments({
   record: ExperimentRecord | null;
   setRecord: (record: ExperimentRecord | null) => void;
 }) {
+  const { t, number } = useMessages(simulationMessages);
   const [showReport, setShowReport] = useState(false);
   const [draft, setDraft] = useState<ExperimentPreview | null>(null);
   const [paused, setPaused] = useState(false);
@@ -340,7 +366,7 @@ export default function GraphExperiments({
         )}
       {issue && (
         <p role="alert" className="graph-issue">
-          {issue}
+          {t(issue)}
         </p>
       )}
       {!record && (
@@ -369,24 +395,26 @@ export default function GraphExperiments({
                 setPaused(false);
               }}
             >
-              {record ? "New design" : "Edit design"}
+              {t(record ? "New design" : "Edit design")}
             </button>
           </header>
           <p>
-            {preview.plan.design.nodes} nodes ·{" "}
-            {preview.plan.runs.length / preview.plan.design.repetitions} cells ×{" "}
-            {preview.plan.design.repetitions} repetitions ·{" "}
-            {preview.plan.design.pairing} · master seed{" "}
-            {preview.plan.design.master_seed}
+            {number(preview.plan.design.nodes)} {t("nodes")} ·{" "}
+            {number(preview.plan.runs.length / preview.plan.design.repetitions)}{" "}
+            {t("cells")} × {number(preview.plan.design.repetitions)}{" "}
+            {t("repetitions")} · {t(preview.plan.design.pairing)} ·{" "}
+            {t("Master seed")} {number(preview.plan.design.master_seed)}
           </p>
           {record ? (
             <div className="run-progress">
               <span role="status">
-                {completed} of {record.results.length} complete · {steps} of{" "}
-                {record.plan.transitions} transitions
+                {number(completed ?? 0)} {t("of")}{" "}
+                {number(record.results.length)} {t("complete")} ·{" "}
+                {number(steps ?? 0)} {t("of")} {number(record.plan.transitions)}{" "}
+                {t("transitions")}
               </span>
               <progress
-                aria-label="Experiment progress"
+                aria-label={t("Experiment progress")}
                 value={steps}
                 max={record.plan.transitions}
               />
@@ -396,7 +424,7 @@ export default function GraphExperiments({
                   disabled={disabled}
                   onClick={() => control("pause")}
                 >
-                  Pause batch
+                  {t("Pause batch")}
                 </button>
               )}
               {resumable && (
@@ -405,7 +433,7 @@ export default function GraphExperiments({
                   disabled={disabled}
                   onClick={() => control("resume")}
                 >
-                  Resume batch
+                  {t("Resume batch")}
                 </button>
               )}
               {(active || resumable) && (
@@ -414,15 +442,15 @@ export default function GraphExperiments({
                   disabled={disabled}
                   onClick={() => control("cancel")}
                 >
-                  Cancel unfinished
+                  {t("Cancel unfinished")}
                 </button>
               )}
             </div>
           ) : (
             <p>
-              {preview.plan.runs.length} runs · {preview.plan.transitions}{" "}
-              transitions · {preview.plan.node_snapshots.toLocaleString()} node
-              snapshots
+              {number(preview.plan.runs.length)} {t("runs")} ·{" "}
+              {number(preview.plan.transitions)} {t("transitions")} ·{" "}
+              {number(preview.plan.node_snapshots)} {t("node snapshots")}
             </p>
           )}
           {!active && !resumable && (
@@ -433,7 +461,7 @@ export default function GraphExperiments({
                   checked={paused}
                   onChange={(e) => setPaused(e.target.checked)}
                 />
-                Start paused
+                {t("Start paused")}
               </label>
               <button
                 type="button"
@@ -452,15 +480,19 @@ export default function GraphExperiments({
                   )
                 }
               >
-                {record ? "Rerun plan" : "Queue experiment"}
+                {t(record ? "Rerun plan" : "Queue experiment")}
               </button>
             </div>
           )}
           <p className="inspector-hint">
             {preview.plan.design.sweep.model === "sir"
-              ? "Fraction ever infectious in this classroom model. No clinical interpretation."
-              : "Largest share is the fraction of all original nodes still in the largest connected group after removal. A larger value means more nodes stayed connected."}{" "}
-            {record && "Only completed runs have endpoints."}
+              ? t(
+                  "Fraction ever infectious in this classroom model. No clinical interpretation.",
+                )
+              : t(
+                  "Largest share is the fraction of all original nodes still in the largest connected group after removal. A larger value means more nodes stayed connected.",
+                )}{" "}
+            {record && t("Only completed runs have endpoints.")}
           </p>
           {record && completed === record.results.length && (
             <>
@@ -469,7 +501,7 @@ export default function GraphExperiments({
                 aria-expanded={showReport}
                 onClick={() => setShowReport(!showReport)}
               >
-                {showReport ? "Show runs" : "Compare results"}
+                {t(showReport ? "Show runs" : "Compare results")}
               </button>
               {showReport && (
                 <ExperimentStatistics key={record.id} record={record} />

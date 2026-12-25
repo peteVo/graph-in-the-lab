@@ -38,7 +38,11 @@ export type Appearance = {
   edgeColors?: Map<string, string>;
   edgeSizes?: Map<string, number>;
   colorLabels?: Map<string, string>;
-  legend: { title: string; entries: { label: string; color: string }[] } | null;
+  legend: {
+    title: string;
+    attribute?: boolean;
+    entries: { label: string; color: string; group?: number }[];
+  } | null;
 };
 
 function neighborhood(
@@ -144,7 +148,7 @@ export function appearance(
         id,
         value === undefined ? neutral : (selected.get(value) ?? other),
       );
-    legend = { title: settings.color, entries };
+    legend = { title: settings.color, attribute: true, entries };
   }
 
   if (settings.size) {

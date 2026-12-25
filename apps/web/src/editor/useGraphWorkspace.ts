@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { shellMessages } from "./shellMessages";
 import type {
   DraftDataOutput,
   GraphRevision,
@@ -27,6 +29,7 @@ function message(error: unknown): string {
 }
 
 export function useGraphWorkspace() {
+  const { t } = useMessages(shellMessages);
   const [history, setHistory] = useState(() => newHistory(exampleGraph()));
   const [saved, setSaved] = useState<Graph | null>(history.present);
   const [active, setActive] = useState<ActiveGraph | null>(null);
@@ -107,7 +110,7 @@ export function useGraphWorkspace() {
     return (
       !busy &&
       !initializing &&
-      (!dirty || window.confirm("Discard the unsaved graph edits?"))
+      (!dirty || window.confirm(t("Discard the unsaved graph edits?")))
     );
   }
 
@@ -146,7 +149,10 @@ export function useGraphWorkspace() {
     if (!active || busy || dirty) return false;
     if (
       !window.confirm(
-        `Hide “${history.present.name}” from Projects? It cannot be reopened here. Revisions and simulation records remain in the local database and backups.`,
+        t(
+          "Hide “{name}” from Projects? It cannot be reopened here. Revisions and simulation records remain in the local database and backups.",
+          { name: history.present.name },
+        ),
       )
     )
       return false;

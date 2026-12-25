@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { modelMessages } from "./modelMessages";
 import { useState } from "react";
 import type {
   BalanceQuery,
@@ -8,34 +10,41 @@ import { compareBalance, download } from "./api";
 import { useModelPreview, type ModelPanelProps } from "./useModelPreview";
 
 function FlowCase({ title, data }: { title: string; data: CapacityCase }) {
+  const { t, number } = useMessages(modelMessages);
+
   const flow = data.solution;
   return (
     <section aria-label={title}>
       <h4>
-        {title} · {flow ? "Feasible" : "Infeasible"}
+        {title} · {flow ? t("Feasible") : t("Infeasible")}
       </h4>
       <p>
-        Maximum output <strong>{data.maximum_output}</strong> units per step
+        {t("Maximum output")} <strong>{data.maximum_output}</strong>{" "}
+        {t("units per step")}
       </p>
       {flow ? (
         <>
           <p>
-            Pair and Split can each carry{" "}
+            {t("Pair and Split can each carry")}{" "}
             {flow.minimum_pair === flow.maximum_pair
-              ? "only " + flow.minimum_pair
-              : flow.minimum_pair + " to " + flow.maximum_pair}{" "}
-            units per step.
+              ? t("only ") + number(flow.minimum_pair)
+              : number(flow.minimum_pair) +
+                t(" to ") +
+                number(flow.maximum_pair)}{" "}
+            {t("units per step.")}
           </p>
           <p>
-            Residuals{" "}
+            {t("Residuals")}{" "}
             {Object.entries(flow.residuals)
-              .map(([id, value]) => id + " = " + value)
+              .map(([id, value]) => id + " = " + number(value))
               .join(" · ")}
           </p>
         </>
       ) : (
         <p>
-          The demand exceeds capacity. No steady flow satisfies all constraints.
+          {t(
+            "The demand exceeds capacity. No steady flow satisfies all constraints.",
+          )}
         </p>
       )}
     </section>
@@ -43,6 +52,8 @@ function FlowCase({ title, data }: { title: string; data: CapacityCase }) {
 }
 
 function Routes({ report }: { report: BalanceReport }) {
+  const { t } = useMessages(modelMessages);
+
   const [source, setSource] = useState("A");
   const [target, setTarget] = useState("C");
   const paths = report.paths.filter(
@@ -51,14 +62,15 @@ function Routes({ report }: { report: BalanceReport }) {
   const ids = Object.keys(report.matrix);
   return (
     <details className="run-details">
-      <summary>Explore directed paths</summary>
+      <summary>{t("Explore directed paths")}</summary>
       <p>
-        Arrows run from a consumed token to a reaction, then to the tokens it
-        produces. Paths ignore limits, including a zero capacity.
+        {t(
+          "Arrows run from a consumed token to a reaction, then to the tokens it produces. Paths ignore limits, including a zero capacity.",
+        )}
       </p>
       <div className="analytics-controls">
         <label className="edit-field">
-          From token
+          {t("From token")}
           <select
             value={source}
             onChange={(event) => setSource(event.target.value)}
@@ -69,7 +81,7 @@ function Routes({ report }: { report: BalanceReport }) {
           </select>
         </label>
         <label className="edit-field">
-          To token
+          {t("To token")}
           <select
             value={target}
             onChange={(event) => setTarget(event.target.value)}
@@ -89,8 +101,8 @@ function Routes({ report }: { report: BalanceReport }) {
       ) : (
         <p>
           {source === target
-            ? "Choose two different tokens."
-            : "No directed path between these tokens."}
+            ? t("Choose two different tokens.")
+            : t("No directed path between these tokens.")}
         </p>
       )}
     </details>
@@ -104,26 +116,29 @@ function Comparison({
   report: BalanceReport;
   onUse: () => void;
 }) {
+  const { t, number } = useMessages(modelMessages);
+
   const { reference, comparison, columns, matrix } = report;
   return (
     <>
       <div className="balance-cases">
-        <FlowCase title="Reference" data={reference} />
-        <FlowCase title="Changed limits" data={comparison} />
+        <FlowCase title={t("Reference")} data={reference} />
+        <FlowCase title={t("Changed limits")} data={comparison} />
       </div>
       <p>
-        All rates are per abstract step. If several flows work, the table shows
-        one using the least Direct flow. A dash means no solution.
+        {t(
+          "All rates are per abstract step. If several flows work, the table shows one using the least Direct flow. A dash means no solution.",
+        )}
       </p>
       <div className="structure-scroll">
-        <table aria-label="Flow comparison">
+        <table aria-label={t("Flow comparison")}>
           <thead>
             <tr>
-              <th>Reaction</th>
-              <th>Reference limit</th>
-              <th>Changed limit</th>
-              <th>Reference flow</th>
-              <th>Changed flow</th>
+              <th>{t("Reaction")}</th>
+              <th>{t("Reference limit")}</th>
+              <th>{t("Changed limit")}</th>
+              <th>{t("Reference flow")}</th>
+              <th>{t("Changed flow")}</th>
             </tr>
           </thead>
           <tbody>
@@ -132,25 +147,33 @@ function Comparison({
                 <th scope="row">{id}</th>
                 <td>{reference.limits[id]}</td>
                 <td>{comparison.limits[id]}</td>
-                <td>{reference.solution?.flux[id] ?? "—"}</td>
-                <td>{comparison.solution?.flux[id] ?? "—"}</td>
+                <td>
+                  {reference.solution
+                    ? number(reference.solution.flux[id])
+                    : "—"}
+                </td>
+                <td>
+                  {comparison.solution
+                    ? number(comparison.solution.flux[id])
+                    : "—"}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <details className="run-details">
-        <summary>Stoichiometric matrix and mass balance</summary>
+        <summary>{t("Stoichiometric matrix and mass balance")}</summary>
         <p>
-          Negative entries consume tokens and positive entries produce them. A
-          and C weigh one unit, B weighs two. Internal columns conserve mass. In
-          and Out exchange mass with the surroundings.
+          {t(
+            "Negative entries consume tokens and positive entries produce them. A and C weigh one unit, B weighs two. Internal columns conserve mass. In and Out exchange mass with the surroundings.",
+          )}
         </p>
         <div className="structure-scroll">
-          <table aria-label="Stoichiometric matrix">
+          <table aria-label={t("Stoichiometric matrix")}>
             <thead>
               <tr>
-                <th>Token</th>
+                <th>{t("Token")}</th>
                 {columns.map((id) => (
                   <th key={id}>{id}</th>
                 ))}
@@ -166,7 +189,7 @@ function Comparison({
                 </tr>
               ))}
               <tr>
-                <th scope="row">Net mass</th>
+                <th scope="row">{t("Net mass")}</th>
                 {columns.map((id) => (
                   <td key={id}>{report.mass_balance[id]}</td>
                 ))}
@@ -175,8 +198,9 @@ function Comparison({
           </table>
         </div>
         <p>
-          At steady state each row times the flow vector gives zero. The
-          residuals above show the three checks.
+          {t(
+            "At steady state each row times the flow vector gives zero. The residuals above show the three checks.",
+          )}
         </p>
       </details>
       <Routes report={report} />
@@ -191,10 +215,10 @@ function Comparison({
             )
           }
         >
-          Download pathway report
+          {t("Download pathway report")}
         </button>
         <button type="button" onClick={onUse}>
-          Use pathway graph
+          {t("Use pathway graph")}
         </button>
       </div>
     </>
@@ -202,6 +226,8 @@ function Comparison({
 }
 
 export default function PathwayBalance({ onPreview, onUse }: ModelPanelProps) {
+  const { t } = useMessages(modelMessages);
+
   const { report, issue, pending, clear, run } = useModelPreview(
     compareBalance,
     onPreview,
@@ -209,9 +235,9 @@ export default function PathwayBalance({ onPreview, onUse }: ModelPanelProps) {
   return (
     <>
       <p>
-        Can a fictional pathway deliver enough C? Pair turns two A tokens into
-        one B. Split turns B into two C. Direct turns one A into one C. Set a
-        limit of zero to block a reaction while keeping its edges.
+        {t(
+          "Can a fictional pathway deliver enough C? Pair turns two A tokens into one B. Split turns B into two C. Direct turns one A into one C. Set a limit of zero to block a reaction while keeping its edges.",
+        )}
       </p>
       <form
         onChange={clear}
@@ -227,7 +253,7 @@ export default function PathwayBalance({ onPreview, onUse }: ModelPanelProps) {
       >
         <div className="analytics-controls">
           <label className="edit-field">
-            Demand for C
+            {t("Demand for C")}
             <input
               name="demand"
               type="number"
@@ -238,7 +264,7 @@ export default function PathwayBalance({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <label className="edit-field">
-            Reaction to change
+            {t("Reaction to change")}
             <select name="reaction">
               <option>Pair</option>
               <option>Split</option>
@@ -246,7 +272,7 @@ export default function PathwayBalance({ onPreview, onUse }: ModelPanelProps) {
             </select>
           </label>
           <label className="edit-field">
-            New capacity
+            {t("New capacity")}
             <input
               name="capacity"
               type="number"
@@ -257,17 +283,18 @@ export default function PathwayBalance({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <button type="submit" className="primary" disabled={pending}>
-            Compare flows
+            {t("Compare flows")}
           </button>
         </div>
       </form>
       <p className="inspector-hint">
-        Connectivity alone cannot establish a feasible flow. These token
-        balances predict no real chemistry or physiology.
+        {t(
+          "Connectivity alone cannot establish a feasible flow. These token balances predict no real chemistry or physiology.",
+        )}
       </p>
       {issue && (
         <p className="graph-issue" role="alert">
-          {issue}
+          {t(issue)}
         </p>
       )}
       {report && <Comparison report={report} onUse={onUse} />}

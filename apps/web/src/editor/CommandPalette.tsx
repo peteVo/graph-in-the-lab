@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { shellMessages } from "./shellMessages";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { workbenchText as text } from "./workbenchStrings";
 
@@ -15,6 +17,7 @@ export default function CommandPalette({
   commands: WorkbenchCommand[];
   onClose: () => void;
 }) {
+  const { t } = useMessages(shellMessages);
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -68,13 +71,13 @@ export default function CommandPalette({
       }}
     >
       <header className="project-header">
-        <h2 id="command-palette-title">{text.commandTitle}</h2>
+        <h2 id="command-palette-title">{t(text.commandTitle)}</h2>
         <button type="button" onClick={onClose}>
-          {text.close}
+          {t(text.close)}
         </button>
       </header>
       <label className="edit-field">
-        <span>{text.commandSearch}</span>
+        <span>{t(text.commandSearch)}</span>
         <input
           ref={search}
           role="combobox"
@@ -94,7 +97,7 @@ export default function CommandPalette({
         className="command-results"
         id="workbench-commands"
         role="listbox"
-        aria-label={text.commands}
+        aria-label={t(text.commands)}
       >
         {filtered.map((command, index) => (
           <li
@@ -108,7 +111,7 @@ export default function CommandPalette({
           </li>
         ))}
       </ul>
-      {!filtered.length && <p aria-live="polite">{text.commandEmpty}</p>}
+      {!filtered.length && <p aria-live="polite">{t(text.commandEmpty)}</p>}
     </dialog>
   );
 }

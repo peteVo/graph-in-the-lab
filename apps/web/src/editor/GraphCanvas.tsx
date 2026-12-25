@@ -14,6 +14,8 @@ import {
   type Selection,
 } from "./graph";
 
+import { useMessages } from "../locale";
+import { graphMessages } from "./graphMessages";
 import type { Appearance } from "./exploration";
 import { graphPalette, type GraphPalette } from "./graphPalette";
 import type { CanvasTheme } from "./useWorkbenchTheme";
@@ -157,6 +159,7 @@ function zoom(renderer: Renderer, direction: "in" | "out") {
 }
 
 export default function GraphCanvas(props: Props) {
+  const { t, number } = useMessages(graphMessages);
   const { graph, selection, fitToken, appearance } = props;
   const palette = graphPalette[props.theme];
   const sampleColors = palette.sample;
@@ -170,6 +173,7 @@ export default function GraphCanvas(props: Props) {
   const fitted = useRef<string | null>(null);
   const populated = useRef<{
     renderer: Renderer;
+    number: typeof number;
     graph: Graph;
     appearance: Appearance | undefined;
   } | null>(null);
@@ -352,6 +356,7 @@ export default function GraphCanvas(props: Props) {
     populated.current = null;
     if (
       last?.renderer === stage &&
+      last.number === number &&
       last.appearance === appearance &&
       last.graph.nodes === graph.nodes &&
       last.graph.edges === graph.edges &&
@@ -401,7 +406,9 @@ export default function GraphCanvas(props: Props) {
           label:
             appearance?.weights === false
               ? ""
-              : (edge.weight?.toString() ?? ""),
+              : edge.weight === null
+                ? ""
+                : number(edge.weight),
           head: graph.settings.directed ? "arrow" : "none",
           color: appearance?.edgeColors?.get(edge.id) ?? palette.edge,
           size: (appearance?.edgeSizes?.get(edge.id) ?? 2) * density,
@@ -428,7 +435,7 @@ export default function GraphCanvas(props: Props) {
       finish(false);
     }
     function finish(movedOnly: boolean) {
-      populated.current = { renderer: stage, graph, appearance };
+      populated.current = { renderer: stage, graph, appearance, number };
       displayScale.current = scale;
       if (fit) {
         fitGraph(stage, movedOnly);
@@ -448,7 +455,15 @@ export default function GraphCanvas(props: Props) {
     }
     populate();
     return () => cancelAnimationFrame(frame);
-  }, [renderer, graph, fitToken, appearance, sampleColors, palette.edge]);
+  }, [
+    renderer,
+    graph,
+    fitToken,
+    appearance,
+    sampleColors,
+    palette.edge,
+    number,
+  ]);
 
   useEffect(() => {
     if (!renderer) return;
@@ -499,30 +514,35 @@ export default function GraphCanvas(props: Props) {
         className="sigma-stage"
         data-connecting={props.connecting}
         role="region"
-        aria-label="Graph canvas"
+        aria-label={t("Graph canvas")}
         aria-describedby="canvas-help"
         tabIndex={unavailable ? undefined : 0}
         onKeyDown={onKeyDown}
       />
       <p className="sr-only" id="canvas-help">
-        Arrow keys pan the graph. Plus and minus zoom. Zero fits the graph. Use
-        Data table to select and edit nodes and edges with the keyboard.
+        {t(
+          "Arrow keys pan the graph. Plus and minus zoom. Zero fits the graph. Use Data table to select and edit nodes and edges with the keyboard.",
+        )}
       </p>
       {renderer && appearance?.legend && (
         <div
           className="canvas-legend"
           role="group"
-          aria-label="Node color legend"
+          aria-label={t("Node color legend")}
         >
-          <strong>{appearance.legend.title}</strong>
-          {appearance.legend.entries.map(({ label, color }) => (
-            <span className="legend-key" key={label}>
+          <strong>
+            {appearance.legend.attribute
+              ? appearance.legend.title
+              : t(appearance.legend.title)}
+          </strong>
+          {appearance.legend.entries.map(({ label, color, group }) => (
+            <span className="legend-key" key={group ?? label}>
               <span
                 className="legend-dot"
                 style={{ backgroundColor: color }}
                 aria-hidden="true"
               />
-              {label}
+              {group ? t(label, { index: group }) : t(label)}
             </span>
           ))}
         </div>
@@ -531,9 +551,9 @@ export default function GraphCanvas(props: Props) {
         <div
           className="canvas-legend"
           role="group"
-          aria-label="Sample node groups"
+          aria-label={t("Sample node groups")}
         >
-          <strong>Sample groups</strong>
+          <strong>{t("Sample groups")}</strong>
           {(["west", "east", "unassigned"] as const)
             .filter((group) => groups.has(group))
             .map((group) => (
@@ -543,17 +563,17 @@ export default function GraphCanvas(props: Props) {
                   style={{ backgroundColor: sampleColors[group] }}
                   aria-hidden="true"
                 />
-                {group[0].toUpperCase() + group.slice(1)}
+                {t(group[0].toUpperCase() + group.slice(1))}
               </span>
             ))}
         </div>
       )}
       {unavailable && (
         <div className="canvas-notice">
-          <strong>WebGL is unavailable</strong>
-          <p>Open the data table to continue editing this graph.</p>
+          <strong>{t("WebGL is unavailable")}</strong>
+          <p>{t("Open the data table to continue editing this graph.")}</p>
           <button type="button" onClick={props.onShowTable}>
-            Open data table
+            {t("Open data table")}
           </button>
         </div>
       )}
@@ -562,17 +582,17 @@ export default function GraphCanvas(props: Props) {
           <strong>
             {props.emptyMessage ??
               (props.disabled
-                ? "This graph has no nodes"
-                : "Start with a node")}
+                ? t("This graph has no nodes")
+                : t("Start with a node"))}
           </strong>
           {!props.disabled && !props.emptyMessage && (
-            <p>Use Add node or double-click the canvas.</p>
+            <p>{t("Use Add node or double-click the canvas.")}</p>
           )}
         </div>
       )}
       <div
         className="canvas-controls"
-        aria-label="Canvas view controls"
+        aria-label={t("Canvas view controls")}
         role="group"
       >
         <button
@@ -580,31 +600,31 @@ export default function GraphCanvas(props: Props) {
           disabled={!renderer}
           onClick={() => renderer && zoom(renderer, "out")}
         >
-          Zoom out
+          {t("Zoom out")}
         </button>
         <button
           type="button"
           disabled={!renderer}
           onClick={() => renderer && zoom(renderer, "in")}
         >
-          Zoom in
+          {t("Zoom in")}
         </button>
         <button
           type="button"
           disabled={!renderer}
           onClick={() => renderer && fitGraph(renderer)}
         >
-          Fit graph
+          {t("Fit graph")}
         </button>
       </div>
       {renderer && (
         <figure className="canvas-overview">
           <figcaption>
             {graph.nodes.length > 2000
-              ? "Node sample"
+              ? t("Node sample")
               : graph.edges.length > 4000
-                ? "Nodes"
-                : "Overview"}
+                ? t("Nodes")
+                : t("Overview")}
           </figcaption>
           <canvas
             ref={overview}

@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { graphMessages } from "./graphMessages";
 import type { PreviewLayoutData } from "@graph-in-the-lab/contracts";
 import { useEffect, useRef, useState } from "react";
 import type { Exploration } from "./exploration";
@@ -32,6 +34,7 @@ export default function GraphExplore({
   onLayout,
   onCancel,
 }: Props) {
+  const { t } = useMessages(graphMessages);
   const [method, setMethod] = useState<LayoutMethod>("circular");
   const [seed, setSeed] = useState("42");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -54,10 +57,10 @@ export default function GraphExplore({
       aria-labelledby="graph-exploration-title"
     >
       <h2 id="graph-exploration-title" ref={heading} tabIndex={-1}>
-        Explore graph
+        {t("Explore graph")}
       </h2>
       <details className="graph-settings" open>
-        <summary>Layout</summary>
+        <summary>{t("Layout")}</summary>
         <form
           className="inspector-section"
           onSubmit={(event) => {
@@ -66,7 +69,7 @@ export default function GraphExplore({
           }}
         >
           <label className="edit-field">
-            <span>Layout method</span>
+            <span>{t("Layout method")}</span>
             <select
               disabled={busy}
               value={method}
@@ -76,14 +79,14 @@ export default function GraphExplore({
             >
               {Object.entries(layouts).map(([id, label]) => (
                 <option value={id} key={id}>
-                  {label}
+                  {t(label)}
                 </option>
               ))}
             </select>
           </label>
           {method === "force_directed" && (
             <label className="edit-field">
-              <span>Layout seed</span>
+              <span>{t("Layout seed")}</span>
               <input
                 type="number"
                 min={0}
@@ -100,21 +103,21 @@ export default function GraphExplore({
             className="primary"
             disabled={busy || !graph.nodes.length}
           >
-            {busy ? "Applying…" : "Apply layout"}
+            {t(busy ? "Applying…" : "Apply layout")}
           </button>
           {onCancel && (
             <button type="button" onClick={onCancel}>
-              Cancel layout
+              {t("Cancel layout")}
             </button>
           )}
         </form>
       </details>
 
       <details className="graph-settings" open>
-        <summary>Filters</summary>
+        <summary>{t("Filters")}</summary>
         <div className="inspector-section">
           <label className="edit-field">
-            <span>Search nodes</span>
+            <span>{t("Search nodes")}</span>
             <input
               type="search"
               maxLength={256}
@@ -123,11 +126,11 @@ export default function GraphExplore({
                 onChange({ ...settings, query: event.currentTarget.value })
               }
             />
-            <small>Search IDs, labels and attribute values.</small>
+            <small>{t("Search IDs, labels and attribute values.")}</small>
           </label>
           {graph.settings.weighted && (
             <label className="edit-field">
-              <span>Minimum edge weight</span>
+              <span>{t("Minimum edge weight")}</span>
               <input
                 type="number"
                 step="any"
@@ -151,7 +154,7 @@ export default function GraphExplore({
                 onChange({ ...settings, scope: { kind: "component", anchor } })
               }
             >
-              Show component
+              {t("Show component")}
             </button>
             <button
               type="button"
@@ -161,27 +164,27 @@ export default function GraphExplore({
                 onChange({ ...settings, scope: { kind: "ego", anchor } })
               }
             >
-              Show ego network
+              {t("Show ego network")}
             </button>
           </div>
           {scopeNode ? (
             <p className="inspector-hint">
               {settings.scope?.kind === "ego"
-                ? "Ego network of"
+                ? t("Ego network of")
                 : graph.settings.directed
-                  ? "Weak component of"
-                  : "Component of"}{" "}
+                  ? t("Weak component of")
+                  : t("Component of")}{" "}
               {scopeNode.label || scopeNode.id}
             </p>
           ) : (
             <p className="inspector-hint">
-              Select a node on the canvas or table to set the scope.
+              {t("Select a node on the canvas or table to set the scope.")}
             </p>
           )}
           {scopeNode && settings.scope?.kind === "ego" && (
             <div className="field-pair">
               <label className="edit-field">
-                <span>Radius</span>
+                <span>{t("Radius")}</span>
                 <select
                   value={settings.radius}
                   onChange={(event) =>
@@ -198,7 +201,7 @@ export default function GraphExplore({
               </label>
               {graph.settings.directed && (
                 <label className="edit-field">
-                  <span>Direction</span>
+                  <span>{t("Direction")}</span>
                   <select
                     value={settings.direction}
                     onChange={(event) =>
@@ -209,9 +212,9 @@ export default function GraphExplore({
                       })
                     }
                   >
-                    <option value="both">Both</option>
-                    <option value="outgoing">Outgoing</option>
-                    <option value="incoming">Incoming</option>
+                    <option value="both">{t("Both")}</option>
+                    <option value="outgoing">{t("Outgoing")}</option>
+                    <option value="incoming">{t("Incoming")}</option>
                   </select>
                 </label>
               )}
@@ -233,38 +236,38 @@ export default function GraphExplore({
               })
             }
           >
-            Clear filters
+            {t("Clear filters")}
           </button>
         </div>
       </details>
 
       <details className="graph-settings" open>
-        <summary>Appearance</summary>
+        <summary>{t("Appearance")}</summary>
         <div className="inspector-section">
           <label className="edit-field">
-            <span>Node color</span>
+            <span>{t("Node color")}</span>
             <select
               value={settings.color}
               onChange={(event) =>
                 onChange({ ...settings, color: event.currentTarget.value })
               }
             >
-              <option value="">Default</option>
+              <option value="">{t("Default")}</option>
               {[...fields].sort().map((field) => (
                 <option key={field}>{field}</option>
               ))}
             </select>
           </label>
           <label className="edit-field">
-            <span>Node size</span>
+            <span>{t("Node size")}</span>
             <select
               value={settings.size}
               onChange={(event) =>
                 onChange({ ...settings, size: event.currentTarget.value })
               }
             >
-              <option value="">Fixed size</option>
-              <option value="degree">Total degree</option>
+              <option value="">{t("Fixed size")}</option>
+              <option value="degree">{t("Total degree")}</option>
               {[...numeric].sort().map((field) => (
                 <option key={field} value={`attribute:${field}`}>
                   {field}
@@ -280,7 +283,7 @@ export default function GraphExplore({
                 onChange({ ...settings, labels: event.currentTarget.checked })
               }
             />
-            Show node labels
+            {t("Show node labels")}
           </label>
           {graph.settings.weighted && (
             <label className="check-field">
@@ -294,7 +297,7 @@ export default function GraphExplore({
                   })
                 }
               />
-              Show edge weights
+              {t("Show edge weights")}
             </label>
           )}
         </div>

@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { graphMessages } from "./graphMessages";
 import type {
   GraphInput,
   PreviewGeneratorData,
@@ -211,6 +213,7 @@ export default function GraphGenerator({
   onUse,
   onClose,
 }: Props) {
+  const { t, number } = useMessages(graphMessages);
   const [family, setFamily] = useState<Family>("erdos-renyi-probability");
   const [loading, setLoading] = useState(false);
   const [issue, setIssue] = useState<string | null>(null);
@@ -257,9 +260,9 @@ export default function GraphGenerator({
       aria-labelledby="generator-title"
     >
       <div className="generator-header">
-        <h3 id="generator-title">Network generator</h3>
+        <h3 id="generator-title">{t("Network generator")}</h3>
         <button type="button" onClick={onClose}>
-          Close generator
+          {t("Close generator")}
         </button>
       </div>
       <form
@@ -268,23 +271,23 @@ export default function GraphGenerator({
         onSubmit={(event) => void submit(event)}
       >
         <label className="edit-field">
-          <span>Graph family</span>
+          <span>{t("Graph family")}</span>
           <select
             value={family}
             onChange={(event) => setFamily(event.currentTarget.value as Family)}
           >
             {Object.entries(families).map(([id, entry]) => (
               <option value={id} key={id}>
-                {entry.title}
+                {t(entry.title)}
               </option>
             ))}
           </select>
         </label>
-        <p className="generator-description">{config.description}</p>
+        <p className="generator-description">{t(config.description)}</p>
         <div className="generator-parameters" key={family}>
           {config.fields.map((field) => (
             <label className="edit-field" key={field.name}>
-              <span>{field.label}</span>
+              <span>{t(field.label)}</span>
               <input
                 type="number"
                 required
@@ -299,17 +302,19 @@ export default function GraphGenerator({
           {family === "stochastic-block" && (
             <>
               <label className="edit-field">
-                <span>Block sizes</span>
+                <span>{t("Block sizes")}</span>
                 <input
                   name="sizes"
                   defaultValue="8, 8, 8"
                   aria-describedby="block-sizes-help"
                   required
                 />
-                <small id="block-sizes-help">Separate sizes with commas.</small>
+                <small id="block-sizes-help">
+                  {t("Separate sizes with commas.")}
+                </small>
               </label>
               <label className="edit-field generator-wide">
-                <span>Probability matrix</span>
+                <span>{t("Probability matrix")}</span>
                 <textarea
                   name="probabilities"
                   rows={3}
@@ -320,14 +325,14 @@ export default function GraphGenerator({
                   required
                 />
                 <small id="block-matrix-help">
-                  Enter one comma-separated row per block.
+                  {t("Enter one comma-separated row per block.")}
                 </small>
               </label>
             </>
           )}
           {family === "custom" && (
             <label className="edit-field generator-wide">
-              <span>Graph JSON</span>
+              <span>{t("Graph JSON")}</span>
               <textarea
                 name="graph"
                 rows={8}
@@ -340,7 +345,7 @@ export default function GraphGenerator({
         </div>
         {issue && (
           <p className="graph-issue generator-error" role="alert">
-            {issue}
+            {t(issue)}
           </p>
         )}
         <div className="button-pair">
@@ -349,16 +354,16 @@ export default function GraphGenerator({
             className={preview ? undefined : "primary"}
             disabled={loading}
           >
-            {loading ? "Generating…" : "Preview graph"}
+            {t(loading ? "Generating…" : "Preview graph")}
           </button>
           {preview && (
             <button type="button" className="primary" onClick={onUse}>
-              Use this graph
+              {t("Use this graph")}
             </button>
           )}
           {fraction !== null && (
             <output className="preview-density">
-              Density {(fraction * 100).toFixed(1)}%
+              {t("Density {density}%", { density: number(fraction * 100, 1) })}
             </output>
           )}
         </div>

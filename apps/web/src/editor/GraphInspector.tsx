@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { graphMessages } from "./graphMessages";
 import { useState } from "react";
 import {
   nodePosition,
@@ -38,9 +40,10 @@ function EditField({
   maxLength,
   onCommit,
 }: FieldProps) {
+  const { t } = useMessages(graphMessages);
   return (
     <label className="edit-field">
-      <span>{label}</span>
+      <span>{t(label)}</span>
       <input
         key={value}
         type={type}
@@ -90,14 +93,15 @@ function NodeSelect(props: {
   nodes: Node[];
   onChange: (id: string) => void;
 }) {
+  const { t } = useMessages(graphMessages);
   return (
     <label className="edit-field">
-      <span>{props.label}</span>
+      <span>{t(props.label)}</span>
       <select
         value={props.value}
         onChange={(event) => props.onChange(event.currentTarget.value)}
       >
-        <option value="">Select a node</option>
+        <option value="">{t("Select a node")}</option>
         {props.nodes.map((node) => (
           <option value={node.id} key={node.id}>
             {node.label && node.label !== node.id
@@ -171,6 +175,7 @@ function EdgeFields({
   graph: Graph;
   onChange: Props["onGraphChange"];
 }) {
+  const { t } = useMessages(graphMessages);
   const { directed, weighted, weight_unit: unit } = graph.settings;
   const labels = new Map(
     graph.nodes.map((node) => [node.id, node.label || node.id]),
@@ -179,14 +184,14 @@ function EdgeFields({
     <>
       <p className="entity-id detail-id">{edge.id}</p>
       <dl className="edge-endpoints">
-        <dt>{directed ? "Source" : "Endpoint A"}</dt>
+        <dt>{t(directed ? "Source" : "Endpoint A")}</dt>
         <dd>{labels.get(edge.source)}</dd>
-        <dt>{directed ? "Target" : "Endpoint B"}</dt>
+        <dt>{t(directed ? "Target" : "Endpoint B")}</dt>
         <dd>{labels.get(edge.target)}</dd>
       </dl>
       {weighted && (
         <NumericField
-          label={unit ? `Weight (${unit})` : "Weight"}
+          label={unit ? t("Weight ({unit})", { unit }) : t("Weight")}
           value={edge.weight ?? 1}
           onCommit={(weight) =>
             onChange({
@@ -210,6 +215,7 @@ const settingLabels = {
 } as const;
 
 export default function GraphInspector(props: Props) {
+  const { t } = useMessages(graphMessages);
   const { graph, selection, connection } = props;
   const [settingsOpen, setSettingsOpen] = useState(true);
   const node =
@@ -223,16 +229,16 @@ export default function GraphInspector(props: Props) {
 
   return (
     <aside className="inspector" aria-labelledby="inspector-title">
-      <h2 id="inspector-title">Inspector</h2>
+      <h2 id="inspector-title">{t("Inspector")}</h2>
       <fieldset disabled={props.disabled} className="inspector-fields">
         {connection ? (
           <section
             aria-labelledby="connection-form-title"
             className="inspector-section"
           >
-            <h3 id="connection-form-title">Connect nodes</h3>
+            <h3 id="connection-form-title">{t("Connect nodes")}</h3>
             <NodeSelect
-              label={graph.settings.directed ? "Source" : "Endpoint A"}
+              label={t(graph.settings.directed ? "Source" : "Endpoint A")}
               value={connection.source}
               nodes={graph.nodes}
               onChange={(source) =>
@@ -240,7 +246,7 @@ export default function GraphInspector(props: Props) {
               }
             />
             <NodeSelect
-              label={graph.settings.directed ? "Target" : "Endpoint B"}
+              label={t(graph.settings.directed ? "Target" : "Endpoint B")}
               value={connection.target}
               nodes={graph.nodes}
               onChange={(target) =>
@@ -254,19 +260,19 @@ export default function GraphInspector(props: Props) {
                 disabled={!connection.source || !connection.target}
                 onClick={props.onConnect}
               >
-                Add edge
+                {t("Add edge")}
               </button>
               <button type="button" onClick={props.onCancelConnect}>
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </section>
         ) : node || edge ? (
           <section
-            aria-label={node ? "Node properties" : "Edge properties"}
+            aria-label={t(node ? "Node properties" : "Edge properties")}
             className="inspector-section"
           >
-            <h3>{node ? "Node properties" : "Edge properties"}</h3>
+            <h3>{t(node ? "Node properties" : "Edge properties")}</h3>
             {node && (
               <NodeFields
                 key={node.id}
@@ -284,14 +290,14 @@ export default function GraphInspector(props: Props) {
               />
             )}
             <button type="button" className="danger" onClick={props.onRemove}>
-              {node ? "Delete node" : "Delete edge"}
+              {t(node ? "Delete node" : "Delete edge")}
             </button>
           </section>
         ) : (
           <p className="inspector-hint">
             {props.disabled
-              ? "Editing is paused while this view is open."
-              : "Select a node or edge to edit its properties."}
+              ? t("Editing is paused while this view is open.")
+              : t("Select a node or edge to edit its properties.")}
           </p>
         )}
         <details
@@ -299,7 +305,7 @@ export default function GraphInspector(props: Props) {
           open={settingsOpen}
           onToggle={(event) => setSettingsOpen(event.currentTarget.open)}
         >
-          <summary>Graph settings</summary>
+          <summary>{t("Graph settings")}</summary>
           <div className="inspector-section">
             <EditField
               label="Graph name"
@@ -325,7 +331,7 @@ export default function GraphInspector(props: Props) {
                       })
                     }
                   />
-                  {label}
+                  {t(label)}
                 </label>
               );
             })}

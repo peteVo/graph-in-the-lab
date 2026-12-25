@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { shellMessages } from "./shellMessages";
 import {
   lazy,
   Suspense,
@@ -10,14 +12,12 @@ import {
 import CommandPalette, { type WorkbenchCommand } from "./CommandPalette";
 import GraphAlgorithms from "./GraphAlgorithms";
 import GraphAnalytics from "./GraphAnalytics";
-import BiologyPanel from "./BiologyPanel";
 
 import GraphCanvas from "./GraphCanvas";
 import GraphExplore, { type LayoutMethod } from "./GraphExplore";
 import GraphFiles from "./GraphFiles";
 import GraphGenerator from "./GraphGenerator";
 import GraphInspector, { type EdgeDraft } from "./GraphInspector";
-import GraphSimulation from "./GraphSimulation";
 import {
   simulationAppearance,
   type SimulationReplay,
@@ -74,9 +74,19 @@ const previewTitles = {
   ml: "Graph ML preview",
 };
 
+const BiologyPanel = lazy(() => import("./BiologyPanel"));
+const GraphSimulation = lazy(() => import("./GraphSimulation"));
 const GraphLearning = lazy(() => import("./GraphLearning"));
 
 export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
+  const display = useMessages(shellMessages);
+  const { t } = display;
+  function formatIssue(issue: string) {
+    const end = issue.indexOf(". ");
+    return end < 0 || t(issue) !== issue
+      ? t(issue)
+      : t(issue.slice(0, end + 1)) + " " + t(issue.slice(end + 2));
+  }
   const workspace = useGraphWorkspace();
   const { graph, active, busy } = workspace;
   const [picked, setPicked] = useState<Selection>(null);
@@ -212,8 +222,8 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     [animation, theme],
   );
   const simulationStyle = useMemo(
-    () => simulationAppearance(snapshot?.frame, theme),
-    [snapshot, theme],
+    () => simulationAppearance(snapshot?.frame, theme, display),
+    [snapshot, theme, display],
   );
   const visibleGraph = playbackOpen
     ? (snapshot?.graph ?? graph)
@@ -247,10 +257,10 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           ? 3
           : 2;
   const revision = active
-    ? `Revision ${active.revision}`
+    ? `${t("Revision")} ${active.revision}`
     : example
-      ? "Synthetic example"
-      : "Draft";
+      ? t("Synthetic example")
+      : t("Draft");
 
   useEffect(() => {
     function shortcut(event: globalThis.KeyboardEvent) {
@@ -480,67 +490,67 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   const commands: WorkbenchCommand[] = [
     {
       id: "blank",
-      label: text.newGraph,
+      label: t(text.newGraph),
       run: startBlank,
       disabled: switchingUnavailable,
     },
     {
       id: "node",
-      label: text.addNode,
+      label: t(text.addNode),
       run: () => createNode(),
       disabled: editingUnavailable,
     },
     {
       id: "connect",
-      label: text.connect,
+      label: t(text.connect),
       run: toggleConnect,
       disabled: editingUnavailable || !graph.nodes.length,
     },
     {
       id: "save",
-      label: text.saveGraph,
+      label: t(text.saveGraph),
       run: () => void workspace.save(),
       disabled: editingUnavailable || Boolean(active && !workspace.dirty),
     },
     {
       id: "table",
       disabled: opening,
-      label: text.editTable,
+      label: t(text.editTable),
       run: () => setView("table"),
     },
     {
       id: "canvas",
       disabled: opening,
-      label: text.showCanvas,
+      label: t(text.showCanvas),
       run: () => setView("canvas"),
     },
     {
       id: "ml",
-      label: text.ml,
+      label: t(text.ml),
       run: () => togglePanel("ml"),
       disabled: switchingUnavailable,
     },
     {
       id: "biology",
-      label: text.biology,
+      label: t(text.biology),
       run: () => togglePanel("biology"),
       disabled: switchingUnavailable,
     },
     {
       id: "generate",
-      label: text.generate,
+      label: t(text.generate),
       run: () => togglePanel("generator"),
       disabled: switchingUnavailable,
     },
     {
       id: "files",
-      label: text.files,
+      label: t(text.files),
       run: () => togglePanel("files"),
       disabled: switchingUnavailable,
     },
     {
       id: "explore",
-      label: text.explore,
+      label: t(text.explore),
       run: () => {
         closeTool();
         setExplore(true);
@@ -549,44 +559,44 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     },
     {
       id: "analytics",
-      label: text.analytics,
+      label: t(text.analytics),
       run: () => togglePanel("analytics"),
       disabled: switchingUnavailable,
     },
     {
       id: "algorithms",
-      label: text.algorithms,
+      label: t(text.algorithms),
       run: () => togglePanel("algorithms"),
       disabled: switchingUnavailable,
     },
     {
       id: "simulation",
-      label: text.simulation,
+      label: t(text.simulation),
       run: () => togglePanel("simulation"),
       disabled: switchingUnavailable,
     },
     {
       id: "experiments",
-      label: text.experiments,
+      label: t(text.experiments),
       run: () => togglePanel("experiments"),
       disabled: switchingUnavailable,
     },
     {
       id: "structure",
-      label: text.structure,
+      label: t(text.structure),
       run: () => togglePanel("structure"),
       disabled: switchingUnavailable,
     },
     {
       id: "project",
-      label: text.project,
+      label: t(text.project),
       run: () => togglePanel("project"),
       disabled: !project || switchingUnavailable,
     },
-    { id: "help", label: text.helpTitle, run: () => togglePanel("help") },
+    { id: "help", label: t(text.helpTitle), run: () => togglePanel("help") },
     ...examples.map((entry, index) => ({
       id: `example-${index}`,
-      label: entry.title,
+      label: t(entry.title),
       run: () => startExample(entry.graph()),
       disabled: switchingUnavailable,
     })),
@@ -595,11 +605,11 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   return (
     <main
       className="workbench"
-      aria-label="Graph workbench"
+      aria-label={t("Graph workbench")}
       onKeyDown={onKeyDown}
     >
       <a className="skip-link" href="#graph-tools">
-        Skip to graph controls
+        {t("Skip to graph controls")}
       </a>
       {paletteOpen && (
         <CommandPalette
@@ -609,19 +619,19 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
       )}
       <aside className="graph-library" aria-labelledby="graph-library-title">
         <div className="library-heading">
-          <h2 id="graph-library-title">Projects</h2>
+          <h2 id="graph-library-title">{t("Projects")}</h2>
           <button
             type="button"
             className="primary"
             onClick={startBlank}
             disabled={switchingUnavailable}
           >
-            {text.newGraph}
+            {t(text.newGraph)}
           </button>
         </div>
-        <nav aria-label="Saved graphs">
+        <nav aria-label={t("Saved graphs")}>
           {workspace.initializing ? (
-            <p className="library-hint">Loading saved graphs…</p>
+            <p className="library-hint">{t("Loading saved graphs…")}</p>
           ) : workspace.list.length ? (
             <>
               <button
@@ -632,7 +642,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 aria-expanded={libraryOpen}
                 onClick={() => setLibraryOpen(!libraryOpen)}
               >
-                Saved graphs ({workspace.list.length})
+                {t("Saved graphs")} ({workspace.list.length})
               </button>
               <ul className="graph-list" id="saved-graph-list">
                 {workspace.list.map((summary) => (
@@ -655,7 +665,9 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                       }
                     >
                       <span>{summary.name}</span>
-                      <small>Rev {summary.revision}</small>
+                      <small>
+                        {t("Rev")} {summary.revision}
+                      </small>
                     </button>
                   </li>
                 ))}
@@ -669,14 +681,14 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               aria-controls={panel === "help" ? "workbench-help" : undefined}
               onClick={() => togglePanel("help")}
             >
-              {text.firstGraph}
+              {t(text.firstGraph)}
             </button>
           )}
         </nav>
         <details className="project-transfer">
-          <summary>Import and backup</summary>
+          <summary>{t("Import and backup")}</summary>
           <label className="edit-field">
-            <span>Import project bundle</span>
+            <span>{t("Import project bundle")}</span>
             <input
               type="file"
               accept=".json,application/json"
@@ -692,15 +704,16 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             />
           </label>
           <p>
-            Backups include drafts, hidden projects, and saved results. Keep the
-            file private.
+            {t(
+              "Backups include drafts, hidden projects, and saved results. Keep the file private.",
+            )}
           </p>
           <a href={projectBackupURL} download>
-            Download library backup
+            {t("Download library backup")}
           </a>
         </details>
         <details className="library-example">
-          <summary>{text.examples}</summary>
+          <summary>{t(text.examples)}</summary>
           <ul className="example-list">
             {examples.map((entry) => (
               <li key={entry.title}>
@@ -710,9 +723,9 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                   onClick={() => startExample(entry.graph())}
                   disabled={switchingUnavailable}
                 >
-                  {entry.title}
+                  {t(entry.title)}
                 </button>
-                <p>{entry.description}</p>
+                <p>{t(entry.description)}</p>
               </li>
             ))}
           </ul>
@@ -728,24 +741,27 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             <h2 id="graph-title">{visibleGraph.name}</h2>
             <p aria-live="polite">
               {snapshot
-                ? "Simulation snapshot · Read only"
+                ? t("Simulation snapshot · Read only")
                 : preview
                   ? tool
-                    ? previewTitles[tool]
-                    : "Preview"
+                    ? t(previewTitles[tool])
+                    : t("Preview")
                   : opening
-                    ? "Opening graph…"
+                    ? t("Opening graph…")
                     : revision}
-              {!snapshot && !preview && workspace.dirty && " · Unsaved edits"}
+              {!snapshot &&
+                !preview &&
+                workspace.dirty &&
+                t(" · Unsaved edits")}
               {!snapshot &&
                 !preview &&
                 workspace.dirty &&
                 workspace.autosave.stored &&
-                " · Draft autosaved"}
+                t(" · Draft autosaved")}
               {!snapshot &&
                 !preview &&
                 workspace.recovered &&
-                " · Recovered draft"}
+                t(" · Recovered draft")}
             </p>
           </div>
           <button
@@ -761,20 +777,24 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               Boolean(active && !workspace.dirty)
             }
           >
-            {busy === "saving" ? "Saving…" : "Save graph"}
+            {busy === "saving" ? t("Saving…") : t("Save graph")}
           </button>
         </div>
 
         <div className="view-toolbar" id="graph-tools" tabIndex={-1}>
           <div className="view-tools">
-            <div className="view-options" role="group" aria-label="Graph view">
+            <div
+              className="view-options"
+              role="group"
+              aria-label={t("Graph view")}
+            >
               <button
                 type="button"
                 disabled={opening}
                 aria-pressed={view === "canvas"}
                 onClick={() => setView("canvas")}
               >
-                Canvas
+                {t("Canvas")}
               </button>
               <button
                 type="button"
@@ -782,10 +802,14 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 aria-pressed={view === "table"}
                 onClick={() => setView("table")}
               >
-                Data table
+                {t("Data table")}
               </button>
             </div>
-            <div className="view-options" role="group" aria-label="Graph tools">
+            <div
+              className="view-options"
+              role="group"
+              aria-label={t("Graph tools")}
+            >
               <button
                 type="button"
                 ref={generatorButton}
@@ -796,7 +820,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 onClick={() => togglePanel("generator")}
                 disabled={Boolean(busy) || layoutBusy}
               >
-                Generate
+                {t("Generate")}
               </button>
               <button
                 type="button"
@@ -806,7 +830,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 onClick={() => togglePanel("files")}
                 disabled={Boolean(busy) || layoutBusy}
               >
-                Graph files
+                {t("Graph files")}
               </button>
               <button
                 type="button"
@@ -821,7 +845,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 }
                 onClick={() => setExplore(!explore)}
               >
-                Explore
+                {t("Explore")}
               </button>
               <button
                 type="button"
@@ -833,7 +857,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 disabled={switchingUnavailable}
                 onClick={() => togglePanel("analytics")}
               >
-                Analytics
+                {t("Analytics")}
               </button>
               <button
                 type="button"
@@ -843,7 +867,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 disabled={switchingUnavailable}
                 onClick={() => togglePanel("algorithms")}
               >
-                Algorithms
+                {t("Algorithms")}
               </button>
               <button
                 type="button"
@@ -855,7 +879,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 disabled={switchingUnavailable}
                 onClick={() => togglePanel("structure")}
               >
-                Structure
+                {t("Structure")}
               </button>
               <button
                 type="button"
@@ -867,7 +891,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 disabled={switchingUnavailable}
                 onClick={() => togglePanel("simulation")}
               >
-                Simulate
+                {t("Simulate")}
               </button>
               <button
                 type="button"
@@ -877,7 +901,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 disabled={switchingUnavailable}
                 onClick={() => togglePanel("experiments")}
               >
-                Experiments
+                {t("Experiments")}
               </button>
               <button
                 type="button"
@@ -889,7 +913,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 disabled={switchingUnavailable}
                 onClick={() => togglePanel("biology")}
               >
-                Biology
+                {t("Biology")}
               </button>
               <button
                 type="button"
@@ -899,7 +923,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 disabled={switchingUnavailable}
                 onClick={() => togglePanel("ml")}
               >
-                Graph ML
+                {t("Graph ML")}
               </button>
               <button
                 type="button"
@@ -911,7 +935,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 disabled={!project || switchingUnavailable}
                 onClick={() => togglePanel("project")}
               >
-                Project
+                {t("Project")}
               </button>
               <button
                 type="button"
@@ -920,7 +944,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 aria-controls={panel === "help" ? "workbench-help" : undefined}
                 onClick={() => togglePanel("help")}
               >
-                {text.help}
+                {t(text.help)}
               </button>
               <button
                 type="button"
@@ -928,17 +952,21 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 aria-keyshortcuts="Control+K Meta+K"
                 onClick={() => setPaletteOpen(true)}
               >
-                {text.commands}
+                {t(text.commands)}
               </button>
             </div>
           </div>
-          <div className="edit-tools" role="group" aria-label="Graph editing">
+          <div
+            className="edit-tools"
+            role="group"
+            aria-label={t("Graph editing")}
+          >
             <button
               type="button"
               onClick={() => createNode()}
               disabled={editingUnavailable}
             >
-              {text.addNode}
+              {t(text.addNode)}
             </button>
             <button
               type="button"
@@ -946,27 +974,29 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               disabled={editingUnavailable || !graph.nodes.length}
               onClick={toggleConnect}
             >
-              {text.connect}
+              {t(text.connect)}
             </button>
             <button
               type="button"
               onClick={() => workspace.travel("undo")}
               disabled={editingUnavailable || !workspace.canUndo}
             >
-              Undo
+              {t("Undo")}
             </button>
             <button
               type="button"
               onClick={() => workspace.travel("redo")}
               disabled={editingUnavailable || !workspace.canRedo}
             >
-              Redo
+              {t("Redo")}
             </button>
           </div>
         </div>
 
         {tool === "ml" && (
-          <Suspense fallback={<p role="status">Loading graph learning…</p>}>
+          <Suspense
+            fallback={<p role="status">{t("Loading graph learning…")}</p>}
+          >
             <GraphLearning
               theme={theme}
               onPreview={showPreview}
@@ -976,12 +1006,16 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           </Suspense>
         )}
         {tool === "biology" && (
-          <BiologyPanel
-            graph={graph}
-            onPreview={showPreview}
-            onUse={usePreview}
-            onClose={() => closeTool(true)}
-          />
+          <Suspense
+            fallback={<p role="status">{t("Loading biology tools…")}</p>}
+          >
+            <BiologyPanel
+              graph={graph}
+              onPreview={showPreview}
+              onUse={usePreview}
+              onClose={() => closeTool(true)}
+            />
+          </Suspense>
         )}
         {tool === "generator" && (
           <GraphGenerator
@@ -1022,22 +1056,28 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           />
         )}
         {simulationOpen && (
-          <GraphSimulation
-            key={panel}
-            experiments={experiments}
-            theme={theme}
-            graph={graph}
-            project={workspace.dirty ? null : active}
-            details={playbackDetails}
-            onReplay={setReplay}
-            close={() => {
-              setPanel(null);
-              (experiments
-                ? experimentsButton
-                : simulationButton
-              ).current?.focus();
-            }}
-          />
+          <Suspense
+            fallback={
+              <p role="status">{t("Loading simulations and experiments…")}</p>
+            }
+          >
+            <GraphSimulation
+              key={panel}
+              experiments={experiments}
+              theme={theme}
+              graph={graph}
+              project={workspace.dirty ? null : active}
+              details={playbackDetails}
+              onReplay={setReplay}
+              close={() => {
+                setPanel(null);
+                (experiments
+                  ? experimentsButton
+                  : simulationButton
+                ).current?.focus();
+              }}
+            />
+          </Suspense>
         )}
         {panel === "structure" && (
           <GraphStructure
@@ -1104,27 +1144,27 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         )}
         {workspace.issue && (
           <p className="graph-issue" role="alert">
-            {workspace.issue}
+            {formatIssue(workspace.issue)}
           </p>
         )}
         {workspace.recoveryIssue && (
           <p className="graph-issue" role="alert">
-            {workspace.recoveryIssue}
+            {formatIssue(workspace.recoveryIssue)}
           </p>
         )}
         {workspace.autosave.issue && (
           <div className="graph-issue" role="alert">
-            Draft autosave failed. {workspace.autosave.issue}{" "}
+            {t("Draft autosave failed.")} {t(workspace.autosave.issue)}{" "}
             <button type="button" onClick={workspace.autosave.retry}>
-              Retry autosave
+              {t("Retry autosave")}
             </button>
           </div>
         )}
         {connection && (
           <p className="connect-guidance">
             {connection.source
-              ? "Select the second node or use the Inspector."
-              : "Select the first node or use the Inspector."}
+              ? t("Select the second node or use the Inspector.")
+              : t("Select the first node or use the Inspector.")}
           </p>
         )}
 
@@ -1154,7 +1194,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                     !playbackOpen &&
                     graph.nodes.length > 0 &&
                     !visibleGraph.nodes.length
-                      ? "No nodes match these filters"
+                      ? t("No nodes match these filters")
                       : undefined
                   }
                   connecting={Boolean(connection)}
@@ -1189,25 +1229,31 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             <footer className="graph-status">
               <span>
                 {visibleGraph.nodes.length}{" "}
-                {visibleGraph.nodes.length === 1 ? "node" : "nodes"}
+                {visibleGraph.nodes.length === 1 ? t("node") : t("nodes")}
               </span>
               <span>
                 {visibleGraph.edges.length}{" "}
-                {visibleGraph.edges.length === 1 ? "edge" : "edges"}
+                {visibleGraph.edges.length === 1 ? t("edge") : t("edges")}
               </span>
               <span>
-                {visibleGraph.settings.directed ? "Directed" : "Undirected"}
+                {visibleGraph.settings.directed
+                  ? t("Directed")
+                  : t("Undirected")}
               </span>
               <span>
-                {visibleGraph.settings.weighted ? "Weighted" : "Unweighted"}
+                {visibleGraph.settings.weighted
+                  ? t("Weighted")
+                  : t("Unweighted")}
               </span>
               {!tool &&
                 !playbackOpen &&
                 (filtered.nodes.length !== graph.nodes.length ||
                   filtered.edges.length !== graph.edges.length) && (
                   <span>
-                    Filtered from {graph.nodes.length} nodes and{" "}
-                    {graph.edges.length} edges
+                    {t("Filtered from {nodes} nodes and {edges} edges", {
+                      nodes: graph.nodes.length,
+                      edges: graph.edges.length,
+                    })}
                   </span>
                 )}
             </footer>
@@ -1219,12 +1265,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         <aside className="inspector" aria-labelledby="playback-details-title">
           <h2 id="playback-details-title">
             {animationOpen
-              ? "Trace details"
+              ? t("Trace details")
               : snapshot
-                ? "Frame details"
+                ? t("Frame details")
                 : experiments
-                  ? "Saved experiments"
-                  : "Simulation library"}
+                  ? t("Saved experiments")
+                  : t("Simulation library")}
           </h2>
           <div ref={setPlaybackDetails} />
         </aside>

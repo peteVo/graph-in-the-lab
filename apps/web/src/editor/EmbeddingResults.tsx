@@ -4,15 +4,18 @@ import { download } from "./api";
 import { graphPalette } from "./graphPalette";
 import type { ModelPanelProps } from "./useModelPreview";
 import type { CanvasTheme } from "./useWorkbenchTheme";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 
 const methods = { spectral: "Spectral", walk: "Walk contexts" };
 type Method = keyof typeof methods;
 
 export function EmbeddingFields() {
+  const { t } = useMessages(scienceMessages);
   return (
     <>
       <label className="edit-field">
-        Dimensions
+        {t("Dimensions")}
         <input
           required
           type="number"
@@ -23,7 +26,7 @@ export function EmbeddingFields() {
         />
       </label>
       <label className="edit-field">
-        Clusters
+        {t("Clusters")}
         <input
           required
           type="number"
@@ -34,7 +37,7 @@ export function EmbeddingFields() {
         />
       </label>
       <label className="edit-field">
-        Return p
+        {t("Return p")}
         <input
           required
           type="number"
@@ -46,7 +49,7 @@ export function EmbeddingFields() {
         />
       </label>
       <label className="edit-field">
-        Explore q
+        {t("Explore q")}
         <input
           required
           type="number"
@@ -70,6 +73,7 @@ function Projection({
   title: string;
   theme: CanvasTheme;
 }) {
+  const { t, number } = useMessages(scienceMessages);
   const { positions, nodes } = result.graph;
   const points = Object.values(positions);
   const x = points.map((point) => point.x);
@@ -88,20 +92,22 @@ function Projection({
       <figcaption>
         <strong>{title}</strong> ·{" "}
         {result.retained === null
-          ? "Flat projection"
-          : (100 * result.retained).toFixed(1) + "% of variance shown"}
+          ? t("Flat projection")
+          : number(100 * result.retained, 1) + t("% of variance shown")}
       </figcaption>
       <svg
         viewBox="0 0 360 184"
         role="img"
-        aria-label={title + " by cluster on principal components 1 and 2"}
+        aria-label={t("{title} by cluster on principal components 1 and 2", {
+          title,
+        })}
       >
         <path d="M25 10 V161 H342" stroke="var(--control-line)" fill="none" />
         <text x="1" y="12">
-          PC2
+          {t("PC2")}
         </text>
         <text x="322" y="178">
-          PC1
+          {t("PC1")}
         </text>
         {nodes.map((node) => {
           const point = positions[node.id];
@@ -117,7 +123,7 @@ function Projection({
               strokeWidth="0.6"
             >
               <title>
-                {node.id} · Cluster {group}
+                {node.id} · {t("Cluster")} {group}
               </title>
             </circle>
           );
@@ -127,11 +133,13 @@ function Projection({
         {result.groups.map((group, i) => (
           <span key={i}>
             <i style={{ backgroundColor: palette[i] }} />
-            Group {i + 1} ({group.length})
+            {t("Group")} {i + 1} ({group.length})
           </span>
         ))}
       </div>
-      <p>Inertia {result.inertia.toPrecision(4)}</p>
+      <p>
+        {t("Inertia")} {number(result.inertia, 4, "significant")}
+      </p>
     </figure>
   );
 }
@@ -164,15 +172,17 @@ export default function EmbeddingResults({
   onPreview,
   theme,
 }: ModelPanelProps & { report: EmbeddingReport; theme: CanvasTheme }) {
+  const { t, number } = useMessages(scienceMessages);
   const [method, setMethod] = useState<Method>("spectral");
   const { graph } = report[method];
   return (
     <>
       <p role="status">
-        {graph.nodes.length} nodes · {graph.edges.length} edges ·{" "}
-        {report.isolates} isolated · Adjusted Rand{" "}
-        {report.adjusted_rand.toFixed(3)} · Normalized mutual information{" "}
-        {report.normalized_mutual_information.toFixed(3)}
+        {number(graph.nodes.length)} {t("Nodes").toLowerCase()} ·{" "}
+        {number(graph.edges.length)} {t("Edges").toLowerCase()} ·{" "}
+        {number(report.isolates)} {t("isolated")} · {t("Adjusted Rand")}{" "}
+        {number(report.adjusted_rand, 3)} · {t("Normalized mutual information")}{" "}
+        {number(report.normalized_mutual_information, 3)}
       </p>
       <div className="embedding-plots">
         <Projection
@@ -183,12 +193,20 @@ export default function EmbeddingResults({
         <Projection title={methods.walk} result={report.walk} theme={theme} />
       </div>
       <p>
-        K-means uses all {report.request.dimensions} dimensions. Each plot has
+        {t(
+          "K-means uses all {count} dimensions. Each plot has its own axes and group numbers. Both scores measure agreement between partitions. A score of 1 means perfect agreement. Inertia depends on scale and cannot rank these methods.",
+          { count: report.request.dimensions },
+        )}
+        {/* K-means uses all {report.request.dimensions} dimensions. Each plot has
         its own axes and group numbers. Both scores measure agreement between
         partitions. A score of 1 means perfect agreement. Inertia depends on
-        scale and cannot rank these methods.
+          scale and cannot rank these methods. */}
       </p>
-      <div className="button-pair" role="group" aria-label="Preview and export">
+      <div
+        className="button-pair"
+        role="group"
+        aria-label={t("Preview and export")}
+      >
         {(["spectral", "walk"] as const).map((key) => (
           <button
             type="button"
@@ -204,15 +222,19 @@ export default function EmbeddingResults({
         ))}
       </div>
       <details className="run-details">
-        <summary>Inspect {methods[method].toLowerCase()} coordinates</summary>
+        <summary>
+          {t("Inspect {method} coordinates", {
+            method: t(methods[method]).toLowerCase(),
+          })}
+        </summary>
         <div className="structure-scroll">
-          <table aria-label="Projected coordinates">
+          <table aria-label={t("Projected coordinates")}>
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Group</th>
-                <th>PC1</th>
-                <th>PC2</th>
+                <th>{t("ID")}</th>
+                <th>{t("Group")}</th>
+                <th>{t("PC1")}</th>
+                <th>{t("PC2")}</th>
               </tr>
             </thead>
             <tbody>
@@ -229,13 +251,14 @@ export default function EmbeddingResults({
         </div>
       </details>
       <p className="inspector-hint">
-        {graph.attributes.credit} · {graph.attributes.license}. The CSV contains
-        the selected vectors. JSON includes both graphs with source labels,
-        settings and hashes.
+        {graph.attributes.credit} · {graph.attributes.license}.{" "}
+        {t(
+          "The CSV contains the selected vectors. JSON includes both graphs with source labels, settings and hashes.",
+        )}
       </p>
       <div className="button-pair">
         <button type="button" onClick={() => exportVectors(report, method)}>
-          Download vectors CSV
+          {t("Download vectors CSV")}
         </button>
         <button
           type="button"
@@ -247,10 +270,12 @@ export default function EmbeddingResults({
             )
           }
         >
-          Download comparison JSON
+          {t("Download comparison JSON")}
         </button>
         <button type="button" onClick={onUse}>
-          Use {methods[method].toLowerCase()} graph
+          {t("Use {method} graph", {
+            method: t(methods[method]).toLowerCase(),
+          })}
         </button>
       </div>
     </>

@@ -4,6 +4,8 @@ import FoodWebs from "./FoodWebs";
 import PathwayBalance from "./PathwayBalance";
 import BooleanCircuits from "./BooleanCircuits";
 import type { Graph } from "./graph";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 
 const titles = {
   sources: "Biology sources",
@@ -23,15 +25,26 @@ export default function BiologyPanel({
   onUse: () => void;
   onClose: () => void;
 }) {
+  const { t } = useMessages(scienceMessages);
+  const localizedTitles = {
+    sources: t(titles.sources),
+    circuits: t(titles.circuits),
+    balance: t(titles.balance),
+    ecology: t(titles.ecology),
+  };
   const [mode, setMode] = useState<keyof typeof titles>("sources");
   return (
     <section
       id="biology-sources"
       className="generator-panel biology-sources"
-      aria-label={titles[mode]}
+      aria-label={localizedTitles[mode]}
     >
       <header className="project-header">
-        <div className="view-tools" role="group" aria-label="Biology tools">
+        <div
+          className="view-tools"
+          role="group"
+          aria-label={t("Biology tools")}
+        >
           {(Object.keys(titles) as (keyof typeof titles)[]).map((key) => (
             <button
               type="button"
@@ -44,12 +57,12 @@ export default function BiologyPanel({
                 }
               }}
             >
-              {titles[key]}
+              {localizedTitles[key]}
             </button>
           ))}
         </div>
         <button type="button" onClick={onClose}>
-          Close biology
+          {t("Close biology")}
         </button>
       </header>
       {mode === "sources" && (

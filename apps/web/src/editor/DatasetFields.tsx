@@ -1,4 +1,6 @@
 import type { DatasetRequest, Baseline } from "@graph-in-the-lab/contracts";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 const sources = {
   clustered: "Clustered blocks",
   cross_group: "Cross-group blocks",
@@ -25,10 +27,11 @@ export default function DatasetFields({
   source: DatasetForm;
   onChange: (source: DatasetForm) => void;
 }) {
+  const { t } = useMessages(scienceMessages);
   return (
     <>
       <label className="edit-field">
-        Dataset
+        {t("Dataset")}
         <select
           value={source.dataset}
           onChange={(event) =>
@@ -40,13 +43,13 @@ export default function DatasetFields({
         >
           {Object.entries(sources).map(([id, name]) => (
             <option key={id} value={id}>
-              {name}
+              {t(name)}
             </option>
           ))}
         </select>
       </label>
       <label className="edit-field">
-        Split protocol
+        {t("Split protocol")}
         <select
           value={source.protocol}
           onChange={(event) =>
@@ -56,12 +59,12 @@ export default function DatasetFields({
             })
           }
         >
-          <option value="inductive">Inductive</option>
-          <option value="transductive">Transductive</option>
+          <option value="inductive">{t("Inductive")}</option>
+          <option value="transductive">{t("Transductive")}</option>
         </select>
       </label>
       <label className="edit-field">
-        Split seed
+        {t("Split seed")}
         <input
           name="seed"
           type="number"

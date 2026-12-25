@@ -2,12 +2,15 @@ import { useState } from "react";
 import type { TrainingReport } from "@graph-in-the-lab/contracts";
 import { download } from "./api";
 import { names } from "./DatasetFields";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 
 export function LossCurve({
   report,
 }: {
   report: Pick<TrainingReport, "history" | "best_epoch">;
 }) {
+  const { t, number } = useMessages(scienceMessages);
   const { history, best_epoch } = report;
   const limit = Math.max(
     0.001,
@@ -21,21 +24,19 @@ export function LossCurve({
   const selected = history[best_epoch - 1];
   return (
     <div className="loss-curve">
-      <strong>Cross-entropy by epoch</strong>
+      <strong>{t("Cross-entropy by epoch")}</strong>
       <svg
         viewBox="0 0 380 178"
         role="img"
-        aria-label={
-          "Training and validation loss. Lowest validation loss " +
-          selected.validation.toFixed(4) +
-          " at epoch " +
-          best_epoch
-        }
+        aria-label={t(
+          "Training and validation loss. Lowest validation loss {loss} at epoch {epoch}",
+          { loss: number(selected.validation, 4), epoch: best_epoch },
+        )}
       >
         {[0, 0.5, 1].map((f) => (
           <g key={f}>
             <text x="35" y={y(f * limit) + 4} textAnchor="end">
-              {(f * limit).toFixed(2)}
+              {number(f * limit, 2)}
             </text>
             <line
               x1="42"
@@ -85,10 +86,10 @@ export function LossCurve({
           {history.length}
         </text>
       </svg>
-      <strong>Checkpoint at epoch {best_epoch}</strong>
+      <strong>{t("Checkpoint at epoch {epoch}", { epoch: best_epoch })}</strong>
       <p>
-        Training {selected.train.toFixed(4)} (solid) · Validation{" "}
-        {selected.validation.toFixed(4)} (dashed)
+        {t("Training")} {number(selected.train, 4)} {t("(solid)")} ·{" "}
+        {t("Validation")} {number(selected.validation, 4)} {t("(dashed)")}
       </p>
     </div>
   );
@@ -99,16 +100,17 @@ export function LossHistory({
 }: {
   report: Pick<TrainingReport, "history" | "best_epoch">;
 }) {
+  const { t, number } = useMessages(scienceMessages);
   return (
     <details className="run-details">
-      <summary>Inspect loss history</summary>
+      <summary>{t("Inspect loss history")}</summary>
       <div className="structure-scroll">
-        <table aria-label="Loss history">
+        <table aria-label={t("Loss history")}>
           <thead>
             <tr>
-              <th>Epoch</th>
-              <th>Train</th>
-              <th>Validation</th>
+              <th>{t("Epoch")}</th>
+              <th>{t("Train")}</th>
+              <th>{t("Validation")}</th>
             </tr>
           </thead>
           <tbody>
@@ -116,10 +118,10 @@ export function LossHistory({
               <tr key={r.epoch}>
                 <th scope="row">
                   {r.epoch}
-                  {r.epoch === report.best_epoch ? " (selected)" : ""}
+                  {r.epoch === report.best_epoch ? ` (${t("selected")})` : ""}
                 </th>
-                <td>{r.train.toFixed(6)}</td>
-                <td>{r.validation.toFixed(6)}</td>
+                <td>{number(r.train, 6)}</td>
+                <td>{number(r.validation, 6)}</td>
               </tr>
             ))}
           </tbody>
@@ -136,6 +138,7 @@ export default function TrainingResults({
   report: TrainingReport;
   onUse: () => void;
 }) {
+  const { t, number } = useMessages(scienceMessages);
   const [part, setPart] = useState<"validation" | "test">("validation");
   const { request, graph, classes } = report;
   const label = request.model === "gcn" ? "GCN" : "GraphSAGE";
@@ -150,10 +153,20 @@ export default function TrainingResults({
   return (
     <>
       <p role="status">
-        <strong>{label} completed</strong> · {graph.name} ·{" "}
-        {request.source.protocol} · {request.device.toUpperCase()} · Split seed{" "}
-        {request.source.seed} · Weight seed {request.seed} · {request.hidden}{" "}
-        hidden channels · Rate {request.learning_rate} · {request.epochs} epochs
+        <strong>
+          {label} {t("completed")}
+        </strong>{" "}
+        · {graph.name} ·{" "}
+        {t(
+          request.source.protocol === "inductive"
+            ? "Inductive"
+            : "Transductive",
+        )}{" "}
+        · {request.device.toUpperCase()} · {t("Split seed")}{" "}
+        {number(request.source.seed)} · {t("Weight seed")}{" "}
+        {number(request.seed)} · {number(request.hidden)} {t("hidden channels")}{" "}
+        · {t("Rate")} {number(request.learning_rate)} · {number(request.epochs)}{" "}
+        {t("Epochs").toLowerCase()}
       </p>
       <div className="training-summary">
         <LossCurve report={report} />
@@ -161,35 +174,40 @@ export default function TrainingResults({
           <div
             className="button-pair"
             role="group"
-            aria-label="Classifier evaluation"
+            aria-label={t("Classifier evaluation")}
           >
             <button
               type="button"
               aria-pressed={part === "validation"}
               onClick={() => setPart("validation")}
             >
-              Validation scores
+              {t("Validation scores")}
             </button>
             <button
               type="button"
               aria-pressed={part === "test"}
               onClick={() => setPart("test")}
             >
-              Show test scores
+              {t("Show test scores")}
             </button>
           </div>
           <p>
-            Use validation to compare. Reserve test scores for the final model.
-            Results describe one split and initialization.
+            {t(
+              "Use validation to compare. Reserve test scores for the final model. Results describe one split and initialization.",
+            )}
           </p>
           <div className="structure-scroll">
-            <table aria-label={part + " model comparison"}>
+            <table
+              aria-label={t("{part} model comparison", {
+                part: t(part === "validation" ? "Validation" : "Test"),
+              })}
+            >
               <thead>
                 <tr>
-                  <th>Model</th>
-                  <th>Nodes</th>
-                  <th>Accuracy</th>
-                  <th>Macro F1</th>
+                  <th>{t("Model")}</th>
+                  <th>{t("Nodes")}</th>
+                  <th>{t("Accuracy")}</th>
+                  <th>{t("Macro F1")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -207,14 +225,23 @@ export default function TrainingResults({
         </div>
       </div>
       <div className="structure-scroll">
-        <table aria-label={part + " confusion matrix"}>
+        <table
+          aria-label={t("{part} confusion matrix", {
+            part: t(part === "validation" ? "Validation" : "Test"),
+          })}
+        >
           <caption>
-            {label} confusion matrix · {part} · rows are actual classes, columns
-            are predictions
+            {t(
+              "{model} confusion matrix · {part} · rows are actual classes, columns are predictions",
+              {
+                model: label,
+                part: t(part === "validation" ? "Validation" : "Test"),
+              },
+            )}
           </caption>
           <thead>
             <tr>
-              <th>Actual</th>
+              <th>{t("Actual")}</th>
               {classes.map((c) => (
                 <th key={c}>{c}</th>
               ))}
@@ -235,18 +262,24 @@ export default function TrainingResults({
         </table>
       </div>
       <details className="run-details">
-        <summary>Inspect {part} predictions</summary>
+        <summary>
+          {t("Inspect {part} predictions", {
+            part: t(part === "validation" ? "Validation" : "Test"),
+          })}
+        </summary>
         <p>
-          Confidence is the largest softmax score. It may be poorly calibrated.
+          {t(
+            "Confidence is the largest softmax score. It may be poorly calibrated.",
+          )}
         </p>
         <div className="structure-scroll">
-          <table aria-label="Classifier predictions">
+          <table aria-label={t("Classifier predictions")}>
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Actual</th>
-                <th>Prediction</th>
-                <th>Confidence</th>
+                <th>{t("Actual")}</th>
+                <th>{t("Prediction")}</th>
+                <th>{t("Confidence")}</th>
               </tr>
             </thead>
             <tbody>
@@ -256,9 +289,9 @@ export default function TrainingResults({
                   <td>{a.target}</td>
                   <td>
                     {a.prediction}
-                    {a.prediction !== a.target ? " (miss)" : ""}
+                    {a.prediction !== a.target ? " (" + t("miss") + ")" : ""}
                   </td>
-                  <td>{(100 * Number(a.confidence)).toFixed(1)}%</td>
+                  <td>{number(100 * Number(a.confidence), 1)}%</td>
                 </tr>
               ))}
             </tbody>
@@ -267,10 +300,10 @@ export default function TrainingResults({
       </details>
       <LossHistory report={report} />
       <p className="inspector-hint">
-        {graph.attributes.credit} · {graph.attributes.license}. The lowest
-        validation loss selects the checkpoint. JSON includes its numeric
-        weights and both holdouts. The graph includes both sets of predictions
-        and original labels.
+        {graph.attributes.credit} · {graph.attributes.license}.{" "}
+        {t(
+          "The lowest validation loss selects the checkpoint. JSON includes its numeric weights and both holdouts. The graph includes both sets of predictions and original labels.",
+        )}
       </p>
       <div className="button-pair">
         <button
@@ -283,10 +316,10 @@ export default function TrainingResults({
             )
           }
         >
-          Download checkpoint and scores
+          {t("Download checkpoint and scores")}
         </button>
         <button type="button" onClick={onUse}>
-          Use prediction graph
+          {t("Use prediction graph")}
         </button>
       </div>
     </>

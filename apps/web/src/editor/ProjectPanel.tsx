@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { graphMessages } from "./graphMessages";
 import type {
   ProjectDetails,
   SavedViewOutput,
@@ -36,6 +38,7 @@ export default function ProjectPanel({
   onSaveCopy,
   onClose,
 }: Props) {
+  const { t } = useMessages(graphMessages);
   const [views, setViews] = useState<SavedViewOutput[] | null>(null);
   const [viewName, setViewName] = useState("");
   const [viewSelection, setViewSelection] = useState("");
@@ -51,7 +54,8 @@ export default function ProjectPanel({
     void getProjectViews(id, request.signal)
       .then(setViews)
       .catch((error: unknown) => {
-        if (!request.signal.aborted) setIssue(String(error));
+        if (!request.signal.aborted)
+          setIssue(error instanceof Error ? error.message : String(error));
       });
     return () => request.abort();
   }, [id]);
@@ -75,7 +79,7 @@ export default function ProjectPanel({
     const name = viewName.trim();
     if (
       views?.some((entry) => entry.name === name) &&
-      !window.confirm(`Replace saved view “${name}”?`)
+      !window.confirm(t("Replace saved view “{name}”?", { name }))
     )
       return;
     void run(async () => {
@@ -99,9 +103,9 @@ export default function ProjectPanel({
       aria-labelledby="project-panel-title"
     >
       <header className="project-header">
-        <h3 id="project-panel-title">Project settings</h3>
+        <h3 id="project-panel-title">{t("Project settings")}</h3>
         <button type="button" onClick={onClose}>
-          Close project settings
+          {t("Close project settings")}
         </button>
       </header>
       <div className="project-columns">
@@ -118,7 +122,7 @@ export default function ProjectPanel({
           }}
         >
           <label className="edit-field">
-            <span>Project description</span>
+            <span>{t("Project description")}</span>
             <textarea
               rows={3}
               maxLength={4000}
@@ -137,7 +141,7 @@ export default function ProjectPanel({
                 description === project.description
               }
             >
-              Save description
+              {t("Save description")}
             </button>
             <button
               type="button"
@@ -153,14 +157,14 @@ export default function ProjectPanel({
                 })
               }
             >
-              Export saved project
+              {t("Export saved project")}
             </button>
             <button
               type="button"
               disabled={disabled || dirty || working}
               onClick={onHide}
             >
-              Hide project
+              {t("Hide project")}
             </button>
             {dirty && (
               <button
@@ -168,7 +172,7 @@ export default function ProjectPanel({
                 disabled={disabled || working}
                 onClick={onSaveCopy}
               >
-                Save as new graph
+                {t("Save as new graph")}
               </button>
             )}
           </div>
@@ -181,14 +185,14 @@ export default function ProjectPanel({
           }}
         >
           <label className="edit-field">
-            <span>Saved views</span>
+            <span>{t("Saved views")}</span>
             <select
               value={selected?.name ?? ""}
               onChange={(event) => setViewSelection(event.currentTarget.value)}
               disabled={disabled || !views?.length || working}
             >
               <option value="">
-                {views?.length ? "Choose a view" : "No saved views"}
+                {t(views?.length ? "Choose a view" : "No saved views")}
               </option>
               {views?.map(({ name }) => (
                 <option key={name}>{name}</option>
@@ -201,7 +205,7 @@ export default function ProjectPanel({
               disabled={!selected || disabled || working}
               onClick={() => selected && onView(selected.state)}
             >
-              Apply view
+              {t("Apply view")}
             </button>
             <button
               type="button"
@@ -209,7 +213,9 @@ export default function ProjectPanel({
               onClick={() => {
                 if (
                   !selected ||
-                  !window.confirm(`Delete saved view “${selected.name}”?`)
+                  !window.confirm(
+                    t("Delete saved view “{name}”?", { name: selected.name }),
+                  )
                 )
                   return;
                 void run(async () => {
@@ -224,11 +230,11 @@ export default function ProjectPanel({
                 });
               }}
             >
-              Delete view
+              {t("Delete view")}
             </button>
           </div>
           <label className="edit-field">
-            <span>View name</span>
+            <span>{t("View name")}</span>
             <input
               maxLength={80}
               required
@@ -242,19 +248,19 @@ export default function ProjectPanel({
               type="submit"
               disabled={disabled || !views || working || !viewName.trim()}
             >
-              Save current view
+              {t("Save current view")}
             </button>
           </div>
         </form>
       </div>
       {issue && (
         <p className="graph-issue" role="alert">
-          {issue}
+          {t(issue)}
         </p>
       )}
       {notice && (
         <p className="project-notice" aria-live="polite">
-          {notice}
+          {t(notice)}
         </p>
       )}
     </section>

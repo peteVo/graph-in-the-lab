@@ -6,6 +6,8 @@ import type {
 } from "@graph-in-the-lab/contracts";
 import { compareRemovals, comparePopulations, download } from "./api";
 import { useModelPreview, type ModelPanelProps } from "./useModelPreview";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 
 const species: RemovalQuery["removed"] = [
   "Reed",
@@ -23,6 +25,7 @@ function Actions({
   report: FoodWebReport | PredatorReport;
   onUse: () => void;
 }) {
+  const { t } = useMessages(scienceMessages);
   return (
     <div className="button-pair">
       <button
@@ -35,16 +38,17 @@ function Actions({
           )
         }
       >
-        Download ecology report
+        {t("Download ecology report")}
       </button>
       <button type="button" onClick={onUse}>
-        Use ecology graph
+        {t("Use ecology graph")}
       </button>
     </div>
   );
 }
 
 function Cascade({ onPreview, onUse }: ModelPanelProps) {
+  const { t, number } = useMessages(scienceMessages);
   const { pending, issue, clear, report, run } = useModelPreview(
     compareRemovals,
     onPreview,
@@ -52,9 +56,9 @@ function Cascade({ onPreview, onUse }: ModelPanelProps) {
   return (
     <>
       <p>
-        Reed feeds Snail, Moss feeds Mite, and Snail feeds Darter. Skimmer eats
-        either grazer. Each round, all consumers that lost their last food
-        source disappear together. Producers need no prey.
+        {t(
+          "Reed feeds Snail, Moss feeds Mite, and Snail feeds Darter. Skimmer eats either grazer. Each round, all consumers that lost their last food source disappear together. Producers need no prey.",
+        )}
       </p>
       <form
         onChange={clear}
@@ -65,7 +69,7 @@ function Cascade({ onPreview, onUse }: ModelPanelProps) {
         }}
       >
         <fieldset className="ecology-selection">
-          <legend>Remove in round 0</legend>
+          <legend>{t("Remove in round 0")}</legend>
           <div className="button-pair">
             {species.map((id) => (
               <label key={id} className="start-paused">
@@ -78,7 +82,7 @@ function Cascade({ onPreview, onUse }: ModelPanelProps) {
               </label>
             ))}
             <button type="submit" className="primary" disabled={pending}>
-              Compare removals
+              {t("Compare removals")}
             </button>
           </div>
         </fieldset>
@@ -91,58 +95,69 @@ function Cascade({ onPreview, onUse }: ModelPanelProps) {
       {report && (
         <>
           <p role="status">
-            {report.comparison.richness} of {report.reference.richness} species
-            remain. {report.comparison.survivors.join(", ")}
+            {t("{remain} of {total} species remain. {survivors}", {
+              remain: number(report.comparison.richness),
+              total: number(report.reference.richness),
+              survivors: report.comparison.survivors.join(", "),
+            })}
           </p>
           <div className="structure-scroll">
-            <table aria-label="Food web diversity">
+            <table aria-label={t("Food web diversity")}>
               <thead>
                 <tr>
-                  <th>Scenario</th>
-                  <th>Richness</th>
-                  <th>Persistence</th>
-                  <th>Shannon diversity (nats)</th>
+                  <th>{t("Scenario")}</th>
+                  <th>{t("Richness")}</th>
+                  <th>{t("Persistence")}</th>
+                  <th>{t("Shannon diversity (nats)")}</th>
                 </tr>
               </thead>
               <tbody>
                 {[report.reference, report.comparison].map((row, i) => (
                   <tr key={i}>
-                    <th scope="row">{i ? "After removals" : "Reference"}</th>
+                    <th scope="row">
+                      {i ? t("After removals") : t("Reference")}
+                    </th>
                     <td>{row.richness}</td>
-                    <td>{(row.persistence * 100).toFixed(1)}%</td>
-                    <td>{row.shannon?.toFixed(4) ?? "Undefined"}</td>
+                    <td>{number(row.persistence * 100, 1)}%</td>
+                    <td>
+                      {row.shannon === null || row.shannon === undefined
+                        ? t("Undefined")
+                        : number(row.shannon, 4)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p>
-            Persistence uses the six original species as its denominator.
-            Shannon diversity uses the unchanged abundance indices of survivors.
+            {t(
+              "Persistence uses the six original species as its denominator. Shannon diversity uses the unchanged abundance indices of survivors.",
+            )}
           </p>
-          <h4>Losses by round</h4>
+          <h4>{t("Losses by round")}</h4>
           {report.losses.length ? (
             <ol start={0}>
               {report.losses.map((loss, i) => (
                 <li key={i}>
-                  {i ? "Secondary loss" : "Primary removal"} · {loss.join(", ")}
+                  {i ? t("Secondary loss") : t("Primary removal")} ·{" "}
+                  {loss.join(", ")}
                 </li>
               ))}
             </ol>
           ) : (
-            <p>No species lost.</p>
+            <p>{t("No species lost.")}</p>
           )}
           <details className="run-details">
-            <summary>Species and diet</summary>
+            <summary>{t("Species and diet")}</summary>
             <div className="structure-scroll">
-              <table aria-label="Species and diet">
+              <table aria-label={t("Species and diet")}>
                 <thead>
                   <tr>
-                    <th>Species</th>
-                    <th>Role</th>
-                    <th>Food</th>
-                    <th>Abundance index</th>
-                    <th>Outcome</th>
+                    <th>{t("Species")}</th>
+                    <th>{t("Role")}</th>
+                    <th>{t("Food")}</th>
+                    <th>{t("Abundance index")}</th>
+                    <th>{t("Outcome")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -156,7 +171,7 @@ function Cascade({ onPreview, onUse }: ModelPanelProps) {
                           .map((edge) => edge.source)
                           .join(", ") || "—"}
                       </td>
-                      <td>{node.attributes.abundance}</td>
+                      <td>{number(Number(node.attributes.abundance), 3)}</td>
                       <td>{node.attributes.outcome}</td>
                     </tr>
                   ))}
@@ -165,9 +180,9 @@ function Cascade({ onPreview, onUse }: ModelPanelProps) {
             </div>
           </details>
           <p className="inspector-hint">
-            The graph keeps all six species and labels the outcome on each node.
-            A missing food source is the only cause of secondary losses in this
-            exercise.
+            {t(
+              "The graph keeps all six species and labels the outcome on each node. A missing food source is the only cause of secondary losses in this exercise.",
+            )}
           </p>
           <Actions report={report} onUse={onUse} />
         </>
@@ -177,6 +192,7 @@ function Cascade({ onPreview, onUse }: ModelPanelProps) {
 }
 
 function PopulationPlot({ report }: { report: PredatorReport }) {
+  const { t, number } = useMessages(scienceMessages);
   const [index, setIndex] = useState(0);
   const { samples, reference } = report;
   const last = samples[samples.length - 1];
@@ -189,11 +205,13 @@ function PopulationPlot({ report }: { report: PredatorReport }) {
   const y = (n: number) => 200 - (178 * n) / top;
   return (
     <figure className="population-plot">
-      <figcaption>Relative abundance over model time</figcaption>
+      <figcaption>{t("Relative abundance over model time")}</figcaption>
       <svg
         viewBox="0 0 612 245"
         role="img"
-        aria-label="Prey and predator abundances over time, compared with the equilibrium of one"
+        aria-label={t(
+          "Prey and predator abundances over time, compared with the equilibrium of one",
+        )}
       >
         {Array.from({ length: top + 1 }, (_, i) => (
           <g key={i}>
@@ -245,16 +263,17 @@ function PopulationPlot({ report }: { report: PredatorReport }) {
           );
         })}
       </svg>
-      <output aria-label="Selected populations">
-        Time {sample.time.toFixed(1)} · Prey (solid) {sample.prey.toFixed(3)} ·
-        Predator (dashed) {sample.predator.toFixed(3)}
+      <output aria-label={t("Selected populations")}>
+        {t("Time")} {number(sample.time, 1)} · {t("Prey")} {t("(solid)")}{" "}
+        {number(sample.prey, 3)} · {t("Predator")} {t("(dashed)")}{" "}
+        {number(sample.predator, 3)}
       </output>
       <input
         type="range"
         min={0}
         max={samples.length - 1}
-        aria-label="Population sample"
-        aria-valuetext={"Time " + sample.time}
+        aria-label={t("Population sample")}
+        aria-valuetext={t("Time {time}", { time: number(sample.time) })}
         value={index}
         onChange={(event) => setIndex(Number(event.target.value))}
       />
@@ -263,6 +282,7 @@ function PopulationPlot({ report }: { report: PredatorReport }) {
 }
 
 function Populations({ onPreview, onUse }: ModelPanelProps) {
+  const { t, number } = useMessages(scienceMessages);
   const { pending, issue, clear, report, run } = useModelPreview(
     comparePopulations,
     onPreview,
@@ -270,10 +290,9 @@ function Populations({ onPreview, onUse }: ModelPanelProps) {
   return (
     <>
       <p>
-        At equilibrium both populations stay at 1. Change their initial
-        abundances and compare the two curves with that dotted reference. All
-        four Lotka–Volterra coefficients equal one. This model has no removal
-        rounds.
+        {t(
+          "At equilibrium both populations stay at 1. Change their initial abundances and compare the two curves with that dotted reference. All four Lotka–Volterra coefficients equal one. This model has no removal rounds.",
+        )}
       </p>
       <form
         onChange={clear}
@@ -288,7 +307,7 @@ function Populations({ onPreview, onUse }: ModelPanelProps) {
       >
         <div className="analytics-controls">
           <label className="edit-field">
-            Initial prey
+            {t("Initial prey")}
             <input
               name="prey"
               type="number"
@@ -300,7 +319,7 @@ function Populations({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <label className="edit-field">
-            Initial predator
+            {t("Initial predator")}
             <input
               name="predator"
               type="number"
@@ -312,7 +331,7 @@ function Populations({ onPreview, onUse }: ModelPanelProps) {
             />
           </label>
           <button type="submit" className="primary" disabled={pending}>
-            Compare populations
+            {t("Compare populations")}
           </button>
         </div>
       </form>
@@ -325,38 +344,47 @@ function Populations({ onPreview, onUse }: ModelPanelProps) {
         <>
           <PopulationPlot report={report} />
           <p>
-            Maximum absolute deviation from equilibrium · Prey{" "}
-            {report.prey_deviation.toFixed(4)} · Predator{" "}
-            {report.predator_deviation.toFixed(4)}
+            {t(
+              "Maximum absolute deviation from equilibrium · Prey {prey} · Predator {predator}",
+              {
+                prey: number(report.prey_deviation, 4),
+                predator: number(report.predator_deviation, 4),
+              },
+            )}
           </p>
           <p>
-            The numerical invariant drifted by at most{" "}
-            {report.invariant_drift.toExponential(2)}. This checks integration
-            accuracy. The ideal model oscillates without damping away from
-            equilibrium. The observation window cannot establish ecosystem
-            stability.
+            {t(
+              "The numerical invariant drifted by at most {drift}. This checks integration accuracy. The ideal model oscillates without damping away from equilibrium. The observation window cannot establish ecosystem stability.",
+              { drift: number(report.invariant_drift, 2, "exponential") },
+            )}
           </p>
           <details className="run-details">
-            <summary>Equations and all {report.samples.length} samples</summary>
+            <summary>
+              {t("Equations and all {count} samples", {
+                count: number(report.samples.length),
+              })}
+            </summary>
             <p>
-              dx/dt = x(1 − y) and dy/dt = y(x − 1), with prey x and predator y.
-              The invariant is x − ln x + y − ln y. {report.method}.
+              {t(
+                "dx/dt = x(1 − y) and dy/dt = y(x − 1), with prey x and predator y. The invariant is x − ln x + y − ln y. {method}.",
+                { method: report.method },
+              )}
             </p>
             <div className="structure-scroll">
-              <table aria-label="Population samples">
+              <table aria-label={t("Population samples")}>
                 <thead>
                   <tr>
-                    <th>Time</th>
-                    <th>Prey</th>
-                    <th>Predator</th>
+                    <th>{t("Time")}</th>
+                    <th>{t("Prey")}</th>
+                    <th>{t("Predator")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {report.samples.map((s) => (
                     <tr key={s.time}>
-                      <th scope="row">{s.time.toFixed(1)}</th>
-                      <td>{s.prey.toFixed(5)}</td>
-                      <td>{s.predator.toFixed(5)}</td>
+                      <th scope="row">{number(s.time, 1)}</th>
+                      <td>{number(s.prey, 5)}</td>
+                      <td>{number(s.predator, 5)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -371,11 +399,12 @@ function Populations({ onPreview, onUse }: ModelPanelProps) {
 }
 
 export default function FoodWebs(props: ModelPanelProps) {
+  const { t } = useMessages(scienceMessages);
   const [pair, setPair] = useState(false);
   return (
     <>
       <label className="edit-field">
-        Ecology exercise
+        {t("Ecology exercise")}
         <select
           value={pair ? "pair" : "web"}
           onChange={(event) => {
@@ -383,13 +412,14 @@ export default function FoodWebs(props: ModelPanelProps) {
             setPair(event.target.value === "pair");
           }}
         >
-          <option value="web">Removal cascade</option>
-          <option value="pair">Predator and prey</option>
+          <option value="web">{t("Removal cascade")}</option>
+          <option value="pair">{t("Predator and prey")}</option>
         </select>
       </label>
       <p className="inspector-hint">
-        Arrows point from food to consumer. The figures describe fictional
-        species in abstract units.
+        {t(
+          "Arrows point from food to consumer. The figures describe fictional species in abstract units.",
+        )}
       </p>
       {pair ? <Populations {...props} /> : <Cascade {...props} />}
     </>

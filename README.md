@@ -6,6 +6,8 @@ Build a network, step through an algorithm and test how the network changes unde
 
 Try the [three guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) with Vermont counties, Iris flowers and Wine classification.
 
+Choose **English**, **Deutsch** or **Tiếng Việt** in the header. You can switch while editing or replaying an algorithm. The workbench remembers the choice in this browser when local storage is available. Project names, data, seeds and exported files keep their original values. Some diagnostics appear in English. German and Vietnamese are available for [language review](docs/VERIFICATION.md#check-the-workbench-languages).
+
 ## Preview the project site
 
 Try the [interactive bridge demonstration and two tutorials](docs/SITE.md) locally with `npm run build:site` and `npm run preview:site` after installing the dependencies. The site runs independently of the workbench. Public downloads are pending release approval.

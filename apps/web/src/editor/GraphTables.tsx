@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { graphMessages } from "./graphMessages";
 import { useState } from "react";
 import { nodePosition, type Graph, type Selection } from "./graph";
 
@@ -8,7 +10,6 @@ type Props = {
   readOnly?: boolean;
 };
 
-const coordinate = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
 const rowsPerPage = 50;
 
 type Sort = { key: string; direction: "ascending" | "descending" } | null;
@@ -41,6 +42,7 @@ function SortHeader({
   sort: Sort;
   onSort: (sort: Sort) => void;
 }) {
+  const { t } = useMessages(graphMessages);
   const direction = sort?.key === field ? sort.direction : undefined;
   return (
     <th scope="col" aria-sort={direction}>
@@ -54,7 +56,7 @@ function SortHeader({
           })
         }
       >
-        {label}
+        {t(label)}
       </button>
     </th>
   );
@@ -76,30 +78,34 @@ function TablePages(props: {
   range: ReturnType<typeof pageOf>;
   onChange: (page: number) => void;
 }) {
+  const { t, number } = useMessages(graphMessages);
   const { page, pages } = props.range;
   if (pages <= 1) return null;
   return (
     <div
       className="table-pages"
       role="group"
-      aria-label={`${props.title} table pages`}
+      aria-label={t("{title} table pages", { title: props.title })}
     >
       <button
         type="button"
         disabled={page === 0}
         onClick={() => props.onChange(page - 1)}
       >
-        Previous
+        {t("Previous")}
       </button>
       <span aria-live="polite">
-        Page {page + 1} of {pages}
+        {t("Page {page} of {pages}", {
+          page: number(page + 1),
+          pages: number(pages),
+        })}
       </span>
       <button
         type="button"
         disabled={page + 1 === pages}
         onClick={() => props.onChange(page + 1)}
       >
-        Next
+        {t("Next")}
       </button>
     </div>
   );
@@ -111,6 +117,10 @@ export default function GraphTables({
   onSelect,
   readOnly,
 }: Props) {
+  const { t, locale, number } = useMessages(graphMessages);
+  const coordinate = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 3,
+  });
   const [nodePage, setNodePage] = useState(0);
   const [edgePage, setEdgePage] = useState(0);
   const [nodeSort, setNodeSort] = useState<Sort>(null);
@@ -147,7 +157,7 @@ export default function GraphTables({
   return (
     <div className="graph-tables">
       <div className="table-section">
-        <h3 id="nodes-table-heading">Nodes</h3>
+        <h3 id="nodes-table-heading">{t("Nodes")}</h3>
         {graph.nodes.length > 0 ? (
           <div className="table-scroll">
             <table aria-labelledby="nodes-table-heading">
@@ -219,14 +229,14 @@ export default function GraphTables({
         ) : (
           <p>
             {readOnly
-              ? "This graph has no nodes."
-              : "Use Add node to start the graph."}
+              ? t("This graph has no nodes.")
+              : t("Use Add node to start the graph.")}
           </p>
         )}
-        <TablePages title="Nodes" range={nodes} onChange={setNodePage} />
+        <TablePages title={t("Nodes")} range={nodes} onChange={setNodePage} />
       </div>
       <div className="table-section">
-        <h3 id="edges-table-heading">Edges</h3>
+        <h3 id="edges-table-heading">{t("Edges")}</h3>
         {graph.edges.length > 0 ? (
           <div className="table-scroll">
             <table aria-labelledby="edges-table-heading">
@@ -239,13 +249,13 @@ export default function GraphTables({
                     onSort={sortEdges}
                   />
                   <SortHeader
-                    label={graph.settings.directed ? "Source" : "Endpoint A"}
+                    label={t(graph.settings.directed ? "Source" : "Endpoint A")}
                     field="source"
                     sort={edgeSort}
                     onSort={sortEdges}
                   />
                   <SortHeader
-                    label={graph.settings.directed ? "Target" : "Endpoint B"}
+                    label={t(graph.settings.directed ? "Target" : "Endpoint B")}
                     field="target"
                     sort={edgeSort}
                     onSort={sortEdges}
@@ -285,7 +295,9 @@ export default function GraphTables({
                       <td>{nodeNames.get(edge.source)}</td>
                       <td>{nodeNames.get(edge.target)}</td>
                       {graph.settings.weighted && (
-                        <td className="numeric">{edge.weight}</td>
+                        <td className="numeric">
+                          {edge.weight === null ? "—" : number(edge.weight)}
+                        </td>
                       )}
                     </tr>
                   );
@@ -296,11 +308,11 @@ export default function GraphTables({
         ) : (
           <p>
             {readOnly
-              ? "This graph has no edges."
-              : "Use Connect to add an edge between nodes."}
+              ? t("This graph has no edges.")
+              : t("Use Connect to add an edge between nodes.")}
           </p>
         )}
-        <TablePages title="Edges" range={edges} onChange={setEdgePage} />
+        <TablePages title={t("Edges")} range={edges} onChange={setEdgePage} />
       </div>
     </div>
   );

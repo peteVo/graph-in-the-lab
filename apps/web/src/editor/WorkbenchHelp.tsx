@@ -1,3 +1,5 @@
+import { useMessages } from "../locale";
+import { shellMessages } from "./shellMessages";
 import { useEffect, useRef } from "react";
 import { workbenchText as text } from "./workbenchStrings";
 
@@ -21,6 +23,7 @@ export default function WorkbenchHelp({
   doStep,
   close,
 }: Props) {
+  const { t } = useMessages(shellMessages);
   const title = useRef<HTMLHeadingElement>(null);
   const current = steps[step];
   useEffect(() => {
@@ -34,10 +37,10 @@ export default function WorkbenchHelp({
     >
       <header className="project-header">
         <h3 id="workbench-help-title" ref={title} tabIndex={-1}>
-          {text.helpTitle}
+          {t(text.helpTitle)}
         </h3>
         <button type="button" onClick={close}>
-          {text.close}
+          {t(text.close)}
         </button>
       </header>
       <div className="help-columns">
@@ -45,11 +48,15 @@ export default function WorkbenchHelp({
           <div className="guide-step" aria-live="polite" aria-atomic="true">
             <h4 id="first-graph-title">
               {current
-                ? `Step ${step + 1} of ${steps.length} · ${current.label}`
-                : text.saved}
+                ? t("Step {current} of {total} · {label}", {
+                    current: step + 1,
+                    total: steps.length,
+                    label: t(current.label),
+                  })
+                : t(text.saved)}
             </h4>
             <p id="guide-instruction">
-              {current?.description ?? text.savedDescription}
+              {t(current?.description ?? text.savedDescription)}
             </p>
           </div>
           <button
@@ -59,25 +66,25 @@ export default function WorkbenchHelp({
             aria-disabled={disabled}
             onClick={disabled ? undefined : doStep}
           >
-            {current?.label ?? text.openExperiments}
+            {t(current?.label ?? text.openExperiments)}
           </button>
         </section>
         <div className="help-topics">
           <details>
-            <summary>{text.experimentTitle}</summary>
-            <p>{text.experimentDescription}</p>
+            <summary>{t(text.experimentTitle)}</summary>
+            <p>{t(text.experimentDescription)}</p>
           </details>
           <details>
-            <summary>{text.keyboardTitle}</summary>
-            <p>{text.keyboardDescription}</p>
+            <summary>{t(text.keyboardTitle)}</summary>
+            <p>{t(text.keyboardDescription)}</p>
           </details>
           <details>
-            <summary>{text.settingsTitle}</summary>
-            <p>{text.settingsDescription}</p>
+            <summary>{t(text.settingsTitle)}</summary>
+            <p>{t(text.settingsDescription)}</p>
           </details>
           <details>
-            <summary>{text.toolsTitle}</summary>
-            <p>{text.toolsDescription}</p>
+            <summary>{t(text.toolsTitle)}</summary>
+            <p>{t(text.toolsDescription)}</p>
           </details>
         </div>
       </div>

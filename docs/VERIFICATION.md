@@ -57,6 +57,12 @@ GRAPH_IN_THE_LAB_TEST_ML=1 npm run test:e2e -- training.spec.ts
 
 The last line uses a POSIX shell. In PowerShell, set `$env:GRAPH_IN_THE_LAB_TEST_ML = "1"`, run `npm run test:e2e -- training.spec.ts`, then clear it with `Remove-Item Env:GRAPH_IN_THE_LAB_TEST_ML`. Run optional and core commands sequentially because uv can change the active package set.
 
+## Check the workbench languages
+
+Run `npm test`, `npm run build` and `npm run test:e2e -- locale.spec.ts`. The tests cover storage failure, English fallback, template substitutions, number formats, keyboard access and undo. Compare the seeded graph, downloaded analysis JSON, paired experiment plan and replay step across English, German and Vietnamese. Inspect the 390 px screenshots for clipped labels and controls.
+
+For M40 sign-off, ask a fluent reader of each translation to complete the same tasks without prompts. Include a validation error, the bridge lesson, a seeded experiment and an explanation of its uncertainty. Check keyboard navigation, long labels at 200% zoom, accessible names, decimal separators, units and the distinction between an observation and a prediction. Record the build, language, platform, task, problematic wording, suggested correction and retest outcome. Use synthetic data and omit personal details. Automated checks cannot assess the scientific meaning of a translation.
+
 ## Check a distribution
 
 Follow [portable build verification](DESKTOP.md#verify-a-package) with `--full`. Check both the native completion message and Playwright's final counts. The automated window test creates, saves and reopens a graph and runs a layout. The Chromium suite covers the broader workflows using the packaged API and assets. Both tests use temporary libraries.

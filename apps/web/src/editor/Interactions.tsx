@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { InteractionAnalysis } from "@graph-in-the-lab/contracts";
 import { analyzeInteractions, download } from "./api";
 import type { Graph } from "./graph";
+import { useMessages } from "../locale";
+import scienceMessages from "./scienceMessages";
 
 function exportMembership(result: InteractionAnalysis) {
   const rows = ["record_id,community,neighbors,hops,seed,resolution"];
@@ -27,24 +29,26 @@ function Results({
   result: InteractionAnalysis;
   onUse: () => void;
 }) {
+  const { t, number } = useMessages(scienceMessages);
   const nodes = new Map(result.graph.nodes.map((node) => [node.id, node]));
   const { members, partition, enrichment } = result;
   return (
     <>
       <p role="status">
-        {members.length} records · {result.graph.edges.length} observations ·{" "}
-        {partition.groups.length} communities
+        {number(members.length)} {t("records")} ·{" "}
+        {number(result.graph.edges.length)} {t("observations")} ·{" "}
+        {number(partition.groups.length)} {t("communities")}
       </p>
       {result.excluded_nonphysical > 0 && (
         <p>
-          Excluded {result.excluded_nonphysical}{" "}
-          {result.excluded_nonphysical === 1 ? "observation" : "observations"}{" "}
-          without physical evidence.
+          {t("Excluded {count} observations without physical evidence.", {
+            count: number(result.excluded_nonphysical),
+          })}
         </p>
       )}
       <div className="button-pair">
         <button type="button" onClick={onUse}>
-          Use filtered graph
+          {t("Use filtered graph")}
         </button>
         <button
           type="button"
@@ -56,7 +60,7 @@ function Results({
             )
           }
         >
-          Graph JSON
+          {t("Graph JSON")}
         </button>
         <button
           type="button"
@@ -68,27 +72,28 @@ function Results({
             )
           }
         >
-          Analysis JSON
+          {t("Analysis JSON")}
         </button>
         <button type="button" onClick={() => exportMembership(result)}>
-          Membership CSV
+          {t("Membership CSV")}
         </button>
       </div>
       <p>
-        Hubs rank by distinct neighbors in this view. Loops and repeated
-        observations do not increase that count. Louvain groups are structural
-        hypotheses (seed {result.seed}, resolution {result.resolution}).
+        {t(
+          "Hubs rank by distinct neighbors in this view. Loops and repeated observations do not increase that count. Louvain groups are structural hypotheses (seed {seed}, resolution {resolution}).",
+          { seed: result.seed, resolution: number(result.resolution) },
+        )}
       </p>
       <div className="structure-scroll">
-        <table aria-label="Hub ranking">
+        <table aria-label={t("Hub ranking")}>
           <thead>
             <tr>
-              <th>Record</th>
+              <th>{t("Record")}</th>
               <th>ID</th>
-              <th>Neighbors</th>
-              {result.filters.focus && <th>Hops</th>}
-              <th>Group</th>
-              <th>Annotation</th>
+              <th>{t("Neighbors")}</th>
+              {result.filters.focus && <th>{t("Hops")}</th>}
+              <th>{t("Group")}</th>
+              <th>{t("Annotation")}</th>
             </tr>
           </thead>
           <tbody>
@@ -110,23 +115,22 @@ function Results({
       </div>
       {enrichment.length ? (
         <details className="run-details">
-          <summary>Teaching example of enrichment</summary>
+          <summary>{t("Teaching example of enrichment")}</summary>
           <p>
-            North and South are fictional labels. Each covers four of the
-            original eight records. One-sided hypergeometric tails use that
-            fixed background. Bonferroni adjusts for all {enrichment.length}{" "}
-            comparisons in this view. The exercise cannot establish biological
-            function.
+            {t(
+              "North and South are fictional labels. Each covers four of the original eight records. One-sided hypergeometric tails use that fixed background. Bonferroni adjusts for all {count} comparisons in this view. The exercise cannot establish biological function.",
+              { count: enrichment.length },
+            )}
           </p>
           <div className="structure-scroll">
-            <table aria-label="Category enrichment">
+            <table aria-label={t("Category enrichment")}>
               <thead>
                 <tr>
-                  <th>Group</th>
-                  <th>Category</th>
-                  <th>Overlap</th>
-                  <th>Raw p</th>
-                  <th>Adjusted p</th>
+                  <th>{t("Group")}</th>
+                  <th>{t("Category")}</th>
+                  <th>{t("Overlap")}</th>
+                  <th>{t("Raw p")}</th>
+                  <th>{t("Adjusted p")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -137,8 +141,8 @@ function Results({
                     <td>
                       {test.overlap} / {test.size}
                     </td>
-                    <td>{test.p.toPrecision(4)}</td>
-                    <td>{test.adjusted_p.toPrecision(4)}</td>
+                    <td>{number(test.p, 4, "significant")}</td>
+                    <td>{number(test.adjusted_p, 4, "significant")}</td>
                   </tr>
                 ))}
               </tbody>
@@ -147,8 +151,9 @@ function Results({
         </details>
       ) : (
         <p>
-          Enrichment unavailable. This input lacks a verified annotation
-          background.
+          {t(
+            "Enrichment unavailable. This input lacks a verified annotation background.",
+          )}
         </p>
       )}
     </>
@@ -166,6 +171,7 @@ export default function Interactions({
   onUse: () => void;
   onBack: () => void;
 }) {
+  const { t, number } = useMessages(scienceMessages);
   const [search, setSearch] = useState("");
   const [focus, setFocus] = useState("");
   const [result, setResult] = useState<InteractionAnalysis | null>(null);
@@ -230,36 +236,40 @@ export default function Interactions({
         setIssue(
           error instanceof Error
             ? error.message
-            : "Could not analyze the records.",
+            : t("Could not analyze the records."),
         );
     } finally {
       if (!controller.signal.aborted) setPending(false);
     }
   }
   return (
-    <section aria-label="Interaction analysis">
+    <section aria-label={t("Interaction analysis")}>
       <div className="project-header">
         <h4 ref={heading} tabIndex={-1}>
-          {string ? "STRING associations" : "BioGRID physical observations"} ·{" "}
-          {graph.attributes.synthetic && "Example context · "}
+          {t(string ? "STRING associations" : "BioGRID physical observations")}{" "}
+          · {graph.attributes.synthetic && t("Example context · ")}
           {graph.attributes.organism} ({graph.attributes.taxon})
         </h4>
         <button type="button" onClick={onBack}>
-          Back to sources
+          {t("Back to sources")}
         </button>
       </div>
       <p>
         {graph.attributes.synthetic
-          ? "Fictional records"
+          ? t("Fictional records")
           : graph.attributes.attribution}{" "}
-        · {graph.attributes.source_version} · {graph.nodes.length} records ·{" "}
-        {graph.edges.length} observations
+        · {graph.attributes.source_version} · {number(graph.nodes.length)}{" "}
+        {t("records")} · {number(graph.edges.length)} {t("observations")}
       </p>
       <p className="analytics-notice">
         {string
-          ? "Combined confidence applies to the whole association. It does not establish direct binding."
-          : "Only physical observations are included. Gene records can represent multiple products."}{" "}
-        Associations do not establish causation or clinical relevance.
+          ? t(
+              "Combined confidence applies to the whole association. It does not establish direct binding.",
+            )
+          : t(
+              "Only physical observations are included. Gene records can represent multiple products.",
+            )}{" "}
+        {t("Associations do not establish causation or clinical relevance.")}
       </p>
       <form
         onChange={clear}
@@ -271,7 +281,7 @@ export default function Interactions({
         <div className="analytics-controls">
           {string && (
             <label className="edit-field">
-              Minimum confidence
+              {t("Minimum confidence")}
               <input
                 name="minimum"
                 type="number"
@@ -284,20 +294,20 @@ export default function Interactions({
             </label>
           )}
           <label className="edit-field">
-            Evidence
+            {t("Evidence")}
             <select name="evidence">
-              <option value="">All evidence</option>
+              <option value="">{t("All evidence")}</option>
               {[...evidence].sort().map((channel) => (
                 <option key={channel}>{channel}</option>
               ))}
             </select>
           </label>
           <label className="edit-field">
-            Find a record
+            {t("Find a record")}
             <input
               type="search"
               value={search}
-              placeholder="Label, ID or annotation"
+              placeholder={t("Label, ID or annotation")}
               onChange={(event) => {
                 setSearch(event.target.value);
                 setFocus("");
@@ -305,12 +315,12 @@ export default function Interactions({
             />
           </label>
           <label className="edit-field">
-            Neighborhood center
+            {t("Neighborhood center")}
             <select
               value={focus}
               onChange={(event) => setFocus(event.target.value)}
             >
-              <option value="">Whole graph</option>
+              <option value="">{t("Whole graph")}</option>
               {matches.map((node) => (
                 <option key={node.id} value={node.id}>
                   {node.label ?? node.id} · {node.id}
@@ -320,10 +330,10 @@ export default function Interactions({
           </label>
           {focus && (
             <label className="edit-field">
-              Radius
+              {t("Radius")}
               <select name="hops">
-                <option value="1">1 hop</option>
-                <option value="2">2 hops</option>
+                <option value="1">{t("1 hop")}</option>
+                <option value="2">{t("2 hops")}</option>
               </select>
             </label>
           )}
@@ -332,14 +342,16 @@ export default function Interactions({
             className="primary"
             disabled={pending || (!!search.trim() && !focus)}
           >
-            {pending ? "Analyzing…" : "Analyze interactions"}
+            {pending ? t("Analyzing…") : t("Analyze interactions")}
           </button>
         </div>
         {search.trim() && !focus && (
           <p role="status">
             {matches.length
-              ? "Choose a matching record as the neighborhood center, or clear the search."
-              : "No matching records. Try another label or ID."}
+              ? t(
+                  "Choose a matching record as the neighborhood center, or clear the search.",
+                )
+              : t("No matching records. Try another label or ID.")}
           </p>
         )}
       </form>

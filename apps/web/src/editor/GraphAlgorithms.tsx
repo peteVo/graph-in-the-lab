@@ -1,3 +1,6 @@
+import { useMessages } from "../locale";
+import { traceMessages, traceText } from "./traceMessages";
+import { graphMessages } from "./graphMessages";
 import type {
   AlgorithmRequest,
   AlgorithmTrace,
@@ -8,7 +11,8 @@ import { replayAlgorithm, type AlgorithmFrame } from "./algorithmReplay";
 import { computeAlgorithmTrace } from "./api";
 import type { Graph } from "./graph";
 
-const methods = {
+const algorithmMessages = { ...graphMessages, ...traceMessages };
+const methodLabels = {
   bfs: "Breadth-first search",
   dfs: "Depth-first search",
   dijkstra: "Dijkstra",
@@ -35,43 +39,59 @@ const comparisons: Record<Method, string> = {
     "Assigns different colors to adjacent nodes in an undirected, loop-free graph.",
 };
 
-function TraceResult({ trace }: { trace: AlgorithmTrace }) {
+function TraceResult({
+  trace,
+  weightUnit,
+}: {
+  trace: AlgorithmTrace;
+  weightUnit: string | null;
+}) {
+  const { t, locale } = useMessages(algorithmMessages);
   const { result } = trace;
   const assignments = Object.entries(result.colors);
   const flows = Object.entries(result.flows);
   return (
     <section className="trace-result" aria-labelledby="trace-result-title">
-      <h4 id="trace-result-title">Result</h4>
-      {result.reachable === false && <p>The target is unreachable.</p>}
+      <h4 id="trace-result-title">{t("Result")}</h4>
+      {result.reachable === false && <p>{t("The target is unreachable.")}</p>}
       {result.value !== null && (
         <p>
-          {new Intl.NumberFormat(undefined, {
+          {new Intl.NumberFormat(locale, {
             maximumSignificantDigits: 8,
           }).format(result.value)}
-          {trace.unit && ` ${trace.unit}`}
+          {trace.unit &&
+            ` ${trace.unit === weightUnit ? trace.unit : t(trace.unit)}`}
         </p>
       )}
       {result.path.length > 0 && (
-        <p className="trace-ids">Path {result.path.join(" → ")}</p>
+        <p className="trace-ids">
+          {t("Path")} {result.path.join(" → ")}
+        </p>
       )}
       {result.order.length > 0 && !result.path.length && (
-        <p className="trace-ids">Order {result.order.join(", ")}</p>
+        <p className="trace-ids">
+          {t("Order")} {result.order.join(", ")}
+        </p>
       )}
       {result.edges.length > 0 && !result.path.length && (
         <p className="trace-ids">
-          {trace.method === "maximum_flow" ? "Cut edges" : "Selected edges"}{" "}
+          {t(trace.method === "maximum_flow" ? "Cut edges" : "Selected edges")}{" "}
           {result.edges.join(", ")}
         </p>
       )}
       {result.source_side.length > 0 && (
-        <p className="trace-ids">Source side {result.source_side.join(", ")}</p>
+        <p className="trace-ids">
+          {t("Source side")} {result.source_side.join(", ")}
+        </p>
       )}
       {result.target_side.length > 0 && (
-        <p className="trace-ids">Target side {result.target_side.join(", ")}</p>
+        <p className="trace-ids">
+          {t("Target side")} {result.target_side.join(", ")}
+        </p>
       )}
       {assignments.length > 0 && (
         <details>
-          <summary>Vertex colors</summary>
+          <summary>{t("Vertex colors")}</summary>
           <ul>
             {assignments.map(([node, color]) => (
               <li key={node}>
@@ -83,7 +103,7 @@ function TraceResult({ trace }: { trace: AlgorithmTrace }) {
       )}
       {flows.length > 0 && (
         <details>
-          <summary>Edge flows</summary>
+          <summary>{t("Edge flows")}</summary>
           <ul>
             {flows.map(([edge, flow]) => (
               <li key={edge}>
@@ -108,7 +128,11 @@ export default function GraphAlgorithms({
   details: HTMLElement | null;
   close: () => void;
 }) {
+  const { t, number } = useMessages(algorithmMessages);
   const [method, setMethod] = useState<Method>("bfs");
+  const methods = Object.fromEntries(
+    Object.entries(methodLabels).map(([id, label]) => [id, t(label)]),
+  );
   const nodeIds = graph.nodes.map((node) => node.id);
   const [source, setSource] = useState(nodeIds[0] ?? "");
   const [target, setTarget] = useState("");
@@ -208,9 +232,9 @@ export default function GraphAlgorithms({
       aria-labelledby="algorithm-title"
     >
       <header className="project-header">
-        <h3 id="algorithm-title">Animated algorithms</h3>
+        <h3 id="algorithm-title">{t("Animated algorithms")}</h3>
         <button type="button" onClick={close}>
-          Close algorithms
+          {t("Close algorithms")}
         </button>
       </header>
       <form
@@ -221,7 +245,7 @@ export default function GraphAlgorithms({
         }}
       >
         <label className="edit-field">
-          <span>Algorithm</span>
+          <span>{t("Algorithm")}</span>
           <select
             value={method}
             disabled={running}
@@ -238,7 +262,7 @@ export default function GraphAlgorithms({
         </label>
         {usesSource && (
           <label className="edit-field">
-            <span>Source node</span>
+            <span>{t("Source node")}</span>
             <select
               value={source}
               disabled={running}
@@ -249,7 +273,7 @@ export default function GraphAlgorithms({
               }}
             >
               <option value="" disabled>
-                Choose a node
+                {t("Choose a node")}
               </option>
               {graph.nodes.map(({ id, label }) => (
                 <option key={id} value={id}>
@@ -261,7 +285,7 @@ export default function GraphAlgorithms({
         )}
         {usesSource && (
           <label className="edit-field">
-            <span>Target node</span>
+            <span>{t("Target node")}</span>
             <select
               value={target}
               disabled={running}
@@ -272,7 +296,7 @@ export default function GraphAlgorithms({
               }}
             >
               <option value="" disabled={targetRequired}>
-                {targetRequired ? "Choose a node" : "All reachable nodes"}
+                {t(targetRequired ? "Choose a node" : "All reachable nodes")}
               </option>
               {graph.nodes.map(({ id, label }) => (
                 <option key={id} value={id}>
@@ -289,13 +313,13 @@ export default function GraphAlgorithms({
             running || (usesSource && !source) || (targetRequired && !target)
           }
         >
-          {running ? "Calculating…" : "Run algorithm"}
+          {t(running ? "Calculating…" : "Run algorithm")}
         </button>
       </form>
-      <p className="analytics-notice">{comparisons[method]}</p>
+      <p className="analytics-notice">{t(comparisons[method])}</p>
       {error && (
         <p className="graph-issue" role="alert">
-          {error}
+          {traceText(error, t)}
         </p>
       )}
       {trace && (
@@ -303,7 +327,7 @@ export default function GraphAlgorithms({
           <div
             className="trace-controls"
             role="group"
-            aria-label="Animation playback"
+            aria-label={t("Animation playback")}
           >
             <button
               type="button"
@@ -312,24 +336,24 @@ export default function GraphAlgorithms({
                 setPlaying(!playing);
               }}
             >
-              {playing ? "Pause" : "Play"}
+              {t(playing ? "Pause" : "Play")}
             </button>
             <button
               type="button"
               disabled={cursor === 0}
               onClick={() => seek(cursor - 1)}
             >
-              Previous step
+              {t("Previous step")}
             </button>
             <button
               type="button"
               disabled={cursor === count}
               onClick={() => seek(cursor + 1)}
             >
-              Next step
+              {t("Next step")}
             </button>
             <label className="edit-field">
-              <span>Playback speed</span>
+              <span>{t("Playback speed")}</span>
               <select
                 value={speed}
                 onChange={(event) =>
@@ -345,10 +369,13 @@ export default function GraphAlgorithms({
           </div>
           <label className="edit-field trace-seek">
             <span>
-              Step {cursor} of {count}
+              {t("Step {step} of {total}", {
+                step: number(cursor),
+                total: number(count),
+              })}
             </span>
             <input
-              aria-label="Seek animation step"
+              aria-label={t("Seek animation step")}
               type="range"
               min={0}
               max={count}
@@ -360,12 +387,13 @@ export default function GraphAlgorithms({
             className="trace-explanation"
             aria-live={playing ? "off" : "polite"}
           >
-            {current?.message ??
-              "Ready to replay. Play or advance to the first step."}
+            {current?.message
+              ? traceText(current.message, t)
+              : t("Ready to replay. Play or advance to the first step.")}
             {current?.value !== null && current?.value !== undefined && (
               <>
                 {" "}
-                <strong>{current.value}</strong>
+                <strong>{number(current.value)}</strong>
               </>
             )}
           </p>
@@ -373,7 +401,9 @@ export default function GraphAlgorithms({
             createPortal(
               <>
                 <details className="trace-pseudocode" open>
-                  <summary>Pseudocode · {trace.complexity}</summary>
+                  <summary>
+                    {t("Pseudocode")} · {trace.complexity}
+                  </summary>
                   <ol>
                     {trace.pseudocode.map((line, index) => (
                       <li
@@ -382,12 +412,17 @@ export default function GraphAlgorithms({
                           current?.line === index ? "step" : undefined
                         }
                       >
-                        {line}
+                        {t(line)}
                       </li>
                     ))}
                   </ol>
                 </details>
-                {cursor === count && <TraceResult trace={trace} />}
+                {cursor === count && (
+                  <TraceResult
+                    trace={trace}
+                    weightUnit={graph.settings.weight_unit}
+                  />
+                )}
               </>,
               details,
             )}

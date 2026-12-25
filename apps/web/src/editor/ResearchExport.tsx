@@ -1,6 +1,8 @@
 import type { ReportOptionsOutput } from "@graph-in-the-lab/contracts";
 import { useEffect, useRef, useState } from "react";
 import { exportExperiment, type ResearchFormat } from "./api";
+import { useMessages } from "../locale";
+import simulationMessages from "./simulationMessages";
 
 const formats: Record<ResearchFormat, string> = {
   zip: "Research bundle · ZIP",
@@ -20,6 +22,7 @@ export default function ResearchExport({
   id: string;
   options: ReportOptionsOutput;
 }) {
+  const { t } = useMessages(simulationMessages);
   const [kind, setKind] = useState<ResearchFormat>("zip");
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState("");
@@ -42,10 +45,10 @@ export default function ResearchExport({
     }
   }
   return (
-    <section className="research-export" aria-label="Research export">
+    <section className="research-export" aria-label={t("Research export")}>
       <div className="button-pair">
         <label className="edit-field">
-          Export format
+          {t("Export format")}
           <select
             value={kind}
             disabled={busy}
@@ -53,7 +56,7 @@ export default function ResearchExport({
           >
             {Object.entries(formats).map(([value, label]) => (
               <option key={value} value={value}>
-                {label}
+                {t(label)}
               </option>
             ))}
           </select>
@@ -64,21 +67,31 @@ export default function ResearchExport({
           disabled={busy}
           onClick={() => void save()}
         >
-          {busy ? "Preparing…" : "Download"}
+          {busy ? t("Preparing…") : t("Download")}
         </button>
       </div>
       <p className="inspector-hint">
         {kind === "zip"
-          ? "Includes data, the comparison report, figures, runnable code, graph projects and checksums for this experiment."
+          ? t(
+              "Includes data, the comparison report, figures, runnable code, graph projects and checksums for this experiment.",
+            )
           : kind === "py" || kind === "ipynb"
-            ? "Recomputes each endpoint with Python and NetworkX. Required versions appear in the file."
+            ? t(
+                "Recomputes each endpoint with Python and NetworkX. Required versions appear in the file.",
+              )
             : kind === "csv"
-              ? "One row per repetition with settings, seeds, endpoint and hashes."
+              ? t(
+                  "One row per repetition with settings, seeds, endpoint and hashes.",
+                )
               : kind === "json"
-                ? "Includes all runs, parameters, versions and the selected comparison."
-                : "Shows repetitions, means and the selected 95% intervals where available."}
+                ? t(
+                    "Includes all runs, parameters, versions and the selected comparison.",
+                  )
+                : t(
+                    "Shows repetitions, means and the selected 95% intervals where available.",
+                  )}
       </p>
-      {issue && <p role="alert">{issue}</p>}
+      {issue && <p role="alert">{t(issue)}</p>}
     </section>
   );
 }
