@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "apps/web/site/index.html"
+        ],
+        "createdAt": "2026-12-25T23:40:04.615Z",
+        "reason": "Agent review: the tutorial question is roman. Only the word together is emphasized to introduce the bridge lesson. Verified computed styles at 320, 390, 1280 and 1536 px."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "apps/web/site/index.html"
+        ],
+        "createdAt": "2026-12-25T23:40:04.630Z",
+        "reason": "Agent review: Chromium measured at least 28.8 px below the introduction and 54 px below tutorials and downloads. The detector missed the responsive padding-block rules."
+      }
+    ]
+  }
+}
