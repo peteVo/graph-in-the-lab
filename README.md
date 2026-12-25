@@ -6,6 +6,10 @@ Build a network, step through an algorithm and test how the network changes unde
 
 Try the [three guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) with Vermont counties, Iris flowers and Wine classification.
 
+## Preview the project site
+
+Try the [interactive bridge demonstration and two tutorials](docs/SITE.md) locally with `npm run build:site` and `npm run preview:site` after installing the dependencies. The site runs independently of the workbench. Public downloads are pending release approval.
+
 ## Open a desktop build
 
 Visit [Portable builds](https://github.com/peteVo/graph-in-the-lab/actions/workflows/portable.yml), choose a successful run on `master` and scroll to **Artifacts**. Choose `graph-in-the-lab-ubuntu-24.04-…` for x86-64 Linux or `graph-in-the-lab-windows-2025-…` for x64 Windows. GitHub may require sign-in for artifact downloads. Artifacts expire after 14 days.

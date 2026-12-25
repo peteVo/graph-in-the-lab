@@ -181,3 +181,17 @@ The core Linux archive at `51db33a` missed the 240-node limit twice on Omarchy i
 A separate diagnostic replay of the first 21 checks used a 25 ms timer, a long-animation-frame observer and a Chromium performance trace. The page stayed visible. In a 1208.7 ms frame gap the timer was delayed for 1203 ms. The renderer spent about 1201 ms in a delayed Blink widget shutdown, including `LayerTreeHost` destruction. The compositor waited about 1200 ms in `FinishGLOnImplThread` and the GPU process spent about 1199 ms in a command-buffer flush. The layout request was outstanding during the gap. This trace identifies one source of interference in the shared browser. It cannot explain every earlier outlier.
 
 The three layout timing tests now use a dedicated browser process with the configured rendering options. This keeps other tests' widget cleanup out of the measured session. The fixture still includes cancellation, the original graphs and rendering checks, and the 600 ms limit. Rerunning the complete offline suites against the same downloaded archives gave 28.0 ms on core and 25.8 ms on CPU. This is a measurement change. Large graphs can still stall, and the isolated figures do not represent every interactive session.
+
+## Coordinate-only refresh on 2026-12-25
+
+When a layout replaces only coordinates, Graphology sends Sigma 4.1.0 a bulk x/y update. A subsequent full `refresh()` also discarded the edge indices and evaluated all styles again. The canvas now flushes that pending update with `refresh({ partialGraph: {} })` on this path. Fit still recomputes the viewport. Changes to nodes, edges, settings, attributes or appearance use the full refresh. Verify this behavior when upgrading Sigma.
+
+On the same Omarchy host in Chromium 160.0.8195.19 with SwiftShader, the 10,000-node, 19,800-edge hierarchical layout produced these timings in milliseconds. Use `GRAPH_IN_THE_LAB_PROFILE=1 npm run test:e2e -- explore.spec.ts` against the production build. Each row gives the first application and a repeat in the same page. Post-download time includes client processing and two subsequent animation frames.
+
+| Build | Worker | Post-download | Largest frame gap |
+| --- | ---: | ---: | ---: |
+| 23c9404 | 998 / 1060 | 553 / 486 | 419 / 353 |
+| Same source with the coordinate change | 1150 / 1017 | 160 / 204 | 177 / 184 |
+| Second run with the change | 1042 / 1105 | 160 / 211 | 147 / 191 |
+
+These samples show less time on the client after the response. They do not measure initial open, establish a cross-platform bound or remove all visible stalls. The 240-node limit is unchanged. The test checks cancellation, successful responses, coordinate counts and the rendered overview. A separate browser check covers redraw, undo, styling and topology.

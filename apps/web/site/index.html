@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>graph-in-the-lab · Explore networks offline</title>
+    <meta
+      name="description"
+      content="Try a network experiment, follow a graph tutorial and learn how to reproduce results with a local, open-source workbench for Windows and Linux."
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./site.css" />
+    <script type="module" src="./demo.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="brand" href="#main"
+        ><img
+          alt=""
+          src="./mark.svg?no-inline"
+          width="38"
+          height="38"
+        />graph-in-the-lab</a
+      >
+      <nav aria-label="Main">
+        <a href="#tutorials">Tutorials</a><a href="#downloads">Downloads</a
+        ><a href="#privacy">Privacy</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="intro" aria-labelledby="question">
+        <div>
+          <h1 id="question">What holds a network <em>together?</em></h1>
+          <p>
+            One edge connects two groups of four nodes. What happens to the
+            network when you remove that edge?
+          </p>
+          <button id="toggle" hidden>Remove the bridge</button>
+          <noscript
+            >The edge between Maple and Cedar is the only link between the two
+            groups. Removing it separates them. Enable JavaScript to try it
+            here.</noscript
+          >
+        </div>
+        <figure>
+          <svg
+            id="network"
+            viewBox="0 0 540 328"
+            role="img"
+            aria-labelledby="diagram-title diagram-description"
+          >
+            <title id="diagram-title">Two communities</title>
+            <desc id="diagram-description">
+              Maple and Cedar connect the two groups.
+            </desc>
+            <g id="edges"></g>
+            <g id="nodes"></g>
+          </svg>
+          <figcaption aria-live="polite" aria-atomic="true">
+            <strong id="summary">Two communities</strong>
+            <span id="finding"
+              >A bridge is an edge whose removal increases the number of
+              connected components.</span
+            >
+          </figcaption>
+        </figure>
+      </section>
+      <section id="tutorials" class="lesson" aria-labelledby="lesson-title">
+        <div>
+          <h2 id="lesson-title">Try it in the lab</h2>
+          <p>
+            Graph-in-the-lab is a free, open-source workbench for exploring
+            networks offline. Build a graph, run an experiment and export the
+            evidence behind your results.
+          </p>
+          <a href="#downloads">How to get the workbench ↓</a>
+        </div>
+        <div>
+          <details open>
+            <summary>Find a bridge</summary>
+            <p>
+              Start with the built-in <strong>Two communities</strong> example.
+              Save any edits before opening it from <strong>Examples</strong>.
+            </p>
+            <ol>
+              <li>
+                Choose <strong>Analytics</strong>, then
+                <strong>Analyze graph</strong>. Look under
+                <strong>Components</strong>. All eight nodes belong to one
+                connected component.
+              </li>
+              <li>
+                Switch to <strong>Data table</strong>. Under
+                <strong>Edges</strong>, select <code>maple-cedar</code> and
+                choose <strong>Delete edge</strong>.
+              </li>
+              <li>
+                Analyze the graph again. It now has ten edges and two
+                components. Use <strong>Undo</strong> to restore the bridge.
+              </li>
+            </ol>
+            <p>
+              Try deleting <code>ash-maple</code> instead. Ash can still reach
+              Maple through Elm. A second route keeps the network connected.
+            </p>
+          </details>
+          <details>
+            <summary>Reproduce a network experiment</summary>
+            <p>
+              How does removing high-degree nodes compare with removing nodes at
+              random? <strong>Experiments</strong> creates new graphs for this
+              comparison.
+            </p>
+            <ol>
+              <li>
+                Open <strong>Experiments</strong>. Choose
+                <strong>Node removal</strong> with 20 nodes, all three network
+                families, Random and Degree. Remove 4 nodes. Keep 2 repetitions
+                per cell and master seed 1.
+              </li>
+              <li>
+                Choose <strong>Preview design</strong>. Check for 12 runs, then
+                <strong>Queue experiment</strong>. When all finish, select
+                <strong>Compare results</strong>.
+              </li>
+              <li>
+                Compare the largest remaining component as a fraction of the
+                original 20 nodes within each family. Even a connected remainder
+                can reach only 16/20, or 0.8. Two repetitions illustrate the
+                method but give little evidence of a general effect.
+              </li>
+              <li>
+                Download the <strong>Research bundle · ZIP</strong>. Keep the
+                plan, seeds and software versions. Under
+                <strong>Plan and reproducibility</strong>, record the output
+                hashes. Choose <strong>Rerun plan</strong> and compare each hash
+                with the matching run.
+              </li>
+            </ol>
+          </details>
+        </div>
+      </section>
+      <section id="downloads" class="lesson" aria-labelledby="downloads-title">
+        <div>
+          <h2 id="downloads-title">Downloads</h2>
+          <p>
+            No public build is available yet. Signed checksums and verified
+            download links will follow release approval.
+          </p>
+        </div>
+        <div>
+          <h3>Windows and Linux</h3>
+          <p>
+            The desktop builds target x64 Windows with WebView2 Runtime and x64
+            Linux with GTK 3 and WebKitGTK 4.1. The core build runs both
+            tutorials. Training neural networks requires the optional CPU build.
+          </p>
+          <p>
+            Large layouts can pause for several seconds. Use the data table if
+            WebGL is unavailable. Save your work before switching graphs.
+          </p>
+          <h3 id="privacy">What stays on your computer?</h3>
+          <p>
+            This demonstration runs in your browser. The workbench stores
+            projects locally and sends no usage telemetry. Live biology searches
+            send your query to the selected provider only when you request them.
+            Backups can include drafts and hidden projects. Keep them private.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      graph-in-the-lab <span>Project code licensed under Apache-2.0</span>
+    </footer>
+  </body>
+</html>

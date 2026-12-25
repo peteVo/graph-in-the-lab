@@ -19,7 +19,9 @@
     "format:check": "npm run format:check -w @graph-in-the-lab/web",
     "typecheck": "npm run typecheck -w @graph-in-the-lab/web",
     "test": "npm run test -w @graph-in-the-lab/web",
-    "build": "npm run build -w @graph-in-the-lab/web",
+    "build": "npm run build -w @graph-in-the-lab/web && npm run build:site",
+    "build:site": "vite build apps/web/site --base ./ --outDir ../../../dist/site --emptyOutDir",
+    "preview:site": "vite preview apps/web/site --outDir ../../../dist/site --host 127.0.0.1 --port 5175 --strictPort",
     "test:e2e": "npm run test:e2e -w @graph-in-the-lab/web"
   },
   "devDependencies": {

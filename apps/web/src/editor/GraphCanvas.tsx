@@ -51,7 +51,14 @@ function sampleGroup(group: unknown): keyof GraphPalette["sample"] {
   return "unassigned";
 }
 
-function fitGraph(renderer: Renderer) {
+// Sigma observes Graphology's x/y update and already has the new coordinates.
+// Flush that pending render without clearing and reindexing all unchanged edges.
+function redraw(renderer: Renderer, movedOnly: boolean) {
+  if (movedOnly) renderer.refresh({ partialGraph: {} });
+  else renderer.refresh();
+}
+
+function fitGraph(renderer: Renderer, movedOnly = false) {
   const graph = renderer.getGraph();
   renderer.setCustomBBox(null);
   if (graph.order <= 1) {
@@ -62,7 +69,7 @@ function fitGraph(renderer: Renderer) {
   renderer.getCamera().setState({ x: 0.5, y: 0.5, ratio: 1, angle: 0 });
   // Compute the fitted extent once. Lock that same box for subsequent edits
   // without synchronously indexing and rendering the entire graph twice.
-  renderer.refresh();
+  redraw(renderer, movedOnly);
   if (graph.order > 1) renderer.setCustomBBox(renderer.getBBox());
 }
 
@@ -359,7 +366,7 @@ export default function GraphCanvas(props: Props) {
         },
         { attributes: ["x", "y"] },
       );
-      finish();
+      finish(true);
       return;
     }
     visual.clear();
@@ -418,16 +425,16 @@ export default function GraphCanvas(props: Props) {
         frame = requestAnimationFrame(populate);
         return;
       }
-      finish();
+      finish(false);
     }
-    function finish() {
+    function finish(movedOnly: boolean) {
       populated.current = { renderer: stage, graph, appearance };
       displayScale.current = scale;
       if (fit) {
-        fitGraph(stage);
+        fitGraph(stage, movedOnly);
         fitted.current = fitToken;
       } else {
-        stage.refresh();
+        redraw(stage, movedOnly);
       }
       highlightCurrent(stage);
       if (container) {
