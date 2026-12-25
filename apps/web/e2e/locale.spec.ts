@@ -86,6 +86,18 @@ test("language changes preserve seeded requests, saved project data and numerica
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(390);
+    // The page must fit immediately, then the renderer must resize its layers.
+    await expect
+      .poll(() =>
+        page.locator("div.sigma-stage").evaluate((stage) => {
+          const layers = Array.from(stage.querySelectorAll("canvas"));
+          return (
+            layers.length > 0 &&
+            layers.every((layer) => layer.clientWidth === stage.clientWidth)
+          );
+        }),
+      )
+      .toBe(true);
     await page.screenshot({
       path: info.outputPath("generator-" + copy.id + ".png"),
       fullPage: true,

@@ -968,6 +968,8 @@ button.danger:hover {
 
 .sigma-stage {
   bottom: 4rem;
+  /* The drawing buffers keep their old size until Sigma processes a resize. */
+  overflow: clip;
 }
 
 .sigma-stage:focus-visible {
