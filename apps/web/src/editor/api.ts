@@ -1,4 +1,7 @@
 import type {
+  FailureDesign,
+  FailureStudyOutput,
+  GraphRevision,
   BaselineReport,
   CausalReport,
   CausalRequest,
@@ -191,6 +194,17 @@ export function getGraph(id: string): Promise<GetGraphResponse> {
   return request(`${graphsURL}/${encodeURIComponent(id)}`);
 }
 
+export function getGraphRevision(
+  id: string,
+  revision: number,
+  signal?: AbortSignal,
+): Promise<GraphRevision> {
+  return request(
+    `${graphsURL}/${encodeURIComponent(id)}/revisions/${revision}`,
+    { signal },
+  );
+}
+
 export async function hideGraph(id: string, revision: number) {
   await checkedFetch(
     `${graphsURL}/${encodeURIComponent(id)}?expected_revision=${revision}`,
@@ -344,6 +358,26 @@ export function controlSimulation(
 }
 
 const experimentsURL = "/api/experiments";
+
+// Preserve the server's JSON representation when saving a verified study.
+// Parsing and re-encoding numbers in JavaScript can discard signed zero.
+export async function failureStudy(
+  input: FailureDesign | File,
+  signal: AbortSignal,
+) {
+  const opening = input instanceof File;
+  const response = await checkedFetch(
+    experimentsURL + (opening ? "/failures/verify" : "/failures/evaluate"),
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: opening ? input : JSON.stringify(input),
+      signal,
+    },
+  );
+  const raw = await response.text();
+  return { study: JSON.parse(raw) as FailureStudyOutput, raw };
+}
 
 export function previewExperiment(
   design: ExperimentDesignInput,

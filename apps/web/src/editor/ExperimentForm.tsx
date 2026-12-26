@@ -23,7 +23,7 @@ export default function ExperimentForm({
     >
       <p>
         {t(
-          "Experiments generate new networks for each repetition. To run the graph open in the editor, choose Simulate.",
+          "Experiments generate new networks for each repetition in this mode. Choose Saved networks to compare existing revisions.",
         )}
       </p>
       <div className="analytics-controls">

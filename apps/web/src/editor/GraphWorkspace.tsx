@@ -1,3 +1,4 @@
+import ShareContents from "./ShareContents";
 import { useMessages } from "../locale";
 import { shellMessages } from "./shellMessages";
 import {
@@ -708,6 +709,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
               "Backups include drafts, hidden projects, and saved results. Keep the file private.",
             )}
           </p>
+          <ShareContents kind="backup" />
           <a href={projectBackupURL} download>
             {t("Download library backup")}
           </a>
@@ -763,6 +765,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 workspace.recovered &&
                 t(" · Recovered draft")}
             </p>
+            {!snapshot && !preview && <ShareContents kind="revision" />}
           </div>
           <button
             type="button"
@@ -1064,6 +1067,10 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             <GraphSimulation
               key={panel}
               experiments={experiments}
+              onBranch={(branch) => {
+                if (workspace.start(branch, true)) resetView();
+              }}
+              projects={workspace.list}
               theme={theme}
               graph={graph}
               project={workspace.dirty ? null : active}
@@ -1101,9 +1108,13 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             }}
           />
         )}
-        {panel === "project" && project && (
+        {panel === "project" && project && active && (
           <ProjectPanel
-            key={project.id}
+            key={project.id + ":" + active.revision}
+            revision={active.revision}
+            onBranch={(branch) => {
+              if (workspace.start(branch, true)) resetView();
+            }}
             project={project}
             state={{
               query: filter.query,

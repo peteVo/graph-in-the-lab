@@ -1,3 +1,4 @@
+import { RepeatCharts } from "./RepeatCharts";
 import type {
   Cell,
   CellSummary,
@@ -6,12 +7,13 @@ import type {
   Interval,
   ReportOptionsOutput,
 } from "@graph-in-the-lab/contracts";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { experimentReport } from "./api";
 import ResearchExport from "./ResearchExport";
 import { families, strategies } from "./experimentDesign";
 import { useMessages, type DisplayNumber } from "../locale";
 import simulationMessages from "./simulationMessages";
+import ResultInsights, { MatchedDifferences } from "./ResultInsights";
 
 export function cellLabel(
   cell: Cell,
@@ -141,7 +143,13 @@ function SummaryTable({ data }: { data: ExperimentReport }) {
   );
 }
 
-function Effects({ data }: { data: ExperimentReport }) {
+function Effects({
+  data,
+  record,
+}: {
+  data: ExperimentReport;
+  record: ExperimentRecord;
+}) {
   const { t, number } = useMessages(simulationMessages);
   if (!data.comparisons.length)
     return <p>{t("Include a second cell to compare effects.")}</p>;
@@ -170,20 +178,33 @@ function Effects({ data }: { data: ExperimentReport }) {
           </thead>
           <tbody>
             {data.comparisons.map((c) => (
-              <tr key={c.index}>
-                <th scope="row">
-                  {number(c.index + 1)}.{" "}
-                  {cellLabel(data.cells[c.index].cell, t, number)}
-                </th>
-                <td>{t(c.method === "paired" ? "Paired" : "Welch")}</td>
-                <td>{format(c.effect, number)}</td>
-                <td>{format(c.se, number)}</td>
-                <td>{bounds(c.interval, number)}</td>
-                <td>{format(c.statistic, number)}</td>
-                <td>{format(c.degrees_of_freedom, number)}</td>
-                <td>{format(c.p_value, number)}</td>
-                <td>{format(c.adjusted_p, number)}</td>
-              </tr>
+              <Fragment key={c.index}>
+                <tr>
+                  <th scope="row">
+                    {number(c.index + 1)}.{" "}
+                    {cellLabel(data.cells[c.index].cell, t, number)}
+                  </th>
+                  <td>{t(c.method === "paired" ? "Paired" : "Welch")}</td>
+                  <td>{format(c.effect, number)}</td>
+                  <td>{format(c.se, number)}</td>
+                  <td>{bounds(c.interval, number)}</td>
+                  <td>{format(c.statistic, number)}</td>
+                  <td>{format(c.degrees_of_freedom, number)}</td>
+                  <td>{format(c.p_value, number)}</td>
+                  <td>{format(c.adjusted_p, number)}</td>
+                </tr>
+                {c.method === "paired" && (
+                  <tr>
+                    <td colSpan={9}>
+                      <MatchedDifferences
+                        record={record}
+                        report={data}
+                        comparisonIndex={c.index}
+                      />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
           </tbody>
         </table>
@@ -295,6 +316,7 @@ export default function ExperimentStatistics({
           "Small samples and skewed outcomes can give unreliable intervals and tests. Student’s t intervals can extend beyond 0 and 1 even though individual shares stay within those limits. A dash indicates missing estimates. Tests and intervals require at least two repetitions and a nonzero SE.",
         )}
       </p>
+      <ResultInsights record={record} report={report} />
       {issue ? (
         <p role="alert">
           {t(issue)}{" "}
@@ -310,6 +332,7 @@ export default function ExperimentStatistics({
         </p>
       ) : report ? (
         <>
+          <RepeatCharts record={record} report={report} />
           {report.options.resamples > 0 && (
             <p>
               {t(
@@ -323,7 +346,7 @@ export default function ExperimentStatistics({
           )}
           <ResearchExport id={record.id} options={report.options} />
           <SummaryTable data={report} />
-          <Effects data={report} />
+          <Effects data={report} record={record} />
         </>
       ) : (
         <p aria-live="polite">{t("Calculating statistics…")}</p>

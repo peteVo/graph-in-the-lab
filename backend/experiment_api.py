@@ -12,7 +12,15 @@ from backend.experiment_store import (
     ExperimentStore,
 )
 from backend.experiments import ExperimentDesign
-from backend.graph_api import APIError
+from backend.failure_analysis import FailureAnalysisError
+from backend.failure_study import (
+    MAX_STUDY_BYTES,
+    FailureDesign,
+    FailureStudy,
+    evaluate_failures,
+    verify_failure_study,
+)
+from backend.graph_api import APIError, Store
 from backend.project_api import STORAGE_UNAVAILABLE
 from backend.research.export import MIME, ResearchFormat, export_results
 from backend.simulation_api import Worker
@@ -27,6 +35,34 @@ router = APIRouter(
         409: {"model": APIError, "description": "Queue or plan conflict"},
     },
 )
+
+
+@router.post(
+    "/failures/evaluate",
+    operation_id="evaluateFailureStudy",
+    max_body_size=16384,
+    responses={400: {"model": APIError, "description": "Unsupported comparison"}},
+)
+def failure_study(design: FailureDesign, store: Store) -> FailureStudy:
+    try:
+        return evaluate_failures(design, store)
+    except FailureAnalysisError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@router.post(
+    "/failures/verify",
+    operation_id="verifyFailureStudy",
+    max_body_size=MAX_STUDY_BYTES,
+    responses={
+        400: {"model": APIError, "description": "Study could not be reproduced"}
+    },
+)
+def verify_study(study: FailureStudy) -> FailureStudy:
+    try:
+        return verify_failure_study(study)
+    except FailureAnalysisError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 
 @router.post("/preview", operation_id="previewExperiment", max_body_size=16384)

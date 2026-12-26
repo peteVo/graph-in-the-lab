@@ -3639,6 +3639,275 @@
         "title": "ExportOptions",
         "type": "object"
       },
+      "FailureCase": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/FailureMetrics"
+          }
+        },
+        "required": [
+          "id",
+          "metrics"
+        ],
+        "title": "FailureCase",
+        "type": "object"
+      },
+      "FailureDesign": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SimulationGraphRef"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "target": {
+            "enum": [
+              "node",
+              "edge"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sources",
+          "target",
+          "note"
+        ],
+        "title": "FailureDesign",
+        "type": "object"
+      },
+      "FailureMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "minimum": 0.0,
+            "title": "Components",
+            "type": "integer"
+          },
+          "edges": {
+            "minimum": 0.0,
+            "title": "Edges",
+            "type": "integer"
+          },
+          "largest": {
+            "minimum": 0.0,
+            "title": "Largest",
+            "type": "integer"
+          },
+          "nodes": {
+            "minimum": 0.0,
+            "title": "Nodes",
+            "type": "integer"
+          },
+          "reachable_pairs": {
+            "minimum": 0.0,
+            "title": "Reachable Pairs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nodes",
+          "edges",
+          "components",
+          "largest",
+          "reachable_pairs"
+        ],
+        "title": "FailureMetrics",
+        "type": "object"
+      },
+      "FailureReport": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/FailureMetrics"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/FailureCase"
+            },
+            "maxItems": 500,
+            "title": "Cases",
+            "type": "array"
+          },
+          "graph_id": {
+            "format": "uuid",
+            "title": "Graph Id",
+            "type": "string"
+          },
+          "graph_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "result_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Result Sha256",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "splits": {
+            "minimum": 0.0,
+            "title": "Splits",
+            "type": "integer"
+          },
+          "target": {
+            "enum": [
+              "node",
+              "edge"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "version": {
+            "const": "single-failure-1",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "graph_id",
+          "revision",
+          "graph_sha256",
+          "target",
+          "baseline",
+          "cases",
+          "splits",
+          "result_sha256"
+        ],
+        "title": "FailureReport",
+        "type": "object"
+      },
+      "FailureSnapshot-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Input"
+          },
+          "report": {
+            "$ref": "#/components/schemas/FailureReport"
+          }
+        },
+        "required": [
+          "graph",
+          "report"
+        ],
+        "title": "FailureSnapshot",
+        "type": "object"
+      },
+      "FailureSnapshot-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/Graph-Output"
+          },
+          "report": {
+            "$ref": "#/components/schemas/FailureReport"
+          }
+        },
+        "required": [
+          "graph",
+          "report"
+        ],
+        "title": "FailureSnapshot",
+        "type": "object"
+      },
+      "FailureStudy-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "const": "failure-study-1",
+            "title": "Format",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "snapshots": {
+            "items": {
+              "$ref": "#/components/schemas/FailureSnapshot-Input"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Snapshots",
+            "type": "array"
+          },
+          "study_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Study Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "snapshots",
+          "note",
+          "study_sha256"
+        ],
+        "title": "FailureStudy",
+        "type": "object"
+      },
+      "FailureStudy-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "const": "failure-study-1",
+            "title": "Format",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "snapshots": {
+            "items": {
+              "$ref": "#/components/schemas/FailureSnapshot-Output"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Snapshots",
+            "type": "array"
+          },
+          "study_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Study Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "snapshots",
+          "note",
+          "study_sha256"
+        ],
+        "title": "FailureStudy",
+        "type": "object"
+      },
       "FoodWebReport": {
         "additionalProperties": false,
         "properties": {
@@ -8513,6 +8782,168 @@
         ]
       }
     },
+    "/api/experiments/failures/evaluate": {
+      "post": {
+        "operationId": "evaluateFailureStudy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FailureDesign"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureStudy-Output"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Unsupported comparison"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Experiment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or plan conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Failure Study",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/experiments/failures/verify": {
+      "post": {
+        "operationId": "verifyFailureStudy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FailureStudy-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureStudy-Output"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Study could not be reproduced"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Experiment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or plan conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Verify Study",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
     "/api/experiments/preview": {
       "post": {
         "operationId": "previewExperiment",
@@ -9525,6 +9956,92 @@
           }
         },
         "summary": "Get Graph Revision",
+        "tags": [
+          "graphs"
+        ]
+      }
+    },
+    "/api/graphs/{graph_id}/revisions/{revision}/failures": {
+      "get": {
+        "operationId": "compareFailures",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "graph_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Graph Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target",
+            "required": true,
+            "schema": {
+              "enum": [
+                "node",
+                "edge"
+              ],
+              "title": "Target",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Failure analysis is unsupported"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Graph or revision not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare Failures",
         "tags": [
           "graphs"
         ]

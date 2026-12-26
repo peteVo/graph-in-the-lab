@@ -1948,3 +1948,128 @@ th[aria-sort="descending"] .table-sort::after {
 .causal-editor td select {
   min-width: 5rem;
 }
+
+.failure-study {
+  overflow-wrap: anywhere;
+}
+.failure-study h4 {
+  font-size: 1rem;
+  margin: 1rem 0 0.45rem;
+}
+.failure-study .study-source {
+  flex: 1 1 15rem;
+}
+.failure-study .check-field {
+  margin-bottom: 0.8rem;
+}
+.failure-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1rem;
+}
+.failure-case {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+.failure-diagram {
+  display: block;
+  width: 100%;
+  max-height: 17rem;
+  background: var(--canvas-background);
+}
+.failure-case .experiment-table {
+  max-height: 21rem;
+}
+.failure-case .experiment-table :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.failure-case .experiment-table thead th {
+  overflow-wrap: normal;
+  hyphens: auto;
+  font-size: 0.75rem;
+  padding-inline: 0.35rem;
+}
+.failure-study .study-source select {
+  max-width: 100%;
+  width: 100%;
+}
+.failure-study .study-source {
+  min-width: 0;
+}
+.failure-case .experiment-table button {
+  text-align: start;
+  max-width: 14rem;
+}
+.failure-case small {
+  display: block;
+  font-weight: 400;
+}
+.share-contents {
+  max-width: 46rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  margin-block: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.share-contents summary,
+.link-challenge summary {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.share-contents h4,
+.share-contents p {
+  margin-block: 0.4rem;
+}
+.link-challenge .edit-field {
+  margin-block: 0.65rem;
+}
+.link-challenge :is(select, textarea) {
+  max-width: 100%;
+  width: 100%;
+}
+.link-challenge textarea {
+  min-height: 5rem;
+}
+.repeat-chart {
+  width: min(100%, 32rem);
+  display: block;
+  margin: 0.6rem auto;
+  font-size: 0.625rem;
+}
+.repeat-chart text {
+  fill: var(--ink);
+}
+.paired-chart,
+.matched-differences {
+  white-space: normal;
+  max-width: 40rem;
+}
+.repeat-cell,
+.matched-differences {
+  padding-block: 0.4rem;
+}
+.repeat-cell summary,
+.matched-differences summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.revision-history {
+  overflow-wrap: anywhere;
+}
+.revision-history :is(h4, h5) {
+  font-size: 0.875rem;
+  margin-block: 0.85rem 0.35rem;
+}
+.revision-history ul {
+  padding-inline-start: 1.2rem;
+  margin-block: 0.3rem;
+}
+.revision-diff {
+  max-height: 20rem;
+  overflow: auto;
+}
+.revision-branch .edit-field {
+  margin-bottom: 0.6rem;
+}

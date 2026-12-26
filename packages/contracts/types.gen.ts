@@ -1837,6 +1837,160 @@ export type ExportOptions = {
 };
 
 /**
+ * FailureCase
+ */
+export type FailureCase = {
+    /**
+     * Id
+     */
+    id: string;
+    metrics: FailureMetrics;
+};
+
+/**
+ * FailureDesign
+ */
+export type FailureDesign = {
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Sources
+     */
+    sources: Array<SimulationGraphRef>;
+    /**
+     * Target
+     */
+    target: 'node' | 'edge';
+};
+
+/**
+ * FailureMetrics
+ */
+export type FailureMetrics = {
+    /**
+     * Components
+     */
+    components: number;
+    /**
+     * Edges
+     */
+    edges: number;
+    /**
+     * Largest
+     */
+    largest: number;
+    /**
+     * Nodes
+     */
+    nodes: number;
+    /**
+     * Reachable Pairs
+     */
+    reachable_pairs: number;
+};
+
+/**
+ * FailureReport
+ */
+export type FailureReport = {
+    baseline: FailureMetrics;
+    /**
+     * Cases
+     */
+    cases: Array<FailureCase>;
+    /**
+     * Graph Id
+     */
+    graph_id: string;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Result Sha256
+     */
+    result_sha256: string;
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Splits
+     */
+    splits: number;
+    /**
+     * Target
+     */
+    target: 'node' | 'edge';
+    /**
+     * Version
+     */
+    version: 'single-failure-1';
+};
+
+/**
+ * FailureSnapshot
+ */
+export type FailureSnapshotInput = {
+    graph: GraphInput;
+    report: FailureReport;
+};
+
+/**
+ * FailureSnapshot
+ */
+export type FailureSnapshotOutput = {
+    graph: GraphOutput;
+    report: FailureReport;
+};
+
+/**
+ * FailureStudy
+ */
+export type FailureStudyInput = {
+    /**
+     * Format
+     */
+    format: 'failure-study-1';
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Snapshots
+     */
+    snapshots: Array<FailureSnapshotInput>;
+    /**
+     * Study Sha256
+     */
+    study_sha256: string;
+};
+
+/**
+ * FailureStudy
+ */
+export type FailureStudyOutput = {
+    /**
+     * Format
+     */
+    format: 'failure-study-1';
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Snapshots
+     */
+    snapshots: Array<FailureSnapshotOutput>;
+    /**
+     * Study Sha256
+     */
+    study_sha256: string;
+};
+
+/**
  * FoodWebReport
  */
 export type FoodWebReport = {
@@ -4414,6 +4568,88 @@ export type CreateExperimentResponses = {
 
 export type CreateExperimentResponse = CreateExperimentResponses[keyof CreateExperimentResponses];
 
+export type EvaluateFailureStudyData = {
+    body: FailureDesign;
+    path?: never;
+    query?: never;
+    url: '/api/experiments/failures/evaluate';
+};
+
+export type EvaluateFailureStudyErrors = {
+    /**
+     * Unsupported comparison
+     */
+    400: ApiError;
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type EvaluateFailureStudyError = EvaluateFailureStudyErrors[keyof EvaluateFailureStudyErrors];
+
+export type EvaluateFailureStudyResponses = {
+    /**
+     * Successful Response
+     */
+    200: FailureStudyOutput;
+};
+
+export type EvaluateFailureStudyResponse = EvaluateFailureStudyResponses[keyof EvaluateFailureStudyResponses];
+
+export type VerifyFailureStudyData = {
+    body: FailureStudyInput;
+    path?: never;
+    query?: never;
+    url: '/api/experiments/failures/verify';
+};
+
+export type VerifyFailureStudyErrors = {
+    /**
+     * Study could not be reproduced
+     */
+    400: ApiError;
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type VerifyFailureStudyError = VerifyFailureStudyErrors[keyof VerifyFailureStudyErrors];
+
+export type VerifyFailureStudyResponses = {
+    /**
+     * Successful Response
+     */
+    200: FailureStudyOutput;
+};
+
+export type VerifyFailureStudyResponse = VerifyFailureStudyResponses[keyof VerifyFailureStudyResponses];
+
 export type PreviewExperimentData = {
     body: ExperimentDesignInput;
     path?: never;
@@ -4962,6 +5198,53 @@ export type GetGraphRevisionResponses = {
 };
 
 export type GetGraphRevisionResponse = GetGraphRevisionResponses[keyof GetGraphRevisionResponses];
+
+export type CompareFailuresData = {
+    body?: never;
+    path: {
+        /**
+         * Graph Id
+         */
+        graph_id: string;
+        /**
+         * Revision
+         */
+        revision: number;
+    };
+    query: {
+        /**
+         * Target
+         */
+        target: 'node' | 'edge';
+    };
+    url: '/api/graphs/{graph_id}/revisions/{revision}/failures';
+};
+
+export type CompareFailuresErrors = {
+    /**
+     * Failure analysis is unsupported
+     */
+    400: ApiError;
+    /**
+     * Graph or revision not found
+     */
+    404: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CompareFailuresError = CompareFailuresErrors[keyof CompareFailuresErrors];
+
+export type CompareFailuresResponses = {
+    /**
+     * Successful Response
+     */
+    200: FailureReport;
+};
+
+export type CompareFailuresResponse = CompareFailuresResponses[keyof CompareFailuresResponses];
 
 export type GetHealthData = {
     body?: never;

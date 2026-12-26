@@ -1,4 +1,9 @@
+import type { Graph } from "./graph";
+import FailureStudy from "./FailureStudy";
+import { failureMessages } from "./failureMessages";
 import type {
+  ProjectDetails,
+  SimulationGraphRef,
   ExperimentEntry,
   ExperimentRecord,
   ExperimentPreview,
@@ -271,12 +276,18 @@ function RunTable({
 }
 
 export default function GraphExperiments({
+  project,
+  projects,
+  onBranch,
   details,
   open,
   opening,
   record,
   setRecord,
 }: {
+  project: SimulationGraphRef | null;
+  projects: ProjectDetails[];
+  onBranch: (graph: Graph) => void;
   details: HTMLElement | null;
   open: (id: string) => void;
   opening: boolean;
@@ -284,6 +295,8 @@ export default function GraphExperiments({
   setRecord: (record: ExperimentRecord | null) => void;
 }) {
   const { t, number } = useMessages(simulationMessages);
+  const { t: label } = useMessages(failureMessages);
+  const [saved, setSaved] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [draft, setDraft] = useState<ExperimentPreview | null>(null);
   const [paused, setPaused] = useState(false);
@@ -356,12 +369,31 @@ export default function GraphExperiments({
     <div className="experiment">
       {details &&
         createPortal(
-          <History
-            key={record?.id ?? "design"}
-            busy={disabled}
-            selected={record}
-            select={(id) => void perform((signal) => getExperiment(id, signal))}
-          />,
+          saved ? (
+            <div className="run-history">
+              <p className="inspector-hint">
+                {label(
+                  "Downloads include only the selected revisions and the comparison. Save the JSON file to reopen it later.",
+                )}
+              </p>
+              <h3>{label("Read the results")}</h3>
+              <p>
+                {label(
+                  "A reachable pair consists of two distinct nodes joined by a path. Each pair counts once. Isolated nodes each form a component.",
+                )}
+              </p>
+            </div>
+          ) : (
+            <History
+              key={record?.id ?? "design"}
+              busy={disabled}
+              selected={record}
+              select={(id) => {
+                setSaved(false);
+                void perform((signal) => getExperiment(id, signal));
+              }}
+            />
+          ),
           details,
         )}
       {issue && (
@@ -370,16 +402,50 @@ export default function GraphExperiments({
         </p>
       )}
       {!record && (
-        <div hidden={!!draft}>
-          <ExperimentForm
-            busy={disabled}
-            submit={(fields) =>
-              void perform((signal) =>
-                previewExperiment(readDesign(fields), signal),
-              )
-            }
-          />
-        </div>
+        <>
+          {!draft && (
+            <div
+              className="button-pair file-options"
+              role="group"
+              aria-label={label("Experiment input")}
+            >
+              <button
+                type="button"
+                disabled={disabled}
+                aria-pressed={!saved}
+                onClick={() => setSaved(false)}
+              >
+                {label("Generated networks")}
+              </button>
+              <button
+                type="button"
+                disabled={disabled}
+                aria-pressed={saved}
+                onClick={() => setSaved(true)}
+              >
+                {label("Saved networks")}
+              </button>
+            </div>
+          )}
+          {saved && (
+            <FailureStudy
+              onBranch={onBranch}
+              key={project?.id ?? "library"}
+              project={project}
+              projects={projects}
+            />
+          )}
+          <div hidden={!!draft || saved}>
+            <ExperimentForm
+              busy={disabled}
+              submit={(fields) =>
+                void perform((signal) =>
+                  previewExperiment(readDesign(fields), signal),
+                )
+              }
+            />
+          </div>
+        </>
       )}
       {preview && (
         <>

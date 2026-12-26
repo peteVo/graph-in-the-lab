@@ -1,3 +1,9 @@
+import { challengeMessages } from "./editor/challengeMessages";
+import { shareMessages } from "./editor/shareMessages";
+import repeatMessages from "./editor/repeatMessages";
+import { failureMessages } from "./editor/failureMessages";
+import { revisionMessages } from "./editor/revisionMessages";
+import resultMessages from "./editor/resultMessages";
 import { traceMessages, traceText } from "./editor/traceMessages";
 import { modelMessages } from "./editor/modelMessages";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
@@ -29,6 +35,12 @@ test("translated templates retain every interpolation and the workbench keys", (
   for (const catalog of [
     shellMessages,
     modelMessages,
+    challengeMessages,
+    shareMessages,
+    repeatMessages,
+    failureMessages,
+    revisionMessages,
+    resultMessages,
     traceMessages,
     graphMessages,
     simulationMessages,

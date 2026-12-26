@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { exportExperiment, type ResearchFormat } from "./api";
 import { useMessages } from "../locale";
 import simulationMessages from "./simulationMessages";
+import ShareContents from "./ShareContents";
 
 const formats: Record<ResearchFormat, string> = {
   zip: "Research bundle · ZIP",
@@ -46,6 +47,7 @@ export default function ResearchExport({
   }
   return (
     <section className="research-export" aria-label={t("Research export")}>
+      {kind === "zip" && <ShareContents kind="research" />}
       <div className="button-pair">
         <label className="edit-field">
           {t("Export format")}
@@ -70,12 +72,9 @@ export default function ResearchExport({
           {busy ? t("Preparing…") : t("Download")}
         </button>
       </div>
-      <p className="inspector-hint">
-        {kind === "zip"
-          ? t(
-              "Includes data, the comparison report, figures, runnable code, graph projects and checksums for this experiment.",
-            )
-          : kind === "py" || kind === "ipynb"
+      {kind !== "zip" && (
+        <p className="inspector-hint">
+          {kind === "py" || kind === "ipynb"
             ? t(
                 "Recomputes each endpoint with Python and NetworkX. Required versions appear in the file.",
               )
@@ -90,7 +89,8 @@ export default function ResearchExport({
                 : t(
                     "Shows repetitions, means and the selected 95% intervals where available.",
                   )}
-      </p>
+        </p>
+      )}
       {issue && <p role="alert">{t(issue)}</p>}
     </section>
   );

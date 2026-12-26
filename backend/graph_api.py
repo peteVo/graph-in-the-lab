@@ -1,9 +1,15 @@
 from typing import Annotated, Any, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 from pydantic import Field
 
+from backend.failure_analysis import (
+    FailureAnalysisError,
+    FailureReport,
+    FailureTarget,
+    compute_failure_report,
+)
 from backend.graph import Graph, GraphModel
 from backend.graph_store import GraphRevision, GraphStore, GraphSummary
 
@@ -84,3 +90,27 @@ def get_graph_revision(
     graph_id: UUID, revision: Annotated[int, Path(ge=1)], store: Store
 ) -> GraphRevision:
     return store.read(graph_id, revision)
+
+
+@router.get(
+    "/{graph_id}/revisions/{revision}/failures",
+    responses={
+        400: {"model": APIError, "description": "Failure analysis is unsupported"},
+        404: NOT_FOUND[404],
+    },
+    operation_id="compareFailures",
+    response_model=FailureReport,
+)
+def compare_failures(
+    graph_id: UUID,
+    revision: Annotated[int, Path(ge=1)],
+    target: FailureTarget,
+    store: Store,
+) -> FailureReport:
+    snapshot = store.read(graph_id, revision)
+    try:
+        return compute_failure_report(
+            snapshot.graph, snapshot.id, snapshot.revision, target
+        )
+    except FailureAnalysisError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error

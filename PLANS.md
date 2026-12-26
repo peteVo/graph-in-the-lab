@@ -220,17 +220,192 @@ Test accessible navigation on desktop and mobile, replay demonstrations against 
 
 Review both translations with fluent readers. Test fallback to English, text expansion, keyboard flows and the same seeded project in all three languages. Verify that locale changes preserve saved parameters and numerical results.
 
-## Longer-term opportunities
+## Completed milestone summary
 
-Revisit these ideas after pilot feedback. They have no assigned milestone or release date.
+| Milestones | Delivered | Evidence |
+| --- | --- | --- |
+| M00–M07 | Toolchain, schema, canvas and table editing, generation, files, layouts, local projects and learning workspace | [Workbench](docs/WORKBENCH.md) |
+| M08–M17 | Analytics, algorithm playback, structure, simulation, diffusion, robustness, experiments, comparative statistics and reproducible exports | [Science](docs/SCIENCE.md) and [research export](docs/RESEARCH-EXPORT.md) |
+| M18–M22 | Biology data provenance, interaction analysis and educational circuit, balance and ecology models | [Biology sources](docs/BIOLOGY-SOURCES.md) |
+| M23–M28 | Dataset splits, embeddings, baselines, graph learning, navigation and qualified causal examples | [Graph learning](docs/GRAPH-LEARNING.md) |
+| M29–M35 | Scaling, privacy, accessibility, packaging, tutorials, usability, independent scientific checks and performance measurements | [Verification](docs/VERIFICATION.md) and [performance](docs/PERFORMANCE.md) |
+| M37 | Offline projects for Vermont, Iris and Wine with source records | [Guided projects](docs/TUTORIALS.md#guided-projects-with-real-observations) |
 
-- Interactive university course modules with exercises.
-- A visual workflow builder for experiments.
-- A Python SDK for researchers.
-- A curated collection of reproducible projects based on published experiments.
-- Optional local AI assistance for explaining algorithms and results, with the full workbench usable without it.
+The expansion starts with 37 complete milestones. The release gates for M36, M38, M39 and M40 remain open. No manual evidence can be inferred from hosted tests.
+
+## Phase H — Experiments and research
+
+The 2026-12-26 expansion includes all 150 [backlog items](docs/EXPANSION.md). Work in dependency order, including M53 before M52. Keep the earlier verified beta candidate separate from new builds. Each milestone needs the listed checks, the common [verification requirements](docs/VERIFICATION.md) and evidence for its entire range before closure. A completed slice may ship independently.
+
+### M41 — Experiments on saved graphs (IN PROGRESS)
+
+Depends on M06, M14, M15. Backlog 001–003, 031–040, 111.
+
+Freeze a saved revision, enumerate edge and node failures, compare scenarios, budgets, recovery and grouped disruptions, then separate process variation from network variation.
+
+**Acceptance criteria**
+
+Use the bridge fixture, disconnected graphs and empty inputs. Reproduce the exact output from the immutable snapshot after editing the original. Check cancellation, bounds, stale results and navigation.
+
+### M42 — Revision comparison and branching (IN PROGRESS)
+
+Depends on M06, M05. Backlog 005–008, 021–030, 081.
+
+Show separate topology, property and layout changes, branch scenarios, compare synchronized views, support bulk editing and annotations, and recover divergent edits.
+
+**Acceptance criteria**
+
+A coordinate-only edit produces zero structural changes. Branch creation, rollback and import preserve parent revisions and identifiers.
+
+### M43 — Results and scientific interpretation (IN PROGRESS)
+
+Depends on M16, M17. Backlog 041–050, 091–100.
+
+Explain units, uncertainty and missing runs. Add explicit questions, paired comparisons, sensitivity, convergence, resampling, linked views, figures and print output.
+
+**Acceptance criteria**
+
+Test matched and independent fixtures, missing data, zero variance and deterministic repeats. Verify accessible numeric alternatives and export fidelity.
+
+### M44 — Portable research studies (IN PROGRESS)
+
+Depends on M06, M17, M41. Backlog 051–060.
+
+Bundle selected work and evidence, inspect and reproduce offline, explain discrepancies, retain notes, provenance and citations, and migrate older studies.
+
+**Acceptance criteria**
+
+A second installation can inspect the chosen study without executing imported code. Reject modified records and exclude unrelated library content.
+
+## Phase I — Data, teaching and network science
+
+### M45 — Data import and cleaning (PLANNED)
+
+Depends on M04, M06. Backlog 011–020.
+
+Save recipes, type columns, audit joins, review corrections, import matrices and refresh sources.
+
+**Acceptance criteria**
+
+Keep identifiers and raw values stable across locales. Rejected rows are traceable and invalid updates leave projects unchanged.
+
+### M46 — Algorithm comparison (PLANNED)
+
+Depends on M08, M09. Backlog 061–070.
+
+Synchronize traces, show state and work counts, teach ties and counterexamples, add components, matching and route alternatives.
+
+**Acceptance criteria**
+
+Check trace events against small hand solutions. Verify keyboard replay and equal-cost ties without relying on elapsed animation time.
+
+### M47 — Network statistics and reference models (PLANNED)
+
+Depends on M08, M10, M16. Backlog 071–080.
+
+Add reference ensembles, stability, mixing, structural roles, personalized ranking, spectral analysis and small pattern counts.
+
+**Acceptance criteria**
+
+Verify exact tiny cases, explicit null hypotheses, reproducible samples, edge restrictions, convergence limits and uncertainty.
+
+### M48 — Performance, recovery and access (PLANNED)
+
+Depends on M29, M30, M35. Backlog 009, 131–140.
+
+Allow useful work while rendering, profile heavy stages, add level of detail, recovery rehearsal, storage management, diagnostics and nonvisual playback.
+
+**Acceptance criteria**
+
+Preserve existing budgets. Repeat 240, 1000 and 10000 node fixtures, interruption and recovery checks, keyboard workflows and language regressions.
+
+## Phase J — Time, courses and graph learning
+
+### M49 — Temporal networks (PLANNED)
+
+Depends on M42, M45. Backlog 082–086.
+
+Import ordered events with time semantics, brush windows and analyze dynamic reachability, group change and burstiness.
+
+**Acceptance criteria**
+
+Use fixtures where static reachability fails in time. Verify tied timestamps, window boundaries and observation gaps.
+
+### M50 — Interactive courses (PLANNED)
+
+Depends on M07, M32, M37. Backlog 004, 010, 112–120, 121–130.
+
+Provide offline assignments, instructor views, hints, variants, explanations and peer review across guided projects.
+
+**Acceptance criteria**
+
+Verify valid alternative answers, independent student copies, reset safety, accessible controls and separate instructor keys.
+
+### M51 — Graph learning experiments (PLANNED)
+
+Depends on M23–M28, M43. Backlog 101–110.
+
+Retain individual reports, compare fair splits and ablations, inspect calibration and errors, and teach message passing.
+
+**Acceptance criteria**
+
+Verify migration and split separation, prohibit target leakage, preserve CPU baselines and compare with hand calculations.
+
+## Phase K — Interoperability and extensions
+
+### M52 — Visual workflows (PLANNED)
+
+Depends on M45, M53. Backlog 143–145.
+
+Represent validated recipes as data, then add a visual editor with bounded formulas, preview and cancellation.
+
+**Acceptance criteria**
+
+Run identical recipes in the workbench and CLI. Reject cycles, invalid types, unbounded operations and executable input.
+
+### M53 — Python SDK and command line (PLANNED)
+
+Depends on M17, M41, M44. Backlog 141–142.
+
+Expose versioned validation, planning, execution, comparison and export using the workbench implementations.
+
+**Acceptance criteria**
+
+Use the same fixtures through Python, CLI and application. Check stable IDs, exit codes, error handling and machine-readable parity. Implement before M52.
+
+### M54 — Geographic and multilayer networks (PLANNED)
+
+Depends on M45, M49. Backlog 087–090.
+
+Support multiple edge types, coordinates and travel costs, accessibility analysis and group relationships.
+
+**Acceptance criteria**
+
+Check projection losses, coordinate units, layer-specific routes and offline operation with licensed examples.
+
+### M55 — Community lessons and datasets (PLANNED)
+
+Depends on M37, M50. Backlog 146–149.
+
+Add an offline catalog, provenance requirements, validation tools, declarative extensions and multilingual help search.
+
+**Acceptance criteria**
+
+Validate a new pack and reject malformed, unsafe or uncredited inputs. A clean core build works with zero packs.
+
+### M56 — Optional local research assistant (PLANNED)
+
+Depends on M43, M44, M55. Backlog 150.
+
+Ground explanations in selected evidence and documented definitions. Offer deterministic explanations when the optional local model is absent.
+
+**Acceptance criteria**
+
+Verify citations and figures against the report, test refusal of unsupported claims and confirm zero external data transfer and equivalent core functionality without the model.
 
 ## Progress
+
+M41–M44 are in progress. The first [saved-network workflow](docs/WORKBENCH.md#find-a-single-point-of-failure) covers individual failures, one-link design, revision comparisons and scenario drafts, offline study verification and generated-run explanations. [Checked capabilities](docs/EXPANSION.md) describe the implemented scope. The next comparison uses the same damage sequence for two repair policies. Grouped failures and nested process variation follow. The general research bundle, linked canvases, inference extensions and other unchecked items remain open.
 
 M00–M32 are done. Application revision `7215283550755dd8714f1194da87491896d76c08` passed source, core package and optional CPU package checks on Windows and Ubuntu. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
 

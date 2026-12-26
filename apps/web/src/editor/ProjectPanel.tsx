@@ -1,5 +1,8 @@
 import { useMessages } from "../locale";
 import { graphMessages } from "./graphMessages";
+import RevisionHistory from "./RevisionHistory";
+import ShareContents from "./ShareContents";
+import type { Graph } from "./graph";
 import type {
   ProjectDetails,
   SavedViewOutput,
@@ -24,6 +27,8 @@ type Props = {
   onView: (view: ViewStateOutput) => void;
   onHide: () => void;
   onSaveCopy: () => void;
+  onBranch: (graph: Graph) => void;
+  revision: number;
   onClose: () => void;
 };
 
@@ -36,6 +41,8 @@ export default function ProjectPanel({
   onView,
   onHide,
   onSaveCopy,
+  onBranch,
+  revision,
   onClose,
 }: Props) {
   const { t } = useMessages(graphMessages);
@@ -176,6 +183,7 @@ export default function ProjectPanel({
               </button>
             )}
           </div>
+          <ShareContents kind="project" />
         </form>
         <form
           className="project-form"
@@ -263,6 +271,7 @@ export default function ProjectPanel({
           {t(notice)}
         </p>
       )}
+      <RevisionHistory projectId={id} revision={revision} onBranch={onBranch} />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import type {
   ExperimentRecord,
+  ProjectDetails,
   SimulationFrame,
   SimulationGraphRef,
   SimulationRequest,
@@ -527,6 +528,8 @@ function Playback({
 
 export default function GraphSimulation({
   experiments,
+  projects,
+  onBranch,
   graph,
   theme,
   project,
@@ -536,6 +539,8 @@ export default function GraphSimulation({
 }: ReplayProps & {
   graph: Graph;
   experiments: boolean;
+  projects: ProjectDetails[];
+  onBranch: (graph: Graph) => void;
   project: SimulationGraphRef | null;
   close: () => void;
 }) {
@@ -610,6 +615,9 @@ export default function GraphSimulation({
         />
       ) : experiments ? (
         <GraphExperiments
+          onBranch={onBranch}
+          project={project}
+          projects={projects}
           record={record}
           setRecord={setRecord}
           details={details}

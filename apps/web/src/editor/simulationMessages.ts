@@ -529,10 +529,10 @@ const simulationMessages = {
   "Absent nodes": ["Fehlende Knoten", "Nút vắng mặt"],
   "Absent edges": ["Fehlende Kanten", "Cạnh vắng mặt"],
   "Removed at": ["Entfernt bei", "Bị loại bỏ tại"],
-  "Experiments generate new networks for each repetition. To run the graph open in the editor, choose Simulate.":
+  "Experiments generate new networks for each repetition in this mode. Choose Saved networks to compare existing revisions.":
     [
-      "Experimente erzeugen für jede Wiederholung neue Netzwerke. Um den im Editor geöffneten Graphen zu simulieren, wähle „Simulieren“.",
-      "Mỗi lần lặp thí nghiệm sẽ tạo mạng mới. Để chạy mô phỏng trên đồ thị đang mở trong trình chỉnh sửa, hãy chọn Mô phỏng.",
+      "In diesem Modus wird für jede Wiederholung ein neues Netzwerk erzeugt. Unter „Gespeicherte Netzwerke“ kannst du vorhandene Versionen vergleichen.",
+      "Trong chế độ này, mỗi lần lặp tạo mạng mới. Chọn Mạng đã lưu để so sánh các phiên bản hiện có.",
     ],
   "Plan SHA-256 · {hash}": [
     "Plan-SHA-256 · {hash}",
