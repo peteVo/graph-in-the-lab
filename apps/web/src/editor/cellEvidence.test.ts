@@ -3,7 +3,7 @@ import type {
   ExperimentRecord,
   ExperimentReport,
 } from "@graph-in-the-lab/contracts";
-import { matchedDifferences, summarizeCellRuns } from "./resultInsights";
+import { matchedDifferences, summarizeCellRuns } from "./cellEvidence";
 
 const a = {
   family: "er",

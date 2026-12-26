@@ -405,6 +405,8 @@ Verify citations and figures against the report, test refusal of unsupported cla
 
 ## Progress
 
+The first expansion push `2e79562` exposed a Windows module-resolution collision. The [correction](docs/DEVELOPMENT-LOG.md#2026-12-26--case-insensitive-module-resolution) needs fresh hosted verification.
+
 M41–M44 are in progress. The first [saved-network workflow](docs/WORKBENCH.md#find-a-single-point-of-failure) covers individual failures, one-link design, revision comparisons and scenario drafts, offline study verification and generated-run explanations. [Checked capabilities](docs/EXPANSION.md) describe the implemented scope. The next comparison uses the same damage sequence for two repair policies. Grouped failures and nested process variation follow. The general research bundle, linked canvases, inference extensions and other unchecked items remain open.
 
 M00–M32 are done. Application revision `7215283550755dd8714f1194da87491896d76c08` passed source, core package and optional CPU package checks on Windows and Ubuntu. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.

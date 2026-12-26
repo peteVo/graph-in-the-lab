@@ -4,7 +4,7 @@ import {
   chartBounds,
   pairedMean,
   runningSummaries,
-} from "./repeatCharts";
+} from "./repeatMath";
 
 describe("repeat charts", () => {
   it("calculates planned-order cumulative means and sample deviations", () => {

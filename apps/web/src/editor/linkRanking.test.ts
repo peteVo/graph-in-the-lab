@@ -5,7 +5,7 @@ import type {
 import { describe, expect, it } from "vitest";
 import { exampleGraph } from "./example";
 import { blankGraph, type Edge, type Graph } from "./graph";
-import { linkChallenge } from "./linkChallenge";
+import { linkChallenge } from "./linkRanking";
 
 function metrics(graph: Graph): FailureMetrics {
   const adjacency = new Map(

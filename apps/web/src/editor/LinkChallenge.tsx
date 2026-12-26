@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import type { FailureSnapshotOutput } from "@graph-in-the-lab/contracts";
 import { useMessages } from "../locale";
 import type { Graph } from "./graph";
-import { linkChallenge, type LinkChoice } from "./linkChallenge";
+import { linkChallenge, type LinkChoice } from "./linkRanking";
 import { createScenarioGraph } from "./revisionDiff";
 import { challengeMessages } from "./challengeMessages";
 

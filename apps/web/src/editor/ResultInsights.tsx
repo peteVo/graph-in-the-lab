@@ -7,7 +7,7 @@ import { useMessages } from "../locale";
 import simulationMessages from "./simulationMessages";
 import resultMessages from "./resultMessages";
 import { families, strategies } from "./experimentDesign";
-import { matchedDifferences, summarizeCellRuns } from "./resultInsights";
+import { matchedDifferences, summarizeCellRuns } from "./cellEvidence";
 
 export function ResultInsights({
   record,

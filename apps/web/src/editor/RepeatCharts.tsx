@@ -7,14 +7,14 @@ import { useState } from "react";
 import { useMessages } from "../locale";
 import simulationMessages from "./simulationMessages";
 import { families, strategies } from "./experimentDesign";
-import { sameCell } from "./resultInsights";
+import { sameCell } from "./cellEvidence";
 import repeatMessages from "./repeatMessages";
 import {
   assessThreshold,
   chartBounds,
   pairedMean,
   runningSummaries,
-} from "./repeatCharts";
+} from "./repeatMath";
 
 function format(
   value: number | null,
