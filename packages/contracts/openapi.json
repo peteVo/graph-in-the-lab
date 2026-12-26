@@ -2175,6 +2175,87 @@
         "title": "Custom",
         "type": "object"
       },
+      "DamageSequence": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "states": {
+            "items": {
+              "$ref": "#/components/schemas/DamageState"
+            },
+            "title": "States",
+            "type": "array"
+          }
+        },
+        "required": [
+          "states",
+          "area"
+        ],
+        "title": "DamageSequence",
+        "type": "object"
+      },
+      "DamageState": {
+        "additionalProperties": false,
+        "properties": {
+          "edge_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edge Id"
+          },
+          "fraction": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fraction"
+          },
+          "reachable_pairs": {
+            "minimum": 0.0,
+            "title": "Reachable Pairs",
+            "type": "integer"
+          },
+          "step": {
+            "minimum": 0.0,
+            "title": "Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step",
+          "edge_id",
+          "reachable_pairs",
+          "fraction"
+        ],
+        "title": "DamageState",
+        "type": "object"
+      },
       "DatasetRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2483,6 +2564,126 @@
           "coupling"
         ],
         "title": "DiffusionSettings",
+        "type": "object"
+      },
+      "DisruptionDesign": {
+        "additionalProperties": false,
+        "properties": {
+          "damage": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Damage",
+            "type": "array"
+          },
+          "draws": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Draws",
+            "type": "integer"
+          },
+          "seed": {
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SimulationGraphRef"
+          }
+        },
+        "required": [
+          "source",
+          "damage",
+          "seed",
+          "draws"
+        ],
+        "title": "DisruptionDesign",
+        "type": "object"
+      },
+      "DisruptionReport": {
+        "additionalProperties": false,
+        "properties": {
+          "damage": {
+            "$ref": "#/components/schemas/DamageSequence"
+          },
+          "degree_repair": {
+            "$ref": "#/components/schemas/RepairSequence"
+          },
+          "design": {
+            "$ref": "#/components/schemas/DisruptionDesign"
+          },
+          "graph_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "original_pairs": {
+            "minimum": 0.0,
+            "title": "Original Pairs",
+            "type": "integer"
+          },
+          "random_subsets": {
+            "items": {
+              "$ref": "#/components/schemas/RandomEdgeSubset"
+            },
+            "maxItems": 100,
+            "title": "Random Subsets",
+            "type": "array"
+          },
+          "reverse_repair": {
+            "$ref": "#/components/schemas/RepairSequence"
+          },
+          "version": {
+            "const": "matched-disruption-1",
+            "title": "Version",
+            "type": "string"
+          },
+          "whole_area_degree": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whole Area Degree"
+          },
+          "whole_area_reverse": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whole Area Reverse"
+          }
+        },
+        "required": [
+          "version",
+          "design",
+          "graph_sha256",
+          "original_pairs",
+          "damage",
+          "reverse_repair",
+          "degree_repair",
+          "whole_area_reverse",
+          "whole_area_degree",
+          "random_subsets"
+        ],
+        "title": "DisruptionReport",
         "type": "object"
       },
       "Distances": {
@@ -5319,6 +5520,245 @@
         "title": "NavigationRequest",
         "type": "object"
       },
+      "NestedDesign": {
+        "additionalProperties": false,
+        "properties": {
+          "family": {
+            "enum": [
+              "er",
+              "ws",
+              "ba"
+            ],
+            "title": "Family",
+            "type": "string"
+          },
+          "networks": {
+            "maximum": 12.0,
+            "minimum": 2.0,
+            "title": "Networks",
+            "type": "integer"
+          },
+          "nodes": {
+            "maximum": 100.0,
+            "minimum": 10.0,
+            "title": "Nodes",
+            "type": "integer"
+          },
+          "removals": {
+            "minimum": 1.0,
+            "title": "Removals",
+            "type": "integer"
+          },
+          "repetitions": {
+            "maximum": 16.0,
+            "minimum": 2.0,
+            "title": "Repetitions",
+            "type": "integer"
+          },
+          "seed": {
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "family",
+          "nodes",
+          "networks",
+          "repetitions",
+          "removals",
+          "seed"
+        ],
+        "title": "NestedDesign",
+        "type": "object"
+      },
+      "NestedNetwork": {
+        "additionalProperties": false,
+        "properties": {
+          "graph_seed": {
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Graph Seed",
+            "type": "integer"
+          },
+          "graph_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Graph Sha256",
+            "type": "string"
+          },
+          "mean": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Mean",
+            "type": "number"
+          },
+          "network": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Network",
+            "type": "integer"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/NestedOutcome"
+            },
+            "maxItems": 16,
+            "minItems": 2,
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "sample_variance": {
+            "minimum": 0.0,
+            "title": "Sample Variance",
+            "type": "number"
+          }
+        },
+        "required": [
+          "network",
+          "graph_seed",
+          "graph_sha256",
+          "outcomes",
+          "mean",
+          "sample_variance"
+        ],
+        "title": "NestedNetwork",
+        "type": "object"
+      },
+      "NestedOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Endpoint",
+            "type": "number"
+          },
+          "process_seed": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Process Seed",
+            "type": "integer"
+          },
+          "repetition": {
+            "maximum": 16.0,
+            "minimum": 1.0,
+            "title": "Repetition",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "repetition",
+          "process_seed",
+          "endpoint"
+        ],
+        "title": "NestedOutcome",
+        "type": "object"
+      },
+      "NestedReport": {
+        "additionalProperties": false,
+        "properties": {
+          "between_variance_raw": {
+            "title": "Between Variance Raw",
+            "type": "number"
+          },
+          "between_variance_truncated": {
+            "minimum": 0.0,
+            "title": "Between Variance Truncated",
+            "type": "number"
+          },
+          "design": {
+            "$ref": "#/components/schemas/NestedDesign"
+          },
+          "generator": {
+            "enum": [
+              "erdos-renyi-edges",
+              "watts-strogatz",
+              "barabasi-albert"
+            ],
+            "title": "Generator",
+            "type": "string"
+          },
+          "generator_networkx": {
+            "title": "Generator Networkx",
+            "type": "string"
+          },
+          "generator_python": {
+            "title": "Generator Python",
+            "type": "string"
+          },
+          "generator_settings": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "title": "Generator Settings",
+            "type": "object"
+          },
+          "grand_mean": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Grand Mean",
+            "type": "number"
+          },
+          "networks": {
+            "items": {
+              "$ref": "#/components/schemas/NestedNetwork"
+            },
+            "maxItems": 12,
+            "minItems": 2,
+            "title": "Networks",
+            "type": "array"
+          },
+          "process_engine_version": {
+            "title": "Process Engine Version",
+            "type": "string"
+          },
+          "rng_version": {
+            "title": "Rng Version",
+            "type": "string"
+          },
+          "sample_network_mean_variance": {
+            "minimum": 0.0,
+            "title": "Sample Network Mean Variance",
+            "type": "number"
+          },
+          "version": {
+            "const": "nested-removal-1",
+            "title": "Version",
+            "type": "string"
+          },
+          "within_variance": {
+            "minimum": 0.0,
+            "title": "Within Variance",
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "design",
+          "generator",
+          "generator_settings",
+          "generator_networkx",
+          "generator_python",
+          "process_engine_version",
+          "rng_version",
+          "networks",
+          "within_variance",
+          "sample_network_mean_variance",
+          "between_variance_raw",
+          "between_variance_truncated",
+          "grand_mean"
+        ],
+        "title": "NestedReport",
+        "type": "object"
+      },
       "Node-Input": {
         "additionalProperties": false,
         "properties": {
@@ -6068,6 +6508,32 @@
         "title": "ProjectedBridge",
         "type": "object"
       },
+      "RandomEdgeSubset": {
+        "additionalProperties": false,
+        "properties": {
+          "edge_ids": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "title": "Edge Ids",
+            "type": "array"
+          },
+          "reachable_pairs": {
+            "minimum": 0.0,
+            "title": "Reachable Pairs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edge_ids",
+          "reachable_pairs"
+        ],
+        "title": "RandomEdgeSubset",
+        "type": "object"
+      },
       "Ranking": {
         "additionalProperties": false,
         "properties": {
@@ -6155,6 +6621,104 @@
           "counts"
         ],
         "title": "RemovalSweep",
+        "type": "object"
+      },
+      "RepairSequence": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "order": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "title": "Order",
+            "type": "array"
+          },
+          "states": {
+            "items": {
+              "$ref": "#/components/schemas/RepairState"
+            },
+            "title": "States",
+            "type": "array"
+          }
+        },
+        "required": [
+          "order",
+          "states",
+          "area"
+        ],
+        "title": "RepairSequence",
+        "type": "object"
+      },
+      "RepairState": {
+        "additionalProperties": false,
+        "properties": {
+          "edge_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edge Id"
+          },
+          "fraction": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fraction"
+          },
+          "reachable_pairs": {
+            "minimum": 0.0,
+            "title": "Reachable Pairs",
+            "type": "integer"
+          },
+          "recovered_pairs": {
+            "minimum": 0.0,
+            "title": "Recovered Pairs",
+            "type": "integer"
+          },
+          "step": {
+            "minimum": 0.0,
+            "title": "Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step",
+          "edge_id",
+          "recovered_pairs",
+          "reachable_pairs",
+          "fraction"
+        ],
+        "title": "RepairState",
         "type": "object"
       },
       "ReplaceGraph": {
@@ -8863,6 +9427,87 @@
         ]
       }
     },
+    "/api/experiments/failures/repairs": {
+      "post": {
+        "operationId": "compareRepairs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisruptionDesign"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisruptionReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Invalid disruption"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Experiment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or plan conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Repairs",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
     "/api/experiments/failures/verify": {
       "post": {
         "operationId": "verifyFailureStudy",
@@ -8939,6 +9584,77 @@
           }
         },
         "summary": "Verify Study",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/experiments/nested": {
+      "post": {
+        "operationId": "nestedRemoval",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NestedDesign"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestedReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Experiment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Queue or plan conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            },
+            "description": "Project database is unavailable"
+          }
+        },
+        "summary": "Nested Removal",
         "tags": [
           "experiments"
         ]

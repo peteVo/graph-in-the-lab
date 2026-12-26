@@ -27,6 +27,12 @@ ENGINE_VERSION = "1"
 RNG_VERSION = "sha256-step-python-random-v1"
 
 
+def step_rng(seed: int, step: int) -> Random:
+    """Independent deterministic stream for one simulation step."""
+    material = sha256(f"graph-in-the-lab/{RNG_VERSION}/{seed}/{step}".encode()).digest()
+    return Random(int.from_bytes(material, byteorder="big"))
+
+
 class SimulationGraphRef(GraphModel):
     id: UUID = Field(strict=False)
     revision: int = Field(ge=1)
@@ -79,10 +85,7 @@ class SimulationEngine:
         if self.complete(frame):
             return None
         step = frame.step + 1
-        seed = sha256(
-            f"graph-in-the-lab/{RNG_VERSION}/{self.settings.seed}/{step}".encode()
-        ).digest()
-        rng = Random(int.from_bytes(seed, byteorder="big"))
+        rng = step_rng(self.settings.seed, step)
         event = frame.events[0] if self.settings.mode == "event" else None
         time = event.time if event else frame.time + 1
         updated = self.process.update(frame.states, rng, time, event)

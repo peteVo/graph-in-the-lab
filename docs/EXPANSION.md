@@ -8,9 +8,9 @@ Across the workbench, preserve offline CPU operation, English, German and Vietna
 
 **Suggested start 001.** A newcomer should be able to predict which network a command will analyze.
 
-- [ ] **001 · S • Show the active input.** Label the saved revision, unsaved draft, filtered subset or generated family beside every Run button.
-- [ ] **002 · S • Explain disabled controls.** Show the offending graph property and a safe next action without relying on hover.
-- [ ] **003 · S • Give a graph-specific readiness report.** List missing weights, self-loops, parallel edges, direction, disconnected components and which analyses each affects.
+- [x] **001 · S • Show the active input.** Label the saved revision, unsaved draft, filtered subset or generated family beside every Run button.
+- [x] **002 · S • Explain disabled controls.** Show the offending graph property and a safe next action without relying on hover.
+- [x] **003 · S • Give a graph-specific readiness report.** List missing weights, self-loops, parallel edges, direction, disconnected components and which analyses each affects.
 - [ ] **004 · M • Offer a task launcher.** Let people start with “Find a route”, “Compare changes” or “Test a prediction” and remember their last choice.
 - [ ] **005 · S • Add a return path.** On leaving a result, offer to return to the exact graph, highlighted selection and prior view.
 - [ ] **006 · M • Resume recent work.** Show unsaved drafts, paused comparisons and last-opened projects in one local list.
@@ -57,12 +57,12 @@ Across the workbench, preserve offline CPU operation, English, German and Vietna
 - [x] **032 · M • Exhaust single-edge failures.** Evaluate each edge once, from the original graph each time, using the [Two communities fixture](SCIENCE.md#saved-network-failure-comparisons).
 - [x] **033 · M • Exhaust single-node removals.** Report both original and surviving denominators. Show isolates and endpoints that disappeared.
 - [x] **034 · M • Add a cost-matched comparison.** Compare equal numbers of added links or a common budget supplied by the user.
-- [ ] **035 · M • Compare restoration orders.** Replay the exact same damage sequence and score connectivity recovered after each repair.
-- [ ] **036 · M • Measure resilience over the entire curve.** Add a clearly normalized area measure and show when it disagrees with the final endpoint.
-- [ ] **037 · M • Add failure scenarios by group.** Remove all links with a shared provider or region attribute and compare with size-matched random subsets.
-- [ ] **038 · M • Compare multiple saved topologies.** Show which conclusions depend on the network chosen. Require an explicit mapping for matched nodes.
+- [x] **035 · M • Compare restoration orders.** Replay the exact same damage sequence and score connectivity recovered after each repair.
+- [x] **036 · M • Measure resilience over the entire curve.** Add a clearly normalized area measure and show when it disagrees with the final endpoint.
+- [x] **037 · M • Add failure scenarios by group.** Remove all links with a shared provider or region attribute and compare with size-matched random subsets.
+- [x] **038 · M • Compare multiple saved topologies.** Show which conclusions depend on the network chosen. Require an explicit mapping for matched nodes.
 - [x] **039 · L • Search for low-cost improvements.** Rank a bounded list of candidate links and compare a heuristic to exact enumeration on small graphs.
-- [ ] **040 · L • Separate sources of variability.** Nest repeated random runs inside each sampled network and report within-network and between-network differences.
+- [x] **040 · L • Separate sources of variability.** Nest repeated random runs inside each sampled network and report within-network and between-network differences.
 
 ## E. Make results easier to defend
 

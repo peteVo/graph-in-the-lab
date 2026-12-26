@@ -1,3 +1,5 @@
+import TopologyComparison from "./TopologyComparison";
+import RecoveryComparison from "./RecoveryComparison";
 import { LinkChallenge } from "./LinkChallenge";
 import type { Graph } from "./graph";
 import { useEffect, useRef, useState } from "react";
@@ -352,6 +354,9 @@ function RemovalTable({
           )}
         </>
       )}
+      {onBranch && report.target === "edge" && !!report.cases.length && (
+        <RecoveryComparison entry={entry} />
+      )}
       <LinkChallenge entry={entry} onBranch={onBranch} />
       <details className="run-details">
         <summary>{t("Source and result digests")}</summary>
@@ -435,6 +440,7 @@ function Results({
           "Select a row to inspect the removal. Dashed links disappear. A dash in the table means the denominator is zero.",
         )}
       </p>
+      {b && <TopologyComparison study={study} inspect={setIds} />}
       {same && (
         <label className="check-field">
           <input

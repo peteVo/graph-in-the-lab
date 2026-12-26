@@ -7,6 +7,7 @@ from uuid import UUID
 
 from pydantic import Field
 
+from backend.calculation import Checkpoint, uninterrupted
 from backend.graph import EntityId, Graph, GraphModel, UnsupportedGraph, require_graph
 from backend.project_models import graph_digest
 
@@ -45,7 +46,7 @@ class FailureAnalysisError(ValueError):
     """The graph is unsupported or exceeds exhaustive enumeration limits."""
 
 
-def _metrics(
+def connectivity_metrics(
     nodes: set[str], adjacency: dict[str, set[str]], edges: int
 ) -> FailureMetrics:
     unseen = set(nodes)
@@ -87,6 +88,8 @@ def compute_failure_report(
     graph_id: UUID,
     revision: int,
     target: FailureTarget,
+    *,
+    checkpoint: Checkpoint = uninterrupted,
 ) -> FailureReport:
     """Compare each eligible single removal independently against the input graph."""
     version = cast(Literal["single-failure-1"], FAILURE_VERSION)
@@ -110,12 +113,13 @@ def compute_failure_report(
     for edge in graph.edges:
         adjacency[edge.source].add(edge.target)
         adjacency[edge.target].add(edge.source)
-    baseline = _metrics(node_ids, adjacency, len(edge_by_id))
+    baseline = connectivity_metrics(node_ids, adjacency, len(edge_by_id))
 
     candidates = sorted(edge_by_id if target == "edge" else node_ids)
     cases: list[FailureCase] = []
     splits = 0
     for candidate in candidates:
+        checkpoint()
         if target == "edge":
             removed = edge_by_id[candidate]
             changed_adjacency = {
@@ -123,14 +127,16 @@ def compute_failure_report(
             }
             changed_adjacency[removed.source].remove(removed.target)
             changed_adjacency[removed.target].remove(removed.source)
-            metrics = _metrics(node_ids, changed_adjacency, len(edge_by_id) - 1)
+            metrics = connectivity_metrics(
+                node_ids, changed_adjacency, len(edge_by_id) - 1
+            )
         else:
             remaining_nodes = node_ids - {candidate}
             changed_adjacency = {
                 node: adjacency[node] & remaining_nodes for node in remaining_nodes
             }
             incident_edges = len(adjacency[candidate])
-            metrics = _metrics(
+            metrics = connectivity_metrics(
                 remaining_nodes, changed_adjacency, len(edge_by_id) - incident_edges
             )
         cases.append(FailureCase(id=candidate, metrics=metrics))

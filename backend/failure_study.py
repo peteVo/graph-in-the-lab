@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import Field, TypeAdapter
 
+from backend.calculation import Checkpoint, uninterrupted
 from backend.failure_analysis import (
     FailureAnalysisError,
     FailureReport,
@@ -60,14 +61,17 @@ def _check_size(study: FailureStudy) -> None:
             raise FailureAnalysisError("This study exceeds 16 MiB. Use smaller graphs.")
 
 
-def evaluate_failures(design: FailureDesign, store: GraphStore) -> FailureStudy:
+def evaluate_failures(
+    design: FailureDesign, store: GraphStore, *, checkpoint: Checkpoint = uninterrupted
+) -> FailureStudy:
     if len(design.sources) == 2 and design.sources[0] == design.sources[1]:
         raise FailureAnalysisError("Choose two different saved revisions.")
     snapshots = []
     for source in design.sources:
+        checkpoint()
         graph = store.read(source.id, source.revision).graph
         report = compute_failure_report(
-            graph, source.id, source.revision, design.target
+            graph, source.id, source.revision, design.target, checkpoint=checkpoint
         )
         snapshots.append(FailureSnapshot(graph=graph, report=report))
     content = StudyContent(
@@ -83,11 +87,14 @@ def evaluate_failures(design: FailureDesign, store: GraphStore) -> FailureStudy:
     return study
 
 
-def verify_failure_study(study: FailureStudy) -> FailureStudy:
+def verify_failure_study(
+    study: FailureStudy, *, checkpoint: Checkpoint = uninterrupted
+) -> FailureStudy:
     """Recompute every result in isolation, even for revisions absent locally."""
     _check_size(study)
     refs = set()
     for entry in study.snapshots:
+        checkpoint()
         report = entry.report
         ref = (report.graph_id, report.revision)
         if ref in refs or report.target != study.snapshots[0].report.target:
@@ -100,7 +107,11 @@ def verify_failure_study(study: FailureStudy) -> FailureStudy:
                 "Graph contents differ from the saved graph digest."
             )
         expected = compute_failure_report(
-            entry.graph, report.graph_id, report.revision, report.target
+            entry.graph,
+            report.graph_id,
+            report.revision,
+            report.target,
+            checkpoint=checkpoint,
         )
         if expected.baseline != report.baseline:
             raise FailureAnalysisError("The original network metrics do not match.")

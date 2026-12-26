@@ -1105,6 +1105,42 @@ export type Custom = {
 };
 
 /**
+ * DamageSequence
+ */
+export type DamageSequence = {
+    /**
+     * Area
+     */
+    area: number | null;
+    /**
+     * States
+     */
+    states: Array<DamageState>;
+};
+
+/**
+ * DamageState
+ */
+export type DamageState = {
+    /**
+     * Edge Id
+     */
+    edge_id: string | null;
+    /**
+     * Fraction
+     */
+    fraction: number | null;
+    /**
+     * Reachable Pairs
+     */
+    reachable_pairs: number;
+    /**
+     * Step
+     */
+    step: number;
+};
+
+/**
  * DatasetRequest
  */
 export type DatasetRequest = {
@@ -1246,6 +1282,59 @@ export type DiffusionSettingsOutput = {
      * Threshold
      */
     threshold: number;
+};
+
+/**
+ * DisruptionDesign
+ */
+export type DisruptionDesign = {
+    /**
+     * Damage
+     */
+    damage: Array<string>;
+    /**
+     * Draws
+     */
+    draws: number;
+    /**
+     * Seed
+     */
+    seed: number;
+    source: SimulationGraphRef;
+};
+
+/**
+ * DisruptionReport
+ */
+export type DisruptionReport = {
+    damage: DamageSequence;
+    degree_repair: RepairSequence;
+    design: DisruptionDesign;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Original Pairs
+     */
+    original_pairs: number;
+    /**
+     * Random Subsets
+     */
+    random_subsets: Array<RandomEdgeSubset>;
+    reverse_repair: RepairSequence;
+    /**
+     * Version
+     */
+    version: 'matched-disruption-1';
+    /**
+     * Whole Area Degree
+     */
+    whole_area_degree: number | null;
+    /**
+     * Whole Area Reverse
+     */
+    whole_area_reverse: number | null;
 };
 
 /**
@@ -2739,6 +2828,145 @@ export type NavigationRequest = {
 };
 
 /**
+ * NestedDesign
+ */
+export type NestedDesign = {
+    /**
+     * Family
+     */
+    family: 'er' | 'ws' | 'ba';
+    /**
+     * Networks
+     */
+    networks: number;
+    /**
+     * Nodes
+     */
+    nodes: number;
+    /**
+     * Removals
+     */
+    removals: number;
+    /**
+     * Repetitions
+     */
+    repetitions: number;
+    /**
+     * Seed
+     */
+    seed: number;
+};
+
+/**
+ * NestedNetwork
+ */
+export type NestedNetwork = {
+    /**
+     * Graph Seed
+     */
+    graph_seed: number;
+    /**
+     * Graph Sha256
+     */
+    graph_sha256: string;
+    /**
+     * Mean
+     */
+    mean: number;
+    /**
+     * Network
+     */
+    network: number;
+    /**
+     * Outcomes
+     */
+    outcomes: Array<NestedOutcome>;
+    /**
+     * Sample Variance
+     */
+    sample_variance: number;
+};
+
+/**
+ * NestedOutcome
+ */
+export type NestedOutcome = {
+    /**
+     * Endpoint
+     */
+    endpoint: number;
+    /**
+     * Process Seed
+     */
+    process_seed: number;
+    /**
+     * Repetition
+     */
+    repetition: number;
+};
+
+/**
+ * NestedReport
+ */
+export type NestedReport = {
+    /**
+     * Between Variance Raw
+     */
+    between_variance_raw: number;
+    /**
+     * Between Variance Truncated
+     */
+    between_variance_truncated: number;
+    design: NestedDesign;
+    /**
+     * Generator
+     */
+    generator: 'erdos-renyi-edges' | 'watts-strogatz' | 'barabasi-albert';
+    /**
+     * Generator Networkx
+     */
+    generator_networkx: string;
+    /**
+     * Generator Python
+     */
+    generator_python: string;
+    /**
+     * Generator Settings
+     */
+    generator_settings: {
+        [key: string]: number | number;
+    };
+    /**
+     * Grand Mean
+     */
+    grand_mean: number;
+    /**
+     * Networks
+     */
+    networks: Array<NestedNetwork>;
+    /**
+     * Process Engine Version
+     */
+    process_engine_version: string;
+    /**
+     * Rng Version
+     */
+    rng_version: string;
+    /**
+     * Sample Network Mean Variance
+     */
+    sample_network_mean_variance: number;
+    /**
+     * Version
+     */
+    version: 'nested-removal-1';
+    /**
+     * Within Variance
+     */
+    within_variance: number;
+};
+
+/**
  * Node
  */
 export type NodeInput = {
@@ -3146,6 +3374,20 @@ export type ProjectedBridge = {
 };
 
 /**
+ * RandomEdgeSubset
+ */
+export type RandomEdgeSubset = {
+    /**
+     * Edge Ids
+     */
+    edge_ids: Array<string>;
+    /**
+     * Reachable Pairs
+     */
+    reachable_pairs: number;
+};
+
+/**
  * Ranking
  */
 export type Ranking = {
@@ -3185,6 +3427,50 @@ export type RemovalSweep = {
      * Strategies
      */
     strategies: Array<'random' | 'degree' | 'betweenness' | 'adaptive_degree' | 'adaptive_betweenness'>;
+};
+
+/**
+ * RepairSequence
+ */
+export type RepairSequence = {
+    /**
+     * Area
+     */
+    area: number | null;
+    /**
+     * Order
+     */
+    order: Array<string>;
+    /**
+     * States
+     */
+    states: Array<RepairState>;
+};
+
+/**
+ * RepairState
+ */
+export type RepairState = {
+    /**
+     * Edge Id
+     */
+    edge_id: string | null;
+    /**
+     * Fraction
+     */
+    fraction: number | null;
+    /**
+     * Reachable Pairs
+     */
+    reachable_pairs: number;
+    /**
+     * Recovered Pairs
+     */
+    recovered_pairs: number;
+    /**
+     * Step
+     */
+    step: number;
 };
 
 /**
@@ -4609,6 +4895,47 @@ export type EvaluateFailureStudyResponses = {
 
 export type EvaluateFailureStudyResponse = EvaluateFailureStudyResponses[keyof EvaluateFailureStudyResponses];
 
+export type CompareRepairsData = {
+    body: DisruptionDesign;
+    path?: never;
+    query?: never;
+    url: '/api/experiments/failures/repairs';
+};
+
+export type CompareRepairsErrors = {
+    /**
+     * Invalid disruption
+     */
+    400: ApiError;
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type CompareRepairsError = CompareRepairsErrors[keyof CompareRepairsErrors];
+
+export type CompareRepairsResponses = {
+    /**
+     * Successful Response
+     */
+    200: DisruptionReport;
+};
+
+export type CompareRepairsResponse = CompareRepairsResponses[keyof CompareRepairsResponses];
+
 export type VerifyFailureStudyData = {
     body: FailureStudyInput;
     path?: never;
@@ -4649,6 +4976,43 @@ export type VerifyFailureStudyResponses = {
 };
 
 export type VerifyFailureStudyResponse = VerifyFailureStudyResponses[keyof VerifyFailureStudyResponses];
+
+export type NestedRemovalData = {
+    body: NestedDesign;
+    path?: never;
+    query?: never;
+    url: '/api/experiments/nested';
+};
+
+export type NestedRemovalErrors = {
+    /**
+     * Experiment not found
+     */
+    404: ApiError;
+    /**
+     * Queue or plan conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Project database is unavailable
+     */
+    503: ApiError;
+};
+
+export type NestedRemovalError = NestedRemovalErrors[keyof NestedRemovalErrors];
+
+export type NestedRemovalResponses = {
+    /**
+     * Successful Response
+     */
+    200: NestedReport;
+};
+
+export type NestedRemovalResponse = NestedRemovalResponses[keyof NestedRemovalResponses];
 
 export type PreviewExperimentData = {
     body: ExperimentDesignInput;

@@ -1,3 +1,4 @@
+import { ActiveInput } from "./GraphReadiness";
 import { useMessages } from "../locale";
 import { graphMessages } from "./graphMessages";
 import type {
@@ -163,11 +164,13 @@ function StructureDetails({ result }: { result: StructureAnalysis }) {
 
 export default function GraphStructure({
   graph,
+  revision,
   visible,
   onGroups,
   onClose,
 }: {
   graph: Graph;
+  revision?: number;
   visible: Graph;
   onGroups: (groups: string[][] | null) => void;
   onClose: () => void;
@@ -331,6 +334,11 @@ export default function GraphStructure({
             {t("Include Leiden")}
           </label>
         )}
+        <ActiveInput
+          graph={input}
+          revision={revision}
+          filtered={scope === "visible"}
+        />
         <button className="primary" type="submit" disabled={pending}>
           {t(pending ? "Analyzing…" : "Analyze structure")}
         </button>

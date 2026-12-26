@@ -1,5 +1,9 @@
 import type {
   FailureDesign,
+  DisruptionDesign,
+  DisruptionReport,
+  NestedDesign,
+  NestedReport,
   FailureStudyOutput,
   GraphRevision,
   BaselineReport,
@@ -361,6 +365,26 @@ const experimentsURL = "/api/experiments";
 
 // Preserve the server's JSON representation when saving a verified study.
 // Parsing and re-encoding numbers in JavaScript can discard signed zero.
+export function compareRepairs(
+  design: DisruptionDesign,
+  signal: AbortSignal,
+): Promise<DisruptionReport> {
+  return request(experimentsURL + "/failures/repairs", {
+    ...jsonOptions("POST", design),
+    signal,
+  });
+}
+
+export function nestedRemoval(
+  design: NestedDesign,
+  signal: AbortSignal,
+): Promise<NestedReport> {
+  return request(experimentsURL + "/nested", {
+    ...jsonOptions("POST", design),
+    signal,
+  });
+}
+
 export async function failureStudy(
   input: FailureDesign | File,
   signal: AbortSignal,

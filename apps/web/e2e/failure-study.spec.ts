@@ -176,3 +176,81 @@ test("test a one-link prediction, then keep the proposed edit in a separate proj
       params: { expected_revision: 1 },
     });
 });
+
+test("keep node matches explicit across independent projects and cancel stale work", async ({
+  page,
+  request,
+}) => {
+  const add = async (name: string, ids: string[]) => {
+    const result = await request.post("/api/graphs", {
+      data: {
+        name,
+        nodes: ids.map((id) => ({ id })),
+        edges: ids
+          .slice(1)
+          .map((id, i) => ({ id: "e" + i, source: ids[i], target: id })),
+      },
+    });
+    expect(result.ok()).toBe(true);
+    return (await result.json()).id as string;
+  };
+  const first = await add("Three stops", ["a", "b", "c"]);
+  const second = await add("Four stops", ["x", "a", "b", "c"]);
+  try {
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    await page.goto("/");
+    await button("Three stops Rev 1").click();
+    await expect(page.getByText("Revision 1", { exact: true })).toBeVisible();
+    await button("Experiments").click();
+    await button("Saved networks").click();
+    await page.getByLabel("Compare another revision or graph").check();
+    await page.getByLabel("Comparison graph").selectOption(second);
+    await page.getByLabel("Remove one at a time").selectOption("node");
+    let resume!: () => void;
+    const paused = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    const route = "**/api/experiments/failures/evaluate";
+    await page.route(
+      route,
+      async (request) => {
+        await paused;
+        await request.continue();
+      },
+      { times: 1 },
+    );
+    await button("Compare removals").click();
+    await button("Cancel comparison").click();
+    resume();
+    await expect(page.locator(".failure-case")).toHaveCount(0);
+    await button("Compare removals").click();
+    const panel = page.locator(".topology-comparison");
+    await expect(panel).toContainText("Change 16.67 percentage points");
+    await panel.locator("summary").click();
+    await expect(panel.getByRole("table")).toHaveCount(0);
+    await panel.getByLabel("First network node").selectOption("b");
+    await panel.getByLabel("Second network node").selectOption("x");
+    await button("Match pair").click();
+    const table = panel.getByRole("table");
+    await expect(table).toContainText("b ↔ x");
+    await expect(table).toContainText("41.67");
+    await expect(
+      panel.getByLabel("First network node").locator("option[value=b]"),
+    ).toHaveCount(0);
+    const pending = page.waitForEvent("download");
+    await button("Download node matches").click();
+    const mapping = JSON.parse(
+      await readFile(await (await pending).path(), "utf8"),
+    );
+    expect(mapping.pairs).toEqual([{ first: "b", second: "x" }]);
+    expect(mapping.study_sha256).toMatch(/^[a-f0-9]{64}$/);
+    await button("Unmatch").click();
+    await expect(table).toHaveCount(0);
+  } finally {
+    for (const id of [first, second])
+      await request.delete("/api/graphs/" + id, {
+        params: { expected_revision: 1 },
+      });
+  }
+});

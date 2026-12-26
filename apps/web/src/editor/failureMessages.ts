@@ -1,6 +1,56 @@
 import type { Catalog } from "../locale";
 
 export const failureMessages = {
+  "A split rate needs at least one removal on each graph.": [
+    "Die Ausfallrate erfordert mindestens eine Entfernung je Graph.",
+    "Cần ít nhất một lần loại bỏ trên mỗi đồ thị để tính tỷ lệ tách.",
+  ],
+  "Split probability · First {a}% · Second {b}% · Change {delta} percentage points":
+    [
+      "Trennungswahrscheinlichkeit · Erster Graph {a} % · Zweiter Graph {b} % · Änderung {delta} Prozentpunkte",
+      "Xác suất tách · Đồ thị thứ nhất {a}% · Đồ thị thứ hai {b}% · Thay đổi {delta} điểm phần trăm",
+    ],
+  "Each rate describes its own network under uniform single failures. Network size and structure can both affect it.":
+    [
+      "Jede Rate gilt für das jeweilige Netzwerk bei gleichverteilten Einzelausfällen. Größe und Struktur können beide die Rate beeinflussen.",
+      "Mỗi tỷ lệ mô tả một mạng khi từng phần tử có cùng xác suất hỏng. Cả kích thước và cấu trúc mạng đều có thể ảnh hưởng đến tỷ lệ này.",
+    ],
+  "Match nodes across projects": [
+    "Knoten verschiedener Projekte zuordnen",
+    "Ghép đỉnh giữa các dự án",
+  ],
+  "Choose nodes with the same meaning. IDs and labels can refer to different things across projects. Each node can appear once.":
+    [
+      "Wähle Knoten mit derselben Bedeutung. IDs und Beschriftungen können zwischen Projekten unterschiedliche Bedeutungen haben. Jeder Knoten darf einmal vorkommen.",
+      "Chọn các đỉnh có cùng ý nghĩa. Mã và nhãn có thể chỉ các đối tượng khác nhau giữa các dự án. Mỗi đỉnh chỉ được ghép một lần.",
+    ],
+  "Second network node": ["Knoten des zweiten Netzwerks", "Đỉnh mạng thứ hai"],
+  "First network node": ["Knoten des ersten Netzwerks", "Đỉnh mạng thứ nhất"],
+  "Select a node": ["Knoten auswählen", "Chọn một đỉnh"],
+  "Match pair": ["Paar zuordnen", "Ghép cặp"],
+  "Matched node failures": ["Zugeordnete Knotenausfälle", "Lỗi đỉnh đã ghép"],
+  Match: ["Zuordnung", "Cặp"],
+  "First · Largest / original": [
+    "Erster Graph · Größte / ursprünglich",
+    "Thứ nhất · Lớn nhất / gốc",
+  ],
+  "Second · Largest / original": [
+    "Zweiter Graph · Größte / ursprünglich",
+    "Thứ hai · Lớn nhất / gốc",
+  ],
+  "Change in percentage points": [
+    "Änderung in Prozentpunkten",
+    "Thay đổi theo điểm phần trăm",
+  ],
+  Actions: ["Aktionen", "Thao tác"],
+  Unmatch: ["Zuordnung lösen", "Hủy ghép"],
+  "Node matches stay outside the study. Download them separately with the study digest and the two sets of IDs.":
+    [
+      "Zuordnungen werden getrennt gespeichert. Lade sie mit der Prüfsumme der Studie und beiden ID-Listen separat herunter.",
+      "Cặp đỉnh nằm ngoài nghiên cứu. Tải riêng các cặp cùng mã kiểm tra của nghiên cứu và hai bộ mã đỉnh.",
+    ],
+  "Download node matches": ["Zuordnungen herunterladen", "Tải các cặp đỉnh"],
+
   "Isolated nodes ({count})": [
     "Isolierte Knoten ({count})",
     "Đỉnh cô lập ({count})",

@@ -41,3 +41,9 @@ The API computes experiment summaries from saved endpoints. [NumPy 2.4.3](https:
 ## Optional graph learning
 
 The base install uses NumPy for dataset processing and fixed baselines. The `ml` extra pins [PyTorch 2.13.0](https://pypi.org/project/torch/2.13.0/) (BSD-3-Clause and bundled notices) from the [explicit CPU index](https://docs.astral.sh/uv/guides/integration/pytorch/) and [PyG 2.8.1](https://pypi.org/project/torch-geometric/2.8.1/) (MIT) from PyPI. The lock includes CPython 3.14 builds for x86-64 Linux and Windows. Keep third-party notices when distributing builds. PyG uses its [minimal installation](https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html). The optional environment has separate CI on each supported OS. The core imports neither package at startup and performs no dataset downloads.
+
+## Short comparison requests
+
+Single-failure studies, repair plans and nested removal experiments are bounded, read-only calculations. They run in a worker thread outside the event loop. The HTTP handler checks for a disconnected client while the task is running. It signals the calculation to stop at the next snapshot, removal, repair, random draw or process repetition. An interrupted request does not persist results. The queued simulation and generated experiment workers keep their existing storage and cancellation semantics.
+
+The workbench can verify a single-failure study without a local project. Graph and result digests are computed by the Python models. The browser preserves the raw JSON for download so signed zero survives. A link choice, a separate node mapping, a multi-edge disruption report and a nested repetition report have their own scope. Only the single-failure study is replayed by the read-only reader.

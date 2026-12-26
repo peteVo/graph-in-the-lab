@@ -1,3 +1,5 @@
+import { readinessMessages } from "./readinessMessages";
+import { ActiveInput } from "./GraphReadiness";
 import { useMessages } from "../locale";
 import { traceMessages, traceText } from "./traceMessages";
 import { graphMessages } from "./graphMessages";
@@ -11,7 +13,11 @@ import { replayAlgorithm, type AlgorithmFrame } from "./algorithmReplay";
 import { computeAlgorithmTrace } from "./api";
 import type { Graph } from "./graph";
 
-const algorithmMessages = { ...graphMessages, ...traceMessages };
+const algorithmMessages = {
+  ...readinessMessages,
+  ...graphMessages,
+  ...traceMessages,
+};
 const methodLabels = {
   bfs: "Breadth-first search",
   dfs: "Depth-first search",
@@ -119,11 +125,13 @@ function TraceResult({
 
 export default function GraphAlgorithms({
   graph,
+  revision,
   onFrame,
   details,
   close,
 }: {
   graph: Graph;
+  revision?: number;
   onFrame: (frame: AlgorithmFrame | null) => void;
   details: HTMLElement | null;
   close: () => void;
@@ -305,6 +313,17 @@ export default function GraphAlgorithms({
               ))}
             </select>
           </label>
+        )}
+        <ActiveInput graph={graph} revision={revision} />
+        {usesSource && !source ? (
+          <span>
+            {t("Add a node or choose a source to run this algorithm.")}
+          </span>
+        ) : (
+          targetRequired &&
+          !target && (
+            <span>{t("Choose a target node to run this algorithm.")}</span>
+          )
         )}
         <button
           type="submit"

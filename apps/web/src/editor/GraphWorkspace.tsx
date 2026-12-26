@@ -1,3 +1,4 @@
+import GraphReadiness from "./GraphReadiness";
 import ShareContents from "./ShareContents";
 import { useMessages } from "../locale";
 import { shellMessages } from "./shellMessages";
@@ -765,7 +766,12 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 workspace.recovered &&
                 t(" · Recovered draft")}
             </p>
-            {!snapshot && !preview && <ShareContents kind="revision" />}
+            {!snapshot && !preview && (
+              <div className="button-pair">
+                <ShareContents kind="revision" />
+                <GraphReadiness graph={graph} />
+              </div>
+            )}
           </div>
           <button
             type="button"
@@ -1039,6 +1045,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         )}
         {panel === "analytics" && (
           <GraphAnalytics
+            revision={workspace.dirty ? undefined : active?.revision}
             graph={graph}
             visible={filtered}
             onClose={() => {
@@ -1049,6 +1056,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         )}
         {animationOpen && (
           <GraphAlgorithms
+            revision={workspace.dirty ? undefined : active?.revision}
             graph={graph}
             onFrame={setAnimation}
             details={playbackDetails}
@@ -1088,6 +1096,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
         )}
         {panel === "structure" && (
           <GraphStructure
+            revision={workspace.dirty ? undefined : active?.revision}
             graph={graph}
             visible={filtered}
             onGroups={setGroups}

@@ -32,7 +32,7 @@ The automated browser checks exercise the guided keyboard journey and representa
 3. Expand **One-link challenge**. Pick Ash–Pine, predict how many bridges will remain and check your prediction. The table compares all 17 possible new links at equal cost. Try a link within one side of the network too. The full method and tie rules are in [Science](SCIENCE.md#one-link-challenge).
 4. Write down what can still go wrong. Download the original study before leaving the comparison if you want to keep it. Open the proposed graph as a draft and save it as a new project. Your prediction, explanation and original revision are in the new graph's attributes.
 5. Under **Saved networks**, compare the two projects. Adding Ash–Pine leaves zero bridges. Switch to **Nodes** to see how removing a node affects the largest component relative to both the original and the surviving nodes. A dash denotes an undefined ratio.
-6. For two revisions of the same project, matching starts with the same IDs. Edge matching also requires identical endpoints. Turn off matching to inspect different failures independently. Separate projects always have independent selections.
+6. For two revisions of the same project, matching starts with the same IDs. Edge matching also requires identical endpoints. Turn off matching to inspect different failures independently. Separate projects start with independent selections.
 
 The comparison supports up to 150 nodes and 500 edges in simple, loop-free, undirected, unweighted networks. The challenge requires a connected graph of 3 to 20 nodes and at least one pair without a direct edge. Each result describes the chosen graph under a single failure. Multiple simultaneous failures need their own experiment.
 
@@ -47,3 +47,21 @@ Use **Project → Compare revisions** to review structural, attribute, weight, p
 In **Experiments → Generated networks**, choose the paired seed strategy, run the experiment and select **Compare results**. Review the endpoint definition and counts of completed and missing runs for each setting. In the mean differences table, expand a paired comparison to see each matched change and its mean. Positive values mean the other setting produced a higher endpoint than the reference. Whether that is desirable depends on the outcome.
 
 Use **Convergence by cell** to inspect how the cumulative mean and sample standard deviation evolve. The table supplies every plotted value. The **Practical threshold** is an endpoint fraction. For instance, 0.05 is five percentage points. Changing this value updates how the existing interval relates to that range. The experiment, estimates and confidence intervals stay fixed.
+
+### Compare different networks
+
+The split probability uses the number of eligible removals on each graph. The change is the second probability minus the first, in percentage points. For node failures across projects, open **Match nodes across projects** and explicitly select the two nodes that play the same role. Each node can be assigned once. Inspect the change in largest component share, with each network's original node count as its denominator. **Download node matches** saves a separate ID mapping and study digest. Keep that file with the study.
+
+### Compare repairs
+
+Run a saved edge comparison. Under **Matched disruption and recovery**, select an edge attribute and typed value or enter unique edge IDs in damage order, one per line. A group uses ID order. Missing and null attributes stay unclassified. **Compare repair orders** repeats the same damage and restores the edges in reverse order or by the original sum of endpoint degrees. Both plans finish at the original connectivity. A higher area during repair indicates that more pairs were connected earlier, assuming equal time per repair. The whole-curve score includes the damage phase.
+
+For a concrete example use the path A–B–C–D, break B–C and then A–B. One pair stays connected. Restoring A–B first reconnects one pair, while restoring B–C first reconnects two. Both plans end with six connected pairs. Try changing the order. The random placement comparison uses the same number of damaged links in every draw. **Download comparison JSON** includes the selected IDs, group where applicable, sequence, scores and every random draw. The comparison and generated-network reports are separate from the single-failure study file.
+
+### Distinguish two sources of variation
+
+Choose **Experiments → Nested repetitions**. Select a family, 10–100 nodes and a removal count smaller than the node count. Generate 2–12 independent networks and run 2–16 random removal processes on each. A new process starts with its network intact. Look at the spread of points within one row and then the means across rows. The [calculation](SCIENCE.md#repeated-processes-on-generated-networks) accounts for random removal noise in the network means. Keep the untruncated estimate, even when it is negative. The JSON report includes the settings, software versions, seeds, graph digests and raw endpoint fractions.
+
+### Check the input before running
+
+Expand **Graph readiness** in the editor for component counts, examples of loops and parallel links, weights and analysis limits. The report uses the full editor graph. In Analytics and Structure check the chosen full or filtered scope beside the action. Algorithms and Simulate identify the graph revision or draft they will use. Changing scope does not delete data.

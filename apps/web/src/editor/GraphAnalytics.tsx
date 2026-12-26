@@ -1,3 +1,4 @@
+import { ActiveInput } from "./GraphReadiness";
 import { useMessages } from "../locale";
 import { graphMessages } from "./graphMessages";
 import type {
@@ -328,10 +329,12 @@ function Results({ analytics }: { analytics: Analytics }) {
 
 export default function GraphAnalytics({
   graph,
+  revision,
   visible,
   onClose,
 }: {
   graph: Graph;
+  revision?: number;
   visible: Graph;
   onClose: () => void;
 }) {
@@ -419,6 +422,11 @@ export default function GraphAnalytics({
             <option value="distance">{t("Edge weights as distances")}</option>
           </select>
         </label>
+        <ActiveInput
+          graph={input}
+          revision={revision}
+          filtered={scope === "visible"}
+        />
         <button type="submit" className="primary" disabled={pending}>
           {t(pending ? "Analyzing…" : "Analyze graph")}
         </button>

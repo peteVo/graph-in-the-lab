@@ -1,3 +1,6 @@
+import { readinessMessages } from "./editor/readinessMessages";
+import { nestedMessages } from "./editor/nestedMessages";
+import { recoveryMessages } from "./editor/recoveryMessages";
 import { challengeMessages } from "./editor/challengeMessages";
 import { shareMessages } from "./editor/shareMessages";
 import repeatMessages from "./editor/repeatMessages";
@@ -35,6 +38,9 @@ test("translated templates retain every interpolation and the workbench keys", (
   for (const catalog of [
     shellMessages,
     modelMessages,
+    readinessMessages,
+    nestedMessages,
+    recoveryMessages,
     challengeMessages,
     shareMessages,
     repeatMessages,

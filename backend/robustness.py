@@ -86,7 +86,7 @@ class Robustness:
             if g.has_edge(a, b)
         }
 
-    def _remove(self, absent: dict[str, int], rng: Random) -> str:
+    def select_removal(self, absent: dict[str, int], rng: Random) -> str:
         choices = [item for item in self.items if item not in absent]
         if self.settings.strategy == "random":
             return rng.choice(choices)
@@ -126,7 +126,7 @@ class Robustness:
                 raise SimulationError("Invalid removal history.")
             absent[item] = step
         if time <= self.settings.removals:
-            absent[self._remove(absent, rng)] = int(time)
+            absent[self.select_removal(absent, rng)] = int(time)
         else:
             del absent[self._restore(absent, rng)]
         return self._snapshot(absent)

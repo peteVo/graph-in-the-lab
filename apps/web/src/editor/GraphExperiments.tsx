@@ -1,3 +1,5 @@
+import NestedExperiment from "./NestedExperiment";
+import { nestedMessages } from "./nestedMessages";
 import type { Graph } from "./graph";
 import FailureStudy from "./FailureStudy";
 import { failureMessages } from "./failureMessages";
@@ -296,7 +298,11 @@ export default function GraphExperiments({
 }) {
   const { t, number } = useMessages(simulationMessages);
   const { t: label } = useMessages(failureMessages);
-  const [saved, setSaved] = useState(false);
+  const { t: nestedLabel } = useMessages(nestedMessages);
+  const [mode, setMode] = useState<"generated" | "saved" | "nested">(
+    "generated",
+  );
+  const saved = mode === "saved";
   const [showReport, setShowReport] = useState(false);
   const [draft, setDraft] = useState<ExperimentPreview | null>(null);
   const [paused, setPaused] = useState(false);
@@ -389,7 +395,7 @@ export default function GraphExperiments({
               busy={disabled}
               selected={record}
               select={(id) => {
-                setSaved(false);
+                setMode("generated");
                 void perform((signal) => getExperiment(id, signal));
               }}
             />
@@ -412,8 +418,8 @@ export default function GraphExperiments({
               <button
                 type="button"
                 disabled={disabled}
-                aria-pressed={!saved}
-                onClick={() => setSaved(false)}
+                aria-pressed={mode === "generated"}
+                onClick={() => setMode("generated")}
               >
                 {label("Generated networks")}
               </button>
@@ -421,9 +427,17 @@ export default function GraphExperiments({
                 type="button"
                 disabled={disabled}
                 aria-pressed={saved}
-                onClick={() => setSaved(true)}
+                onClick={() => setMode("saved")}
               >
                 {label("Saved networks")}
+              </button>
+              <button
+                type="button"
+                disabled={disabled}
+                aria-pressed={mode === "nested"}
+                onClick={() => setMode("nested")}
+              >
+                {nestedLabel("Nested repetitions")}
               </button>
             </div>
           )}
@@ -435,7 +449,8 @@ export default function GraphExperiments({
               projects={projects}
             />
           )}
-          <div hidden={!!draft || saved}>
+          {mode === "nested" && <NestedExperiment />}
+          <div hidden={!!draft || mode !== "generated"}>
             <ExperimentForm
               busy={disabled}
               submit={(fields) =>
@@ -521,6 +536,13 @@ export default function GraphExperiments({
           )}
           {!active && !resumable && (
             <div className="button-pair">
+              <span className="active-input">
+                {label("Generated networks")} ·{" "}
+                {preview.plan.design.families
+                  .map((f) => t(families[f]))
+                  .join(", ")}{" "}
+                · {preview.plan.design.nodes} {t("Nodes per graph")}
+              </span>
               <label className="start-paused">
                 <input
                   type="checkbox"

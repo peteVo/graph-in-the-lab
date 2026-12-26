@@ -2073,3 +2073,78 @@ th[aria-sort="descending"] .table-sort::after {
 .revision-branch .edit-field {
   margin-bottom: 0.6rem;
 }
+.nested-value {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+.nested-value dd {
+  margin: 0;
+  font-weight: 600;
+}
+.nested-report .run-details {
+  overflow-wrap: anywhere;
+}
+.recovery-chart {
+  display: block;
+  width: min(100%, 32rem);
+  font-size: 0.625rem;
+}
+.recovery-chart text {
+  fill: var(--ink);
+}
+.graph-readiness {
+  font-size: 0.8125rem;
+  margin-block: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.graph-readiness summary {
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.graph-readiness-body {
+  max-width: 42rem;
+  line-height: 1.55;
+  max-height: min(45vh, 25rem);
+  overflow: auto;
+  padding-inline-end: 0.8rem;
+}
+.graph-readiness-body dl > div {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-block: 0.25rem;
+}
+.graph-readiness-body dd {
+  margin: 0;
+  text-align: end;
+}
+.graph-readiness-body ul {
+  padding-inline-start: 1.25rem;
+}
+.active-input {
+  font-size: 0.8125rem;
+  flex: 1 1 14rem;
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.recovery-comparison form {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.recovery-comparison label {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+.recovery-comparison form :is(select, input, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}

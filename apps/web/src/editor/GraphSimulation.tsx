@@ -1,3 +1,4 @@
+import { ActiveInput } from "./GraphReadiness";
 import type {
   ExperimentRecord,
   ProjectDetails,
@@ -760,6 +761,7 @@ export default function GraphSimulation({
                 <label className="start-paused">
                   <input name="paused" type="checkbox" /> {t("Start paused")}
                 </label>
+                <ActiveInput graph={graph} revision={project?.revision} />
                 <button type="submit" className="primary" disabled={busy}>
                   {t("Run simulation")}
                 </button>
