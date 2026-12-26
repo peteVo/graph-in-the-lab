@@ -1,3 +1,5 @@
+import { preservePins, resolveBookmark } from "./bookmarks";
+import type { MarkState } from "./BookmarkControls";
 import GraphReadiness from "./GraphReadiness";
 import ShareContents from "./ShareContents";
 import { useMessages } from "../locale";
@@ -13,9 +15,9 @@ import {
 } from "react";
 import CommandPalette, { type WorkbenchCommand } from "./CommandPalette";
 import GraphAlgorithms from "./GraphAlgorithms";
-import GraphAnalytics from "./GraphAnalytics";
 
-import GraphCanvas from "./GraphCanvas";
+import RecentWork from "./RecentWork";
+import GraphCanvas, { type CameraPose } from "./GraphCanvas";
 import GraphExplore, { type LayoutMethod } from "./GraphExplore";
 import GraphFiles from "./GraphFiles";
 import GraphGenerator from "./GraphGenerator";
@@ -24,9 +26,9 @@ import {
   simulationAppearance,
   type SimulationReplay,
 } from "./simulationReplay";
-import GraphStructure from "./GraphStructure";
+
 import GraphTables from "./GraphTables";
-import ProjectPanel from "./ProjectPanel";
+
 import WorkbenchHelp from "./WorkbenchHelp";
 import { examples } from "./exampleGallery";
 import { algorithmAppearance, type AlgorithmFrame } from "./algorithmReplay";
@@ -76,6 +78,10 @@ const previewTitles = {
   ml: "Graph ML preview",
 };
 
+const GraphStructure = lazy(() => import("./GraphStructure"));
+const GraphAnalytics = lazy(() => import("./GraphAnalytics"));
+const ProjectPanel = lazy(() => import("./ProjectPanel"));
+const ConflictReview = lazy(() => import("./ConflictReview"));
 const BiologyPanel = lazy(() => import("./BiologyPanel"));
 const GraphSimulation = lazy(() => import("./GraphSimulation"));
 const GraphLearning = lazy(() => import("./GraphLearning"));
@@ -91,6 +97,7 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   }
   const workspace = useGraphWorkspace();
   const { graph, active, busy } = workspace;
+  const [marks, setMarks] = useState<MarkState>({ bookmark: null, pins: [] });
   const [picked, setPicked] = useState<Selection>(null);
   const [connection, setConnection] = useState<EdgeDraft | null>(null);
   const [view, setView] = useState<"canvas" | "table">("canvas");
@@ -140,6 +147,18 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   }, [panel, preview, previewGroups, theme]);
   const [explore, setExplore] = useState(false);
   const [filter, setFilter] = useState<Exploration>(initialExploration);
+  const camera = useRef<() => CameraPose | undefined>(null);
+  const pendingCamera = useRef<CameraPose | undefined>(undefined);
+  const [resumeId, setResumeId] = useState<string>();
+  const [prior, setPrior] = useState<{
+    graph: Graph;
+    selection: Selection;
+    view: typeof view;
+    filter: Exploration;
+    marks: MarkState;
+    explore: boolean;
+    camera?: CameraPose;
+  }>();
   const [layoutJob, setLayoutJob] = useState<string | null>(null);
   const layoutBusy = layoutJob !== null;
   const activeLayout = useRef<string | null>(null);
@@ -208,7 +227,14 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     playbackOpen;
   const switchingUnavailable =
     Boolean(busy) || workspace.initializing || layoutBusy;
-  const filtered = useMemo(() => exploreGraph(graph, filter), [graph, filter]);
+  const resolved = useMemo(
+    () => resolveBookmark(graph, marks.bookmark, marks.pins),
+    [graph, marks],
+  );
+  const filtered = useMemo(
+    () => exploreGraph(resolved.graph, filter),
+    [resolved.graph, filter],
+  );
   const displayedAppearance = useMemo(() => {
     const base = appearance(
       { nodes: graph.nodes, edges: graph.edges },
@@ -294,10 +320,47 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     if (preview) showPreview(null);
   }
 
-  function togglePanel(next: WorkspacePanel) {
-    if (panel === next) {
+  function returnToGraph() {
+    if (!prior || prior.graph !== graph) return;
+    closeTool();
+    setPicked(prior.selection);
+    setFilter(prior.filter);
+    setExplore(prior.explore);
+    setMarks(prior.marks);
+    setView(prior.view);
+    pendingCamera.current = prior.camera;
+    setFit((value) => value + 1);
+    setPrior(undefined);
+    document.getElementById("graph-tools")?.focus();
+  }
+
+  function togglePanel(next: WorkspacePanel, recordId?: string) {
+    setResumeId(recordId);
+    if (panel === next && !recordId) {
       closeTool();
     } else {
+      if (
+        [
+          "analytics",
+          "structure",
+          "algorithms",
+          "simulation",
+          "experiments",
+        ].includes(next) &&
+        !playbackOpen &&
+        panel !== "structure" &&
+        panel !== "analytics"
+      ) {
+        setPrior({
+          graph,
+          selection,
+          view,
+          filter,
+          marks,
+          explore,
+          camera: camera.current?.(),
+        });
+      }
       setPanel(next);
       if (
         next === "algorithms" ||
@@ -319,10 +382,13 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
   }
 
   function resetView() {
+    setPrior(undefined);
+    pendingCamera.current = undefined;
     setPicked(null);
     setConnection(null);
     setView("canvas");
     setFilter(initialExploration);
+    setMarks({ bookmark: null, pins: [] });
     closeTool();
   }
 
@@ -335,7 +401,10 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
     try {
       const { positions } = await requestLayout({ graph, method, seed }, job);
       if (activeLayout.current !== job) return;
-      workspace.apply({ ...graph, positions });
+      workspace.apply({
+        ...graph,
+        positions: preservePins(graph, marks.pins, positions),
+      });
       setFit((value) => value + 1);
     } catch (error) {
       if (activeLayout.current !== job) return;
@@ -687,6 +756,18 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             </button>
           )}
         </nav>
+        <RecentWork
+          projects={workspace.list}
+          active={active}
+          dirty={workspace.dirty}
+          graphName={graph.name}
+          disabled={switchingUnavailable}
+          onOpen={(id) =>
+            void workspace.open(id).then((opened) => opened && resetView())
+          }
+          onExperiment={(id) => togglePanel("experiments", id)}
+          onSimulation={(id) => togglePanel("simulation", id)}
+        />
         <details className="project-transfer">
           <summary>{t("Import and backup")}</summary>
           <label className="edit-field">
@@ -1002,6 +1083,22 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           </div>
         </div>
 
+        {prior?.graph === graph && !tool && (
+          <div className="bookmark-status">
+            <button
+              type="button"
+              disabled={switchingUnavailable}
+              onClick={returnToGraph}
+            >
+              {t("Return to previous graph view")}
+            </button>
+            <span>
+              {graph.name} ·{" "}
+              {t(prior.view === "table" ? "Data table" : "Canvas")}{" "}
+              {prior.selection?.id}
+            </span>
+          </div>
+        )}
         {tool === "ml" && (
           <Suspense
             fallback={<p role="status">{t("Loading graph learning…")}</p>}
@@ -1044,15 +1141,17 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           />
         )}
         {panel === "analytics" && (
-          <GraphAnalytics
-            revision={workspace.dirty ? undefined : active?.revision}
-            graph={graph}
-            visible={filtered}
-            onClose={() => {
-              setPanel(null);
-              analyticsButton.current?.focus();
-            }}
-          />
+          <Suspense fallback={<p role="status">{t("Analytics")}…</p>}>
+            <GraphAnalytics
+              revision={workspace.dirty ? undefined : active?.revision}
+              graph={graph}
+              visible={filtered}
+              onClose={() => {
+                setPanel(null);
+                analyticsButton.current?.focus();
+              }}
+            />
+          </Suspense>
         )}
         {animationOpen && (
           <GraphAlgorithms
@@ -1073,7 +1172,8 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             }
           >
             <GraphSimulation
-              key={panel}
+              key={panel + ":" + (resumeId ?? "")}
+              initialId={resumeId}
               experiments={experiments}
               onBranch={(branch) => {
                 if (workspace.start(branch, true)) resetView();
@@ -1095,16 +1195,18 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           </Suspense>
         )}
         {panel === "structure" && (
-          <GraphStructure
-            revision={workspace.dirty ? undefined : active?.revision}
-            graph={graph}
-            visible={filtered}
-            onGroups={setGroups}
-            onClose={() => {
-              setPanel(null);
-              structureButton.current?.focus();
-            }}
-          />
+          <Suspense fallback={<p role="status">{t("Structure")}…</p>}>
+            <GraphStructure
+              revision={workspace.dirty ? undefined : active?.revision}
+              graph={graph}
+              visible={filtered}
+              onGroups={setGroups}
+              onClose={() => {
+                setPanel(null);
+                structureButton.current?.focus();
+              }}
+            />
+          </Suspense>
         )}
         {panel === "help" && (
           <WorkbenchHelp
@@ -1118,49 +1220,91 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
           />
         )}
         {panel === "project" && project && active && (
-          <ProjectPanel
-            key={project.id + ":" + active.revision}
-            revision={active.revision}
-            onBranch={(branch) => {
-              if (workspace.start(branch, true)) resetView();
-            }}
-            project={project}
-            state={{
-              query: filter.query,
-              minimum_weight: filter.minimumWeight,
-              scope: filter.scope,
-              radius: filter.radius,
-              direction: filter.direction,
-              labels: filter.labels,
-              weights: filter.weights,
-              color: filter.color,
-              size: filter.size,
-              display: view,
-            }}
-            dirty={workspace.dirty}
-            disabled={switchingUnavailable}
-            onProject={workspace.updateProject}
-            onView={({ minimum_weight, display, ...settings }) => {
-              setFilter({ ...settings, minimumWeight: minimum_weight });
-              setView(display);
-              setExplore(true);
-              setPanel(null);
-              projectButton.current?.focus();
-            }}
-            onHide={() =>
-              void workspace.hideProject().then((hidden) => {
-                if (hidden) {
-                  setPanel(null);
-                  resetView();
-                }
-              })
-            }
-            onSaveCopy={() => void workspace.save(true)}
-            onClose={() => {
-              setPanel(null);
-              projectButton.current?.focus();
-            }}
-          />
+          <Suspense fallback={<p role="status">{t("Project")}…</p>}>
+            <ProjectPanel
+              graph={graph}
+              visible={filtered}
+              apply={workspace.apply}
+              projects={workspace.list}
+              key={project.id + ":" + active.revision}
+              revision={active.revision}
+              onBranch={(branch) => {
+                if (workspace.start(branch, true)) resetView();
+              }}
+              project={project}
+              selection={visibleSelection}
+              onMarks={(next) => {
+                if (next.bookmark && !marks.bookmark)
+                  setFilter({
+                    ...filter,
+                    query: "",
+                    minimumWeight: null,
+                    scope: null,
+                  });
+                setMarks(next);
+              }}
+              state={{
+                ...marks,
+                query: filter.query,
+                minimum_weight: filter.minimumWeight,
+                scope: filter.scope,
+                radius: filter.radius,
+                direction: filter.direction,
+                labels: filter.labels,
+                weights: filter.weights,
+                color: filter.color,
+                size: filter.size,
+                display: view,
+              }}
+              dirty={workspace.dirty}
+              disabled={switchingUnavailable}
+              onProject={workspace.updateProject}
+              onView={({
+                minimum_weight,
+                display,
+                bookmark,
+                pins,
+                ...settings
+              }) => {
+                setMarks({ bookmark, pins });
+                setPicked(null);
+                setFilter({ ...settings, minimumWeight: minimum_weight });
+                setView(display);
+                setExplore(true);
+                setPanel(null);
+                projectButton.current?.focus();
+              }}
+              onHide={() =>
+                void workspace.hideProject().then((hidden) => {
+                  if (hidden) {
+                    setPanel(null);
+                    resetView();
+                  }
+                })
+              }
+              onSaveCopy={() => void workspace.save(true)}
+              onClose={() => {
+                setPanel(null);
+                projectButton.current?.focus();
+              }}
+            />
+          </Suspense>
+        )}
+        {workspace.conflict && active && !tool && !playbackOpen && (
+          <Suspense fallback={null}>
+            <ConflictReview
+              latest={workspace.conflict}
+              draft={graph}
+              base={active.revision}
+              disabled={switchingUnavailable}
+              keepBoth={() => void workspace.save(true)}
+              open={() =>
+                void workspace
+                  .open(active.id)
+                  .then((opened) => opened && resetView())
+              }
+            />
+          </Suspense>
         )}
         {workspace.issue && (
           <p className="graph-issue" role="alert">
@@ -1180,6 +1324,46 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
             </button>
           </div>
         )}
+        {!tool &&
+          !playbackOpen &&
+          (marks.bookmark || marks.pins.length > 0) && (
+            <div className="bookmark-status">
+              {marks.bookmark && (
+                <>
+                  <strong>
+                    {t("Bookmark from revision {n}", {
+                      n: marks.bookmark.revision,
+                    })}
+                  </strong>
+                  {marks.bookmark.note && <span>{marks.bookmark.note}</span>}
+                  <button
+                    type="button"
+                    onClick={() => setMarks({ ...marks, bookmark: null })}
+                  >
+                    {t("Clear bookmark")}
+                  </button>
+                </>
+              )}
+              {marks.pins.length > 0 && (
+                <span>
+                  {t("Pinned nodes {ids}", { ids: marks.pins.join(", ") })}
+                </span>
+              )}
+              {(resolved.missing.length > 0 ||
+                resolved.missingPins.length > 0) && (
+                <strong role="status">
+                  {t("Missing IDs {ids}", {
+                    ids: [
+                      ...new Set([
+                        ...resolved.missing,
+                        ...resolved.missingPins,
+                      ]),
+                    ].join(", "),
+                  })}
+                </strong>
+              )}
+            </div>
+          )}
         {connection && (
           <p className="connect-guidance">
             {connection.source
@@ -1197,6 +1381,8 @@ export default function GraphWorkspace({ theme }: { theme: CanvasTheme }) {
                 inert={view !== "canvas"}
               >
                 <GraphCanvas
+                  camera={camera}
+                  pendingCamera={pendingCamera}
                   key={theme}
                   theme={theme}
                   graph={visibleGraph}

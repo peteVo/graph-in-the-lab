@@ -130,6 +130,30 @@ def test_restart_portable_project_bundle_and_backup_restore(tmp_path: Path) -> N
         )
         view = {"name": "Focused", "state": {"display": "table", "query": "Älva"}}
         assert api.put(f"{project}/views", json=view).status_code == 200
+        marked = {"revision": 1, "nodes": ["first"], "edges": [], "note": "Älva"}
+        invalid_states: list[dict[str, object]] = [
+            {"revision": 3},
+            {"nodes": []},
+            {"nodes": ["first", "first"]},
+            {"note": "é" * 2001},
+            {"edges": ["a"] * 501},
+        ]
+        for invalid in invalid_states:
+            response = api.put(
+                f"{project}/views",
+                json={"name": "Invalid", "state": {"bookmark": {**marked, **invalid}}},
+            )
+            assert response.status_code == (409 if "revision" in invalid else 422)
+        assert (
+            api.put(
+                f"{project}/views",
+                json={
+                    "name": "Study",
+                    "state": {"bookmark": marked, "pins": ["first"]},
+                },
+            ).status_code
+            == 200
+        )
         assert api.get(draft).json() == {"version": 0, "data": None}
         written = api.put(
             draft,
@@ -151,6 +175,15 @@ def test_restart_portable_project_bundle_and_backup_restore(tmp_path: Path) -> N
         assert api.get(f"{project}/views").json()[0]["state"]["query"] == "Älva"
         bundle = api.get(f"{project}/bundle")
         assert bundle.status_code == 200
+        views = {v["name"]: v["state"] for v in bundle.json()["views"]}
+        assert views["Study"]["bookmark"] == marked
+        assert views["Study"]["pins"] == ["first"]
+        assert views["Focused"]["bookmark"] is None
+        invalid_bundle = bundle.json()
+        next(v for v in invalid_bundle["views"] if v["name"] == "Study")["state"][
+            "bookmark"
+        ]["revision"] = 3
+        assert api.post("/api/projects/import", json=invalid_bundle).status_code == 422
         imported = api.post(
             "/api/projects/import",
             content=bundle.content,

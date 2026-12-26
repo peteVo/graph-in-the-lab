@@ -141,11 +141,19 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+export class ApiFailure extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
 async function checkedFetch(path: string, options?: RequestInit) {
   const response = await fetch(path, { ...options, cache: "no-store" });
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => undefined);
-    throw new Error(description(response, body));
+    throw new ApiFailure(response.status, description(response, body));
   }
   return response;
 }

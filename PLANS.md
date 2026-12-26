@@ -237,7 +237,7 @@ The expansion starts with 37 complete milestones. The release gates for M36, M38
 
 The 2026-12-26 expansion includes all 150 [backlog items](docs/EXPANSION.md). Work in dependency order, including M53 before M52. Keep the earlier verified beta candidate separate from new builds. Each milestone needs the listed checks, the common [verification requirements](docs/VERIFICATION.md) and evidence for its entire range before closure. A completed slice may ship independently.
 
-### M41 — Experiments on saved graphs (IN PROGRESS)
+### M41 — Experiments on saved graphs (DONE)
 
 Depends on M06, M14, M15. Backlog 001–003, 031–040, 111.
 
@@ -407,7 +407,9 @@ Verify citations and figures against the report, test refusal of unsupported cla
 
 The Windows module-resolution [correction](docs/DEVELOPMENT-LOG.md#2026-12-26--case-insensitive-module-resolution) passed [CI](https://github.com/peteVo/graph-in-the-lab/actions/runs/51917487117) and [portable builds](https://github.com/peteVo/graph-in-the-lab/actions/runs/51917487077) on both systems at `3b96f22`.
 
-M41 has local evidence for the [saved-network workflow](docs/WORKBENCH.md#find-a-single-point-of-failure), input checks, one-link design, explicit node matching, grouped failures, matched repair and nested variation. Hosted verification is pending. M42–M44 are in progress. Start with linked revision views, deliberate merge and selection tools, then complete conflict recovery and view metadata. The [backlog](docs/EXPANSION.md) tracks the remaining scope. Keep the existing beta candidate separate.
+M41 passed [CI](https://github.com/peteVo/graph-in-the-lab/actions/runs/51946992321) and [portable builds](https://github.com/peteVo/graph-in-the-lab/actions/runs/51946992286) on Windows and Ubuntu at `d80e679`. This brings the completed count to 38. The [saved-network workflow](docs/WORKBENCH.md#find-a-single-point-of-failure) covers input checks, one-link design, explicit node matching, grouped failures, matched repair and nested variation.
+
+M42 has local evidence for [recovery, selection and comparison](docs/WORKBENCH.md#reopen-and-compare-work). Check its hosted jobs before closure. M43 and M44 remain in progress. Continue with primary comparisons, duplicate evidence, resampling, linked views and figure exports. The [backlog](docs/EXPANSION.md) tracks the remaining scope. Keep the existing beta candidate separate.
 
 M00–M32 are done. Application revision `7215283550755dd8714f1194da87491896d76c08` passed source, core package and optional CPU package checks on Windows and Ubuntu. See the [development log](docs/DEVELOPMENT-LOG.md) for verification evidence.
 

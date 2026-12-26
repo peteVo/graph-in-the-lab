@@ -12,10 +12,10 @@ Across the workbench, preserve offline CPU operation, English, German and Vietna
 - [x] **002 · S • Explain disabled controls.** Show the offending graph property and a safe next action without relying on hover.
 - [x] **003 · S • Give a graph-specific readiness report.** List missing weights, self-loops, parallel edges, direction, disconnected components and which analyses each affects.
 - [ ] **004 · M • Offer a task launcher.** Let people start with “Find a route”, “Compare changes” or “Test a prediction” and remember their last choice.
-- [ ] **005 · S • Add a return path.** On leaving a result, offer to return to the exact graph, highlighted selection and prior view.
-- [ ] **006 · M • Resume recent work.** Show unsaved drafts, paused comparisons and last-opened projects in one local list.
+- [x] **005 · S • Add a return path.** On leaving a result, offer to return to the exact graph, highlighted selection and prior view.
+- [x] **006 · M • Resume recent work.** Show unsaved drafts, paused comparisons and last-opened projects in one local list.
 - [x] **007 · S • Differentiate saving and sharing.** Preview what a revision, project bundle, research ZIP or library backup includes before download.
-- [ ] **008 · M • Make recovery visible.** Show the draft and latest revision side by side, with a choice to keep both after a conflict.
+- [x] **008 · M • Make recovery visible.** Show the draft and latest revision side by side, with a choice to keep both after a conflict.
 - [ ] **009 · S • Add a keyboard reference.** Show shortcuts for the active panel, including how to leave a canvas, dialog or playback control.
 - [ ] **010 · M • Measure first-run success privately.** Offer an opt-in practice task with local checkpoints and an explicitly requested progress export.
 
@@ -40,14 +40,14 @@ Across the workbench, preserve offline CPU operation, English, German and Vietna
 
 - [x] **021 · M • Compare saved revisions.** Separate topology, labels, attributes, weights and position changes. A layout change should report zero network edits.
 - [x] **022 · M • Create named scenarios.** Branch from any saved revision, label the proposed intervention and retain the parent and rationale.
-- [ ] **023 · M • Link two canvases.** Synchronize zoom, selection and shared node positions when comparing related revisions.
-- [ ] **024 · M • Add bulk editing.** Select a set of nodes or edges by filter, preview a batch operation, then undo it in one step.
-- [ ] **025 · S • Bookmark selections.** Save a set of IDs with a name and flag missing members after an edit.
-- [ ] **026 · M • Merge projects deliberately.** Preview ID collisions and choose between matching, renaming or keeping both entities.
-- [ ] **027 · M • Extract a subgraph.** Fork an induced or edge-selected subset while preserving a map to its source and omitted boundary links.
-- [ ] **028 · M • Pin landmarks.** Keep chosen nodes fixed while laying out the rest. Save pin constraints with the view.
-- [ ] **029 · S • Explain graph transformations.** Report exactly which loops disappeared, which parallel edges merged and which weights were aggregated.
-- [ ] **030 · M • Attach annotations.** Place a note on a node, edge, selection or analysis result and retain its revision context.
+- [x] **023 · M • Link two canvases.** Synchronize zoom, selection and shared node positions when comparing related revisions.
+- [x] **024 · M • Add bulk editing.** Select a set of nodes or edges by filter, preview a batch operation, then undo it in one step.
+- [x] **025 · S • Bookmark selections.** Save a set of IDs with a name and flag missing members after an edit.
+- [x] **026 · M • Merge projects deliberately.** Preview ID collisions and choose between matching, renaming or keeping both entities.
+- [x] **027 · M • Extract a subgraph.** Fork an induced or edge-selected subset while preserving a map to its source and omitted boundary links.
+- [x] **028 · M • Pin landmarks.** Keep chosen nodes fixed while laying out the rest. Save pin constraints with the view.
+- [x] **029 · S • Explain graph transformations.** Report exactly which loops disappeared, which parallel edges merged and which weights were aggregated.
+- [x] **030 · M • Attach annotations.** Place a note on a node, edge, selection or analysis result and retain its revision context.
 
 ## D. Run experiments on a network you care about
 
@@ -128,7 +128,7 @@ Across the workbench, preserve offline CPU operation, English, German and Vietna
 
 **Suggested start 081.** Use two ordinary revisions before introducing a new graph schema.
 
-- [ ] **081 · M • Compare snapshots over time.** Match stable IDs, keep positions aligned, and show additions, removals and changed attributes.
+- [x] **081 · M • Compare snapshots over time.** Match stable IDs, keep positions aligned, and show additions, removals and changed attributes.
 - [ ] **082 · L • Import timestamped events.** Specify time zone, ordering for ties, interval boundaries and treatment of repeated contacts.
 - [ ] **083 · M • Add a time brush.** After event import, select a window, replay it and export the exact filter with the figure.
 - [ ] **084 · L • Compute time-respecting routes.** Show an apparent static route that is impossible because the connections occur in the wrong order.

@@ -1,4 +1,79 @@
 export const shellMessages = {
+  "Copy of {name}": ["Kopie von {name}", "Bản sao của {name}"],
+  "A newer revision exists": [
+    "Eine neuere Revision ist verfügbar",
+    "Đã có bản sửa đổi mới hơn",
+  ],
+  "Saved revision {n}": ["Gespeicherte Revision {n}", "Bản sửa đổi đã lưu {n}"],
+  "Your draft from revision {n}": [
+    "Dein Entwurf aus Revision {n}",
+    "Bản nháp của bạn từ bản sửa đổi {n}",
+  ],
+  "{nodes} nodes · {edges} edges": [
+    "{nodes} Knoten · {edges} Kanten",
+    "{nodes} đỉnh · {edges} cạnh",
+  ],
+  "Keep both as separate projects": [
+    "Beide als eigene Projekte behalten",
+    "Giữ cả hai dưới dạng dự án riêng",
+  ],
+  "Open latest revision": [
+    "Neueste Revision öffnen",
+    "Mở bản sửa đổi mới nhất",
+  ],
+  "Compare saved revision to draft": [
+    "Gespeicherte Revision mit Entwurf vergleichen",
+    "So sánh bản đã lưu với bản nháp",
+  ],
+  "Return to previous graph view": [
+    "Zurück zur vorherigen Graphansicht",
+    "Quay lại chế độ xem đồ thị trước",
+  ],
+  "Bookmarks and landmarks": [
+    "Lesezeichen und Fixpunkte",
+    "Dấu trang và điểm mốc",
+  ],
+  "Save the current view to keep these IDs, pins and notes in the project.": [
+    "Speichere die aktuelle Ansicht, um diese IDs, Fixpunkte und Notizen im Projekt zu behalten.",
+    "Lưu chế độ xem hiện tại để giữ các ID, điểm ghim và ghi chú trong dự án.",
+  ],
+  "Revision {n} · {nodes} nodes · {edges} edges": [
+    "Revision {n} · {nodes} Knoten · {edges} Kanten",
+    "Bản sửa đổi {n} · {nodes} đỉnh · {edges} cạnh",
+  ],
+  "Selection note": ["Notiz zur Auswahl", "Ghi chú cho phần đã chọn"],
+  "Clear bookmark": ["Lesezeichen aufheben", "Bỏ dấu trang"],
+  "Bookmark {id}": ["{id} markieren", "Đánh dấu {id}"],
+  "Bookmark visible graph": [
+    "Sichtbaren Graphen markieren",
+    "Đánh dấu đồ thị đang hiển thị",
+  ],
+  "Save edits before bookmarking this revision.": [
+    "Speichere die Änderungen, bevor du diese Revision markierst.",
+    "Lưu thay đổi trước khi đánh dấu bản sửa đổi này.",
+  ],
+  "Filter to at most 500 nodes and 500 edges.": [
+    "Filtere auf höchstens 500 Knoten und 500 Kanten.",
+    "Lọc để còn tối đa 500 đỉnh và 500 cạnh.",
+  ],
+  "Layouts restore each pinned position after calculation. Select a node to pin it.":
+    [
+      "Nach der Layoutberechnung werden fixierte Positionen wiederhergestellt. Wähle einen Knoten zum Fixieren.",
+      "Sau khi tính bố cục, các vị trí đã ghim được khôi phục. Chọn một đỉnh để ghim.",
+    ],
+  "Pin {id}": ["{id} fixieren", "Ghim {id}"],
+  "Unpin {id}": ["{id} lösen", "Bỏ ghim {id}"],
+  "Clear pins ({n})": ["Fixpunkte lösen ({n})", "Bỏ ghim ({n})"],
+  "The limit is 500 pins.": [
+    "Maximal 500 Fixpunkte.",
+    "Giới hạn 500 điểm ghim.",
+  ],
+  "Bookmark from revision {n}": [
+    "Lesezeichen aus Revision {n}",
+    "Dấu trang từ bản sửa đổi {n}",
+  ],
+  "Pinned nodes {ids}": ["Fixierte Knoten {ids}", "Đỉnh đã ghim {ids}"],
+  "Missing IDs {ids}": ["Fehlende IDs {ids}", "ID bị thiếu {ids}"],
   New: ["Neu", "Mới"],
   On: ["An", "Bật"],
   Off: ["Aus", "Tắt"],

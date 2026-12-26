@@ -14,6 +14,7 @@ import {
   controlSimulation,
   createSimulation,
   getSimulation,
+  getExperiment,
   recentSimulations,
   simulationFrames,
   simulationStatus,
@@ -528,6 +529,7 @@ function Playback({
 }
 
 export default function GraphSimulation({
+  initialId,
   experiments,
   projects,
   onBranch,
@@ -539,6 +541,7 @@ export default function GraphSimulation({
   close,
 }: ReplayProps & {
   graph: Graph;
+  initialId?: string;
   experiments: boolean;
   projects: ProjectDetails[];
   onBranch: (graph: Graph) => void;
@@ -550,10 +553,30 @@ export default function GraphSimulation({
   const [run, setRun] = useState<SimulationRun | null>(null);
   const [model, setModel] = useState<Model>("token_walk");
   const [mode, setMode] = useState<"step" | "event">("step");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(Boolean(initialId));
   const [issue, setIssue] = useState("");
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
+
+  useEffect(() => {
+    if (!initialId) return;
+    const controller = new AbortController();
+    const load = experiments
+      ? getExperiment(initialId, controller.signal).then((result) => {
+          if (!controller.signal.aborted) setRecord(result);
+        })
+      : getSimulation(initialId, controller.signal).then((result) => {
+          if (!controller.signal.aborted) setRun(result);
+        });
+    void load
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setIssue(message(error));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setBusy(false);
+      });
+    return () => controller.abort();
+  }, [initialId, experiments]);
 
   async function open(input: string | SimulationRequest) {
     setIssue("");

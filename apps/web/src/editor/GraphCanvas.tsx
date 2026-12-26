@@ -2,6 +2,8 @@ import { MultiGraph } from "graphology";
 import {
   useEffect,
   useEffectEvent,
+  useImperativeHandle,
+  type Ref,
   useRef,
   useState,
   type KeyboardEvent,
@@ -29,7 +31,10 @@ type VisualEdge = {
 };
 type Renderer = Sigma<VisualNode, VisualEdge>;
 
+export type CameraPose = { x: number; y: number; ratio: number; angle: number };
 type Props = {
+  camera?: Ref<() => CameraPose | undefined>;
+  pendingCamera?: { current: CameraPose | undefined };
   theme: CanvasTheme;
   appearance?: Appearance;
   emptyMessage?: string;
@@ -178,6 +183,18 @@ export default function GraphCanvas(props: Props) {
     appearance: Appearance | undefined;
   } | null>(null);
   const [renderer, setRenderer] = useState<Renderer | null>(null);
+  useImperativeHandle(
+    props.camera,
+    () => () => renderer?.getCamera().getState(),
+    [renderer],
+  );
+  const restoreCamera = useEffectEvent((stage: Renderer) => {
+    const pending = props.pendingCamera;
+    if (pending?.current) {
+      stage.getCamera().setState(pending.current);
+      pending.current = undefined;
+    }
+  });
   const [unavailable, setUnavailable] = useState(false);
 
   const select = useEffectEvent((selection: Selection) => {
@@ -443,6 +460,7 @@ export default function GraphCanvas(props: Props) {
       } else {
         redraw(stage, movedOnly);
       }
+      restoreCamera(stage);
       highlightCurrent(stage);
       if (container) {
         container.inert = false;

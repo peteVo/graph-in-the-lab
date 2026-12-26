@@ -8,6 +8,7 @@ from typing import Literal, cast
 import networkx as nx
 
 from backend.graph import Graph, GraphModel
+from backend.projection import ProjectionLog, projection_log
 
 MAX_NODES = 1500
 MAX_EDGES = 30_000
@@ -62,6 +63,7 @@ class Analytics(GraphModel):
     directed: bool
     input_edges: int
     projected_edges: int
+    projection: ProjectionLog
     ignored_loops: int
     collapsed_edges: int
     density: float
@@ -267,6 +269,14 @@ def analyze_graph(graph: Graph, mode: PathMode = "hops") -> Analytics:
         directed=graph.settings.directed,
         input_edges=input_edges,
         projected_edges=projected_edges,
+        projection=projection_log(
+            graph,
+            mode,
+            graph.settings.directed,
+            lambda pair: (
+                topology.edges[pair]["distance"] / scale if mode == "distance" else 1.0
+            ),
+        ),
         ignored_loops=loops,
         collapsed_edges=input_edges - loops - projected_edges,
         density=nx.density(topology),

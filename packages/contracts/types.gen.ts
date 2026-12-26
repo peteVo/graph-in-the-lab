@@ -202,6 +202,7 @@ export type Analytics = {
      * Projected Edges
      */
     projected_edges: number;
+    projection: ProjectionLog;
     /**
      * Strong Components
      */
@@ -476,6 +477,50 @@ export type BiologyQuery = {
      * Taxon
      */
     taxon: '9606' | '10090';
+};
+
+/**
+ * Bookmark
+ */
+export type BookmarkInput = {
+    /**
+     * Edges
+     */
+    edges?: Array<string>;
+    /**
+     * Nodes
+     */
+    nodes?: Array<string>;
+    /**
+     * Note
+     */
+    note?: string;
+    /**
+     * Revision
+     */
+    revision: number;
+};
+
+/**
+ * Bookmark
+ */
+export type BookmarkOutput = {
+    /**
+     * Edges
+     */
+    edges: Array<string>;
+    /**
+     * Nodes
+     */
+    nodes: Array<string>;
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Revision
+     */
+    revision: number;
 };
 
 /**
@@ -2748,6 +2793,20 @@ export type MlPackages = {
 };
 
 /**
+ * MergedLink
+ */
+export type MergedLink = {
+    /**
+     * Effective Weight
+     */
+    effective_weight: number;
+    /**
+     * Inputs
+     */
+    inputs: Array<SourceLink>;
+};
+
+/**
  * Move
  */
 export type Move = {
@@ -3374,6 +3433,32 @@ export type ProjectedBridge = {
 };
 
 /**
+ * ProjectionLog
+ */
+export type ProjectionLog = {
+    /**
+     * Directed
+     */
+    directed: boolean;
+    /**
+     * Input Directed
+     */
+    input_directed: boolean;
+    /**
+     * Merged
+     */
+    merged: Array<MergedLink>;
+    /**
+     * Removed Loops
+     */
+    removed_loops: Array<SourceLink>;
+    /**
+     * Rule
+     */
+    rule: 'distance' | 'strength' | 'hops' | 'topology';
+};
+
+/**
  * RandomEdgeSubset
  */
 export type RandomEdgeSubset = {
@@ -3853,6 +3938,28 @@ export type SimulationSummary = {
 };
 
 /**
+ * SourceLink
+ */
+export type SourceLink = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Target
+     */
+    target: string;
+    /**
+     * Weight
+     */
+    weight: number | null;
+};
+
+/**
  * StochasticBlock
  */
 export type StochasticBlock = {
@@ -3932,6 +4039,7 @@ export type StructureAnalysis = {
      * Projected Edges
      */
     projected_edges: number;
+    projection: ProjectionLog;
     /**
      * Resolution
      */
@@ -4423,6 +4531,7 @@ export type ViewScope = {
  * ViewState
  */
 export type ViewStateInput = {
+    bookmark?: BookmarkInput | null;
     /**
      * Color
      */
@@ -4443,6 +4552,10 @@ export type ViewStateInput = {
      * Minimum Weight
      */
     minimum_weight?: number | null;
+    /**
+     * Pins
+     */
+    pins?: Array<string>;
     /**
      * Query
      */
@@ -4466,6 +4579,7 @@ export type ViewStateInput = {
  * ViewState
  */
 export type ViewStateOutput = {
+    bookmark: BookmarkOutput | null;
     /**
      * Color
      */
@@ -4486,6 +4600,10 @@ export type ViewStateOutput = {
      * Minimum Weight
      */
     minimum_weight: number | null;
+    /**
+     * Pins
+     */
+    pins: Array<string>;
     /**
      * Query
      */

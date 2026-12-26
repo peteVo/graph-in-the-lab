@@ -1,3 +1,7 @@
+import { recentMessages } from "./editor/recentMessages";
+import { selectionMessages } from "./editor/selectionMessages";
+import { mergeMessages } from "./editor/mergeMessages";
+import { linkedMessages } from "./editor/linkedMessages";
 import { readinessMessages } from "./editor/readinessMessages";
 import { nestedMessages } from "./editor/nestedMessages";
 import { recoveryMessages } from "./editor/recoveryMessages";
@@ -38,6 +42,10 @@ test("translated templates retain every interpolation and the workbench keys", (
   for (const catalog of [
     shellMessages,
     modelMessages,
+    recentMessages,
+    linkedMessages,
+    mergeMessages,
+    selectionMessages,
     readinessMessages,
     nestedMessages,
     recoveryMessages,

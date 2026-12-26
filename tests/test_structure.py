@@ -153,6 +153,14 @@ def test_projection_weight_strength_and_parallel_edge_membership() -> None:
     result = analyze_structure(StructureRequest(graph=graph, weights="strength"))
     assert result.projected_edges == 2
     assert result.loops_removed == 1
+    assert not result.projection.directed
+    assert [edge.id for edge in result.projection.removed_loops] == ["loop"]
+    assert [edge.id for edge in result.projection.merged[0].inputs] == [
+        "ab1",
+        "ab2",
+        "ba",
+    ]
+    assert result.projection.merged[0].effective_weight == 7
     assert result.bridges[0].edges == ["ab1", "ab2", "ba"]
     graph.edges[0].weight = 0
     with pytest.raises(StructureError, match="positive strength"):

@@ -11,6 +11,7 @@ import networkx as nx
 from pydantic import Field
 
 from backend.graph import Graph, GraphModel
+from backend.projection import ProjectionLog, projection_log
 
 CommunityMethod = Literal["louvain", "label_propagation", "leiden"]
 WeightMode = Literal["topology", "strength"]
@@ -64,6 +65,7 @@ class StructureAnalysis(GraphModel):
     bridges: list[ProjectedBridge]
     input_edges: int
     projected_edges: int
+    projection: ProjectionLog
     loops_removed: int
     motifs: dict[str, int]
     directed_motifs: bool
@@ -303,6 +305,9 @@ def analyze_structure(request: StructureRequest) -> StructureAnalysis:
         ],
         projected_edges=topology.number_of_edges(),
         input_edges=len(graph.edges),
+        projection=projection_log(
+            graph, request.weights, False, lambda pair: topology.edges[pair]["strength"]
+        ),
         loops_removed=loops,
         motifs=_motifs(topology, graph.settings.directed, arcs),
         directed_motifs=graph.settings.directed,

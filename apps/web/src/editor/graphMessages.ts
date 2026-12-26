@@ -1,4 +1,35 @@
 export const graphMessages = {
+  "Inspect graph transformations": [
+    "Graphumwandlungen prüfen",
+    "Kiểm tra phép biến đổi đồ thị",
+  ],
+  "Strengths are summed.": ["Stärken werden addiert.", "Cộng các cường độ."],
+  "The shortest parallel distance is used.": [
+    "Die kürzeste parallele Entfernung wird verwendet.",
+    "Dùng khoảng cách ngắn nhất trong các cạnh song song.",
+  ],
+  "Each distinct link counts once. Weights are ignored.": [
+    "Jede Verbindung zählt einmal. Gewichte bleiben unberücksichtigt.",
+    "Mỗi liên kết riêng biệt được tính một lần. Bỏ qua trọng số.",
+  ],
+  "Direction is preserved.": [
+    "Die Richtung bleibt erhalten.",
+    "Giữ nguyên hướng.",
+  ],
+  "Endpoint order is ignored.": [
+    "Die Reihenfolge der Endpunkte spielt keine Rolle.",
+    "Bỏ qua thứ tự hai đầu mút.",
+  ],
+  "Preview of the first 20 changes. Download the complete list for every input weight.":
+    [
+      "Vorschau der ersten 20 Änderungen. Alle Eingabegewichte stehen im vollständigen Download.",
+      "Xem trước 20 thay đổi đầu tiên. Tải danh sách đầy đủ để xem mọi trọng số đầu vào.",
+    ],
+  "Removed loop": ["Entfernte Schleife", "Khuyên đã xóa"],
+  "Download projection log": [
+    "Projektionsprotokoll herunterladen",
+    "Tải nhật ký phép chiếu",
+  ],
   "Mark and enqueue source": [
     "Startknoten markieren und in die Warteschlange einfügen",
     "Đánh dấu và đưa đỉnh nguồn vào hàng đợi",

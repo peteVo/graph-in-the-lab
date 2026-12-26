@@ -1,3 +1,4 @@
+import ProjectionDetails from "./ProjectionDetails";
 import { ActiveInput } from "./GraphReadiness";
 import { useMessages } from "../locale";
 import { graphMessages } from "./graphMessages";
@@ -317,6 +318,7 @@ function Results({ analytics }: { analytics: Analytics }) {
         </p>
         <p>{t("Component numbers group the member nodes in the table.")}</p>
       </section>
+      <ProjectionDetails log={analytics.projection} />
       <NodeTable analytics={analytics} />
       {analytics.notices.map((notice) => (
         <p className="analytics-notice" key={notice}>

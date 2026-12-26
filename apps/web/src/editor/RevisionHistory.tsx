@@ -1,3 +1,4 @@
+import LinkedRevisions from "./LinkedRevisions";
 import { useMessages } from "../locale";
 import type { Graph } from "./graph";
 import { getGraphRevision } from "./api";
@@ -161,15 +162,6 @@ function Comparison({
   const before = graphs.get(from),
     after = graphs.get(to);
   const loading = !before || !after;
-  const diff = useMemo(
-    () => (before && after ? compareRevisions(before, after) : null),
-    [before, after],
-  );
-  const total = diff
-    ? Object.values(diff.counts).reduce((sum, count) => sum + count, 0)
-    : 0;
-  const shown = diff ? renderDiff(diff) : 0;
-
   function createBranch(event: React.FormEvent) {
     event.preventDefault();
     if (!branchBase) return;
@@ -250,81 +242,7 @@ function Comparison({
           )}
         </p>
       )}
-      {diff && !loading && (
-        <div className="revision-diff">
-          <p>
-            {t(
-              "Network changes {edits} · Position changes {positions} · Metadata changes {metadata}",
-              {
-                edits: total - diff.counts.positions - diff.counts.metadata,
-                positions: diff.counts.positions,
-                metadata: diff.counts.metadata,
-              },
-            )}
-          </p>
-          {diff.truncated && (
-            <p role="status">
-              {t("Showing {shown} of {total} changes.", { shown, total })}
-            </p>
-          )}
-          <DiffList
-            title={t("Nodes added")}
-            items={diff.nodes.added}
-            count={diff.counts.nodesAdded}
-          />
-          <DiffList
-            title={t("Nodes removed")}
-            items={diff.nodes.removed}
-            count={diff.counts.nodesRemoved}
-          />
-          <EntityList
-            title={t("Node properties changed")}
-            changes={diff.nodes.changed}
-            count={diff.counts.nodesChanged}
-          />
-          <DiffList
-            title={t("Edges added")}
-            items={diff.edges.added}
-            count={diff.counts.edgesAdded}
-          />
-          <DiffList
-            title={t("Edges removed")}
-            items={diff.edges.removed}
-            count={diff.counts.edgesRemoved}
-          />
-          <EntityList
-            title={t("Edge properties changed")}
-            changes={diff.edges.changed}
-            count={diff.counts.edgesChanged}
-          />
-          <EntityList
-            title={t("Edge weights changed")}
-            changes={diff.weights}
-            count={diff.counts.weights}
-          />
-          <EntityList
-            title={t("Graph settings")}
-            changes={diff.settings.map((field) => ({
-              id: "",
-              fields: [field],
-            }))}
-            count={diff.counts.settings}
-          />
-          <EntityList
-            title={t("Layout positions")}
-            changes={diff.positions}
-            count={diff.counts.positions}
-          />
-          <EntityList
-            title={t("Graph metadata")}
-            changes={diff.metadata.map((field) => ({
-              id: "",
-              fields: [field],
-            }))}
-            count={diff.counts.metadata}
-          />
-        </div>
-      )}
+      {before && after && <RevisionComparison before={before} after={after} />}
       <form className="revision-branch" onSubmit={createBranch}>
         <h5>{t("Create named scenario")}</h5>
         <label className="edit-field">
@@ -369,5 +287,99 @@ function Comparison({
         </button>
       </form>
     </section>
+  );
+}
+
+export function RevisionComparison({
+  before,
+  after,
+}: {
+  before: Graph;
+  after: Graph;
+}) {
+  const { t } = useMessages(revisionMessages);
+  const diff = useMemo(() => compareRevisions(before, after), [before, after]);
+  const total = Object.values(diff.counts).reduce(
+    (sum, count) => sum + count,
+    0,
+  );
+  const shown = renderDiff(diff);
+  return (
+    <>
+      <LinkedRevisions before={before} after={after} />
+      <div className="revision-diff">
+        <p>
+          {t(
+            "Network changes {edits} · Position changes {positions} · Metadata changes {metadata}",
+            {
+              edits: total - diff.counts.positions - diff.counts.metadata,
+              positions: diff.counts.positions,
+              metadata: diff.counts.metadata,
+            },
+          )}
+        </p>
+        {diff.truncated && (
+          <p role="status">
+            {t("Showing {shown} of {total} changes.", { shown, total })}
+          </p>
+        )}
+        <DiffList
+          title={t("Nodes added")}
+          items={diff.nodes.added}
+          count={diff.counts.nodesAdded}
+        />
+        <DiffList
+          title={t("Nodes removed")}
+          items={diff.nodes.removed}
+          count={diff.counts.nodesRemoved}
+        />
+        <EntityList
+          title={t("Node properties changed")}
+          changes={diff.nodes.changed}
+          count={diff.counts.nodesChanged}
+        />
+        <DiffList
+          title={t("Edges added")}
+          items={diff.edges.added}
+          count={diff.counts.edgesAdded}
+        />
+        <DiffList
+          title={t("Edges removed")}
+          items={diff.edges.removed}
+          count={diff.counts.edgesRemoved}
+        />
+        <EntityList
+          title={t("Edge properties changed")}
+          changes={diff.edges.changed}
+          count={diff.counts.edgesChanged}
+        />
+        <EntityList
+          title={t("Edge weights changed")}
+          changes={diff.weights}
+          count={diff.counts.weights}
+        />
+        <EntityList
+          title={t("Graph settings")}
+          changes={diff.settings.map((field) => ({
+            id: "",
+            fields: [field],
+          }))}
+          count={diff.counts.settings}
+        />
+        <EntityList
+          title={t("Layout positions")}
+          changes={diff.positions}
+          count={diff.counts.positions}
+        />
+        <EntityList
+          title={t("Graph metadata")}
+          changes={diff.metadata.map((field) => ({
+            id: "",
+            fields: [field],
+          }))}
+          count={diff.counts.metadata}
+        />
+      </div>
+    </>
   );
 }

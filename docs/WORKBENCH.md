@@ -65,3 +65,26 @@ Choose **Experiments → Nested repetitions**. Select a family, 10–100 nodes a
 ### Check the input before running
 
 Expand **Graph readiness** in the editor for component counts, examples of loops and parallel links, weights and analysis limits. The report uses the full editor graph. In Analytics and Structure check the chosen full or filtered scope beside the action. Algorithms and Simulate identify the graph revision or draft they will use. Changing scope does not delete data.
+
+## Reopen and compare work
+
+Open **Recent work** in Projects to see your open draft, five recently opened projects and up to five paused experiments and simulations from the newest 20 records of each kind. Opening a paused record shows its saved state. Choose **Resume batch** or **Resume job** to continue computation. Use **Return to previous graph view** while the editor graph is unchanged to restore the prior selection, filters, table or canvas and camera.
+
+If someone saves the same project while you edit, **Compare saved revision to draft** shows the newest saved graph on the left. **Keep both as separate projects** saves your edits under a new ID and leaves the other revision intact. **Open latest revision** asks before discarding your draft. These actions also work after recovering a stale autosave.
+
+In **Project → Compare revisions → Linked snapshots**, select a node or edge in either drawing. The views share pan, zoom and matching IDs. Shared nodes use their earlier positions so moving a node cannot masquerade as a network change. Check the position list for actual movement. The drawings support up to 150 nodes and 500 edges per side. Larger comparisons retain the numeric summary and bounded change lists.
+
+### Keep a selection or landmark
+
+1. Save your graph. Select an item or filter the graph to the set you want. Open **Project → Bookmarks and landmarks**.
+2. Bookmark the selected node, edge or visible graph, then enter a note. A bookmark holds up to 500 node IDs and 500 edge IDs. The view shows both endpoints of a bookmarked edge. New edges do not automatically join a bookmark.
+3. You can pin up to 500 nodes. The layout runs on the whole graph and then restores each pinned position. Nodes can overlap after repositioning. A manual drag moves a landmark for the next layout.
+4. Name and save the current view. Apply it later to see the note and its original revision. Missing IDs stay in the bookmark, so undoing a deletion brings the member back. **Clear bookmark** changes the working view. Saved notes and pins remain in project bundles and library backups.
+
+### Edit or combine graphs
+
+Use **Edit or extract a selection** to filter nodes or edges by text or attribute. Check the selected count and collisions before applying an attribute to the set. Undo reverses the batch together. The first 100 matches are shown and a selection can contain 5,000 IDs. Export the selection JSON before leaving to retain a list of the omitted boundary links. Extracting nodes includes links between them. Extracting edges includes just those links and their endpoints.
+
+Use **Merge projects** to preview another saved revision with matching graph settings. Matching uses IDs and data. Two identical labels can refer to distinct nodes. Review renames, metadata conflicts and any skips before making a separate draft. The downloadable log includes the output graph and the mapping to the two inputs. A draft can contain unsaved changes absent from the source revisions. Keep the log private.
+
+After running Analytics or Structure, open **Inspect graph transformations** when loops or parallel links were removed. The download includes every removed loop and each merged group with its source weights. Distances use the minimum. Community strengths use the sum, including reciprocal links. Unweighted projections count a distinct pair once. The original graph is unchanged.

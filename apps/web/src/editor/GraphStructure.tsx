@@ -1,3 +1,4 @@
+import ProjectionDetails from "./ProjectionDetails";
 import { ActiveInput } from "./GraphReadiness";
 import { useMessages } from "../locale";
 import { graphMessages } from "./graphMessages";
@@ -69,6 +70,7 @@ function StructureDetails({ result }: { result: StructureAnalysis }) {
           {result.directed_motifs && ` ${t("Triads preserve direction.")}`}
         </p>
       )}
+      <ProjectionDetails log={result.projection} />
       <details className="structure-section">
         <summary>
           {t("Node structure and bridges")} · {number(articulation)}{" "}

@@ -7,7 +7,9 @@ import type {
 } from "@graph-in-the-lab/contracts";
 import { useEffect, useMemo, useState } from "react";
 import {
+  ApiFailure,
   getGraph,
+  getGraphRevision,
   hideGraph,
   importProjectBundle,
   listProjects,
@@ -33,6 +35,7 @@ export function useGraphWorkspace() {
   const [history, setHistory] = useState(() => newHistory(exampleGraph()));
   const [saved, setSaved] = useState<Graph | null>(history.present);
   const [active, setActive] = useState<ActiveGraph | null>(null);
+  const [conflict, setConflict] = useState<GraphRevision | null>(null);
   const [list, setList] = useState<ProjectDetails[]>([]);
   const [busy, setBusy] = useState<"opening" | "saving" | null>(null);
   const [initializing, setInitializing] = useState(true);
@@ -93,6 +96,20 @@ export function useGraphWorkspace() {
     return () => request.abort();
   }, []);
 
+  const latest = list.find((entry) => entry.id === active?.id)?.revision;
+  useEffect(() => {
+    if (!active || !latest || latest <= active.revision || !dirty) return;
+    const controller = new AbortController();
+    void getGraphRevision(active.id, latest, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setConflict(result);
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setIssue(message(error));
+      });
+    return () => controller.abort();
+  }, [active, latest, dirty]);
+
   function reset(
     graph: Graph,
     revision: ActiveGraph | null = null,
@@ -100,6 +117,7 @@ export function useGraphWorkspace() {
   ) {
     setHistory(newHistory(graph));
     setSaved(changed ? null : graph);
+    setConflict(null);
     setActive(revision);
     setRecovered(false);
     setIssue(null);
@@ -197,14 +215,33 @@ export function useGraphWorkspace() {
     if (busy || initializing) return;
     setIssue(null);
     setBusy("saving");
-    const draft = history.present;
+    const original = history.present;
+    const draft =
+      asCopy && conflict
+        ? {
+            ...original,
+            name: t("Copy of {name}", {
+              name: Array.from(original.name).slice(0, 100).join(""),
+            }),
+          }
+        : original;
     try {
       const { id, revision } = await saveGraph(draft, asCopy ? null : active);
+      setConflict(null);
+      if (draft !== original) setHistory((previous) => commit(previous, draft));
       setActive({ id, revision });
       setSaved(draft);
       setRecovered(false);
       await refreshProjects();
     } catch (error) {
+      if (
+        active &&
+        !asCopy &&
+        error instanceof ApiFailure &&
+        error.status === 409
+      ) {
+        await refreshProjects();
+      }
       setIssue(`Could not save graph. ${message(error)}`);
     } finally {
       setBusy(null);
@@ -249,6 +286,7 @@ export function useGraphWorkspace() {
     recovered,
     autosave,
     recoveryIssue,
+    conflict: dirty && conflict?.id === active?.id ? conflict : null,
     issue,
     list,
     view,

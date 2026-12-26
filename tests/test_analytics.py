@@ -102,6 +102,10 @@ def test_weighted_projection_uses_minimum_distance_and_exact_decimal_ties() -> N
     weighted = analyze_graph(graph, "distance")
     unweighted = analyze_graph(graph)
     assert weighted.ignored_loops == weighted.collapsed_edges == 1
+    assert [edge.id for edge in weighted.projection.removed_loops] == ["l"]
+    assert [edge.id for edge in weighted.projection.merged[0].inputs] == ["e1", "e2"]
+    assert weighted.projection.merged[0].effective_weight == 0.1
+    assert unweighted.projection.merged[0].effective_weight == 1
     assert weighted.input_edges == 5
     assert weighted.projected_edges == 3
     assert weighted.paths.mean == pytest.approx(0.2)

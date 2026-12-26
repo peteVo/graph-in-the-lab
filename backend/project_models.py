@@ -17,7 +17,31 @@ class ViewScope(GraphModel):
     anchor: EntityId
 
 
+class Bookmark(GraphModel):
+    revision: PositiveRevision
+    nodes: list[EntityId] = Field(default_factory=list, max_length=500)
+    edges: list[EntityId] = Field(default_factory=list, max_length=500)
+    note: str = Field(default="", max_length=2000)
+
+    @model_validator(mode="after")
+    def check_targets(self) -> Bookmark:
+        if not (self.nodes or self.edges):
+            raise ValueError("A bookmark needs a node or edge.")
+        if any(len(ids) != len(set(ids)) for ids in (self.nodes, self.edges)):
+            raise ValueError("A bookmark cannot repeat an ID.")
+        return self
+
+
 class ViewState(GraphModel):
+    bookmark: Bookmark | None = None
+    pins: list[EntityId] = Field(default_factory=list, max_length=500)
+
+    @model_validator(mode="after")
+    def check_pins(self) -> ViewState:
+        if len(set(self.pins)) != len(self.pins):
+            raise ValueError("A landmark cannot be pinned twice.")
+        return self
+
     query: str = Field(default="", max_length=256)
     minimum_weight: float | None = None
     scope: ViewScope | None = None
@@ -86,6 +110,11 @@ class ProjectBundle(GraphModel):
                 raise ValueError(
                     f"Bundle revision {expected} failed its SHA-256 integrity check."
                 )
+        for view in self.views:
+            if view.state.bookmark and view.state.bookmark.revision > len(
+                self.revisions
+            ):
+                raise ValueError("Bookmark references an unknown revision.")
         if len({view.name for view in self.views}) != len(self.views):
             raise ValueError("Bundle contains duplicate saved view names.")
         return self

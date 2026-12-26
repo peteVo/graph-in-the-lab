@@ -384,6 +384,9 @@
             "title": "Projected Edges",
             "type": "integer"
           },
+          "projection": {
+            "$ref": "#/components/schemas/ProjectionLog"
+          },
           "strong_components": {
             "anyOf": [
               {
@@ -410,6 +413,7 @@
           "directed",
           "input_edges",
           "projected_edges",
+          "projection",
           "ignored_loops",
           "collapsed_edges",
           "density",
@@ -915,6 +919,95 @@
           "taxon"
         ],
         "title": "BiologyQuery",
+        "type": "object"
+      },
+      "Bookmark-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Nodes",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "title": "Bookmark",
+        "type": "object"
+      },
+      "Bookmark-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Nodes",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "nodes",
+          "edges",
+          "note"
+        ],
+        "title": "Bookmark",
         "type": "object"
       },
       "BundleRevision-Input": {
@@ -5388,6 +5481,28 @@
         "title": "MLPackages",
         "type": "object"
       },
+      "MergedLink": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_weight": {
+            "title": "Effective Weight",
+            "type": "number"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/SourceLink"
+            },
+            "title": "Inputs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "inputs",
+          "effective_weight"
+        ],
+        "title": "MergedLink",
+        "type": "object"
+      },
       "Move": {
         "additionalProperties": false,
         "properties": {
@@ -6508,6 +6623,52 @@
         "title": "ProjectedBridge",
         "type": "object"
       },
+      "ProjectionLog": {
+        "additionalProperties": false,
+        "properties": {
+          "directed": {
+            "title": "Directed",
+            "type": "boolean"
+          },
+          "input_directed": {
+            "title": "Input Directed",
+            "type": "boolean"
+          },
+          "merged": {
+            "items": {
+              "$ref": "#/components/schemas/MergedLink"
+            },
+            "title": "Merged",
+            "type": "array"
+          },
+          "removed_loops": {
+            "items": {
+              "$ref": "#/components/schemas/SourceLink"
+            },
+            "title": "Removed Loops",
+            "type": "array"
+          },
+          "rule": {
+            "enum": [
+              "distance",
+              "strength",
+              "hops",
+              "topology"
+            ],
+            "title": "Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "directed",
+          "input_directed",
+          "removed_loops",
+          "merged"
+        ],
+        "title": "ProjectionLog",
+        "type": "object"
+      },
       "RandomEdgeSubset": {
         "additionalProperties": false,
         "properties": {
@@ -7444,6 +7605,42 @@
         "title": "SimulationSummary",
         "type": "object"
       },
+      "SourceLink": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target",
+          "weight"
+        ],
+        "title": "SourceLink",
+        "type": "object"
+      },
       "StochasticBlock": {
         "additionalProperties": false,
         "properties": {
@@ -7581,6 +7778,9 @@
             "title": "Projected Edges",
             "type": "integer"
           },
+          "projection": {
+            "$ref": "#/components/schemas/ProjectionLog"
+          },
           "resolution": {
             "title": "Resolution",
             "type": "number"
@@ -7604,6 +7804,7 @@
           "bridges",
           "input_edges",
           "projected_edges",
+          "projection",
           "loops_removed",
           "motifs",
           "directed_motifs",
@@ -8546,6 +8747,16 @@
       "ViewState-Input": {
         "additionalProperties": false,
         "properties": {
+          "bookmark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Bookmark-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "color": {
             "default": "",
             "maxLength": 128,
@@ -8586,6 +8797,17 @@
               }
             ],
             "title": "Minimum Weight"
+          },
+          "pins": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Pins",
+            "type": "array"
           },
           "query": {
             "default": "",
@@ -8628,6 +8850,16 @@
       "ViewState-Output": {
         "additionalProperties": false,
         "properties": {
+          "bookmark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Bookmark-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "color": {
             "default": "",
             "maxLength": 128,
@@ -8669,6 +8901,17 @@
             ],
             "title": "Minimum Weight"
           },
+          "pins": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Pins",
+            "type": "array"
+          },
           "query": {
             "default": "",
             "maxLength": 256,
@@ -8705,6 +8948,8 @@
           }
         },
         "required": [
+          "bookmark",
+          "pins",
           "query",
           "minimum_weight",
           "scope",

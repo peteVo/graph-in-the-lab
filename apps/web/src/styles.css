@@ -2148,3 +2148,87 @@ th[aria-sort="descending"] .table-sort::after {
   min-width: 0;
   max-width: 100%;
 }
+
+.bookmark-status,
+.recent-work,
+.mark-controls,
+.selection-tools,
+.merge-projects,
+.linked-snapshots,
+.project-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bookmark-status {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  padding: 0.65rem 1rem;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--line);
+}
+.bookmark-status span {
+  white-space: pre-wrap;
+  max-height: 8rem;
+  overflow: auto;
+}
+.mark-controls,
+.merge-projects form,
+.selection-tools-body {
+  display: grid;
+  min-width: 0;
+  gap: 0.7rem;
+  margin: 0.6rem 0;
+  border: 0;
+  padding: 0;
+}
+.mark-controls p,
+.merge-projects form p {
+  margin: 0;
+}
+.selection-tools,
+.recent-work {
+  border-top: 1px solid var(--line);
+  padding-block: 0.7rem;
+  font-size: 0.9rem;
+}
+.selection-tools summary,
+.recent-work summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.selection-checklist,
+.recent-work ul {
+  list-style: none;
+  padding: 0;
+  max-height: 14rem;
+  overflow: auto;
+}
+.recent-work li + li {
+  margin-top: 0.4rem;
+}
+.recent-work button {
+  width: 100%;
+  text-align: start;
+  white-space: normal;
+}
+.recent-work h4 {
+  margin: 0.8rem 0 0.25rem;
+}
+.recent-work p,
+.recent-work ul {
+  margin: 0.3rem 0;
+}
+.linked-view-grid {
+  margin-block: 0.75rem;
+}
+.linked-graph {
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.linked-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0.6rem;
+}

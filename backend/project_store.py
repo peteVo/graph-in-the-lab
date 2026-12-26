@@ -393,7 +393,12 @@ class SQLiteGraphStore(GraphStore):
 
     def save_view(self, graph_id: UUID, view: SavedView) -> SavedView:
         with self._transaction(write=True) as db:
-            self._project(db, graph_id)
+            row = self._project(db, graph_id)
+            if (
+                view.state.bookmark
+                and view.state.bookmark.revision > row["current_revision"]
+            ):
+                raise RevisionConflict("Bookmark references an unknown revision.")
             self._write_view(db, graph_id, view)
         return view
 

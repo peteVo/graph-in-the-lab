@@ -1,3 +1,7 @@
+import BookmarkControls, { type MarkState } from "./BookmarkControls";
+import type { Selection } from "./graph";
+import SelectionTools from "./SelectionTools";
+import MergeProjects from "./MergeProjects";
 import { useMessages } from "../locale";
 import { graphMessages } from "./graphMessages";
 import RevisionHistory from "./RevisionHistory";
@@ -19,7 +23,13 @@ import {
 } from "./api";
 
 type Props = {
+  graph: Graph;
+  visible: Graph;
+  projects: ProjectDetails[];
+  apply: (graph: Graph) => void;
   project: ProjectDetails;
+  selection: Selection;
+  onMarks: (state: MarkState) => void;
   state: ViewStateOutput;
   dirty: boolean;
   disabled: boolean;
@@ -33,8 +43,14 @@ type Props = {
 };
 
 export default function ProjectPanel({
+  graph,
+  visible,
+  projects,
+  apply,
   project,
   state,
+  selection,
+  onMarks,
   dirty,
   disabled,
   onProject,
@@ -241,6 +257,15 @@ export default function ProjectPanel({
               {t("Delete view")}
             </button>
           </div>
+          <BookmarkControls
+            visible={visible}
+            selection={selection}
+            revision={revision}
+            dirty={dirty}
+            state={state}
+            onChange={onMarks}
+            disabled={disabled || working}
+          />
           <label className="edit-field">
             <span>{t("View name")}</span>
             <input
@@ -272,6 +297,23 @@ export default function ProjectPanel({
         </p>
       )}
       <RevisionHistory projectId={id} revision={revision} onBranch={onBranch} />
+      <SelectionTools
+        graph={graph}
+        visible={visible}
+        project={{ id, revision }}
+        apply={apply}
+        onBranch={onBranch}
+        dirty={dirty}
+        disabled={disabled || working}
+      />
+      <MergeProjects
+        graph={graph}
+        project={{ id, revision }}
+        projects={projects}
+        onBranch={onBranch}
+        dirty={dirty}
+        disabled={disabled || working}
+      />
     </section>
   );
 }
